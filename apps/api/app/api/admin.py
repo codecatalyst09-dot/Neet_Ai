@@ -31,6 +31,14 @@ Size = Annotated[int, Query(ge=1, le=100)]
 Kind = Literal["question_paper", "answer_key", "syllabus", "ncert", "official_notice"]
 
 
+def background_work() -> None:
+    if get_settings().on_vercel:
+        raise HTTPException(409, "This website's server cannot run long jobs. Do this on the computer that holds the papers, then publish it.")
+
+
+LongJob = Depends(background_work)
+
+
 def audit(db: DB, actor: User, action: str, entity: str, entity_id: object, **changes) -> None:
     db.add(AdminAuditLog(actor_id=actor.id, action=action, entity=entity, entity_id=str(entity_id), changes=changes))
 
@@ -41,6 +49,12 @@ def paged(db: DB, q, page: int, size: int, order) -> tuple[list, int]:
 
 
 # ------------------------------------------------------------------ overview
+
+
+@router.get("/features")
+def features() -> dict:
+    """What this server can do, so the admin screens only offer what works."""
+    return {"long_jobs": not get_settings().on_vercel}
 
 
 @router.get("/overview")
@@ -113,7 +127,7 @@ def _upload_result(doc: Document, job: IngestionJob | None) -> dict:
     return {"document": doc_out(doc), "job_id": str(job.id) if job else None, "duplicate": job is None}
 
 
-@router.post("/documents/upload", status_code=202, dependencies=[Depends(rate_limit("upload", 60, 600))])
+@router.post("/documents/upload", status_code=202, dependencies=[LongJob, Depends(rate_limit("upload", 60, 600))])
 def upload(
     admin: AdminUser, db: DB, file: Annotated[UploadFile, File()], kind: Annotated[Kind, Form()],
     exam_name: Annotated[Literal["NEET", "AIPMT"] | None, Form(alias="exam")] = None, year: Annotated[int | None, Form(ge=1990, le=2040)] = None,
@@ -133,7 +147,7 @@ def upload(
     return _upload_result(doc, job)
 
 
-@router.post("/documents/bulk-upload", status_code=202, dependencies=[Depends(rate_limit("upload", 60, 600))])
+@router.post("/documents/bulk-upload", status_code=202, dependencies=[LongJob, Depends(rate_limit("upload", 60, 600))])
 def bulk_upload(admin: AdminUser, db: DB, files: Annotated[list[UploadFile], File()], kind: Annotated[Kind, Form()] = "question_paper") -> dict:
     """Store several PDFs. One bad file does not stop the others; each gets its own outcome."""
     if len(files) > 50:
@@ -152,7 +166,7 @@ def bulk_upload(admin: AdminUser, db: DB, files: Annotated[list[UploadFile], Fil
     return {"results": out}
 
 
-@router.post("/documents/from-url", status_code=202, dependencies=[Depends(rate_limit("upload", 60, 600))])
+@router.post("/documents/from-url", status_code=202, dependencies=[LongJob, Depends(rate_limit("upload", 60, 600))])
 def from_url(body: UrlIngestIn, admin: AdminUser, db: DB) -> dict:
     """Fetch a public PDF from an allow-listed official site."""
     fields = body.model_dump(exclude={"url", "kind", "permission_confirmed"})
@@ -185,7 +199,7 @@ def jobs(db: DB, status: Literal["queued", "running", "succeeded", "failed"] | N
     return {"items": [job_out(j) for j in rows], "total": total, "page": page, "size": size}
 
 
-@router.post("/ingestion/jobs/{job_id}/retry", status_code=202)
+@router.post("/ingestion/jobs/{job_id}/retry", status_code=202, dependencies=[LongJob])
 def retry(job_id: uuid.UUID, admin: AdminUser, db: DB) -> dict:
     j = db.get(IngestionJob, job_id)
     if j is None:
@@ -501,7 +515,7 @@ def test_model() -> dict:
         return {"ok": False, "model": model_config()["model"], "reply": str(e)}
 
 
-@router.post("/settings/model/check", status_code=202, dependencies=[Depends(rate_limit("model-check", 5, 600))])
+@router.post("/settings/model/check", status_code=202, dependencies=[LongJob, Depends(rate_limit("model-check", 5, 600))])
 def check_model(admin: AdminUser, db: DB) -> dict:
     """Measure the model on past questions with known answers. Until it passes, its questions reach students only after review."""
     get_llm()  # raises now if nothing is configured

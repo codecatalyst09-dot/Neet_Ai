@@ -5,7 +5,7 @@ description = "NEET AI backend: ingestion, RAG, mock-test agent, exam engine, an
 requires-python = ">=3.12,<3.13"
 dependencies = [
   "fastapi>=0.115",
-  "uvicorn[standard]>=0.30",
+  "uvicorn>=0.30",
   "pydantic>=2.8",
   "pydantic-settings>=2.4",
   "sqlalchemy>=2.0.30",
@@ -15,19 +15,26 @@ dependencies = [
   "pyjwt>=2.9",
   "bcrypt>=4.2",
   "httpx>=0.27",
-  "pymupdf>=1.24",
-  "pdfplumber>=0.11",
-  "pytesseract>=0.3.13",
-  "pillow>=10.4",
   "openai>=1.50",
   "langgraph>=0.2.40",
   "qdrant-client>=1.12",
-  "fastembed>=0.4",
   "redis>=5.0",
+  "numpy>=1.26",
 ]
 
+# Installed everywhere except on Vercel, which runs `uv sync --no-dev`. Its functions start slowly above 225 MB, and these
+# packages alone are larger than that. Reading PDFs and running the embedding model therefore happen on a computer.
 [dependency-groups]
+local = [
+    "uvicorn[standard]>=0.30",
+    "pymupdf>=1.24",
+    "pdfplumber>=0.11",
+    "pytesseract>=0.3.13",
+    "pillow>=10.4",
+    "fastembed>=0.4",
+]
 dev = [
+    {include-group = "local"},
     "pytest>=8.3",
     "pytest-xdist>=3.6",
     "ruff>=0.6",

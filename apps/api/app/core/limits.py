@@ -54,6 +54,13 @@ def _allowed(key: str, limit: int, window: int) -> tuple[bool, int]:
         return True, 0
 
 
+def address(request: Request) -> str:
+    """The visitor's address. Vercel overwrites these headers, so a visitor cannot forge them there; elsewhere uvicorn decides."""
+    if get_settings().on_vercel and (ip := request.headers.get("x-real-ip") or request.headers.get("x-forwarded-for", "").split(",")[0].strip()):
+        return ip
+    return request.client.host if request.client else "?"
+
+
 def _active(request: Request) -> bool:
     return get_settings().app_env != "test" or bool(request.headers.get("x-test-rate-limit"))
 
@@ -65,7 +72,7 @@ class FailedLogins:
 
     @staticmethod
     def _key(request: Request, email: str) -> str:
-        return f"login-failed:{email.strip().lower()}:{request.client.host if request.client else '?'}"
+        return f"login-failed:{email.strip().lower()}:{address(request)}"
 
     @classmethod
     def check(cls, request: Request, email: str) -> None:
@@ -93,7 +100,7 @@ def rate_limit(name: str, limit: int, window: int):
         if not _active(request):
             return
         who = request.cookies.get("neet_session", "")[-24:] if name != "login" else ""
-        who = who or (request.client.host if request.client else "?")
+        who = who or address(request)
         ok, wait = _allowed(f"{name}:{who}", limit, window)
         if not ok:
             raise HTTPException(429, f"Too many requests. Try again in {wait} seconds.", headers={"Retry-After": str(wait)})

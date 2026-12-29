@@ -1,6 +1,7 @@
 """Runtime configuration. Every provider is selected here through environment variables."""
 
 import os
+import tempfile
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
@@ -30,6 +31,10 @@ class Settings(BaseSettings):
     qdrant_url: str = ""  # empty: embedded Qdrant in .local/qdrant
     qdrant_api_key: str = ""
     qdrant_collection: str = "neet"
+    # Only for `python -m app.cli publish`, which copies this computer's question bank to the hosted database.
+    cloud_database_url: str = ""
+    cloud_qdrant_url: str = ""
+    cloud_qdrant_api_key: str = ""
     data_dir: Path = REPO / ".local"
     model_cache_dir: Path | None = None  # embedding and reranking models; defaults to data_dir/models
     papers_dir: Path = REPO / "Question Paper"
@@ -60,7 +65,7 @@ class Settings(BaseSettings):
     min_solver_accuracy: float = Field(default=0.8, ge=0.5, le=1)
     solver_check_size: int = Field(default=30, ge=9, le=200)
 
-    embedding_provider: str = "fastembed"  # fastembed (local ONNX) | openai
+    embedding_provider: str = "fastembed"  # fastembed (local ONNX) | openai | stored (vectors already in the index, no model)
     embedding_model: str = "BAAI/bge-small-en-v1.5"
     embedding_dim: int = 384
     reranker_model: str = "Xenova/ms-marco-MiniLM-L-6-v2"  # empty string disables reranking
@@ -74,6 +79,11 @@ class Settings(BaseSettings):
     tesseract_cmd: str = ""
 
     @property
+    def on_vercel(self) -> bool:
+        """Functions there stop between requests and keep nothing on disk, so background work and imports stay on a computer."""
+        return os.environ.get("VERCEL") == "1" and os.environ.get("VERCEL_ENV") != "development"
+
+    @property
     def models_path(self) -> Path:
         return self.model_cache_dir or self.data_dir / "models"
 
@@ -85,6 +95,20 @@ class Settings(BaseSettings):
     def llm_configured(self) -> bool:
         local = "localhost" in self.llm_base_url or "127.0.0.1" in self.llm_base_url
         return bool(self.llm_model and (self.llm_api_key or local or "api.openai.com" not in self.llm_base_url))
+
+    @model_validator(mode="after")
+    def _vercel(self) -> "Settings":
+        if self.on_vercel:
+            self.app_env = "production"
+            self.data_dir = Path(tempfile.gettempdir()) / "neet"  # the only writable folder
+            self.rerank_enabled = False
+            if self.embedding_provider == "fastembed":
+                self.embedding_provider = "stored"
+            if not self.qdrant_url:
+                raise ValueError("QDRANT_URL is required on Vercel: an embedded index would be empty after every restart")
+            if self.ai_scope == "full":
+                raise ValueError("AI_SCOPE=full needs background work, which Vercel does not run")
+        return self
 
     @model_validator(mode="after")
     def _refuse_dev_credentials_in_production(self) -> "Settings":

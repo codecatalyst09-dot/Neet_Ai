@@ -6,6 +6,7 @@ from dataclasses import dataclass, field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.core.config import get_settings
 from app.ingestion.textnorm import paper_name
 from app.models import KnowledgeChunk, Question
 
@@ -56,10 +57,17 @@ def _fuse(*rankings: list) -> list[tuple[uuid.UUID, float]]:
 
 
 def retrieve(
-    db: Session, query: str, filters: Filters, limit: int = 6, mode: str = "hybrid", rerank: bool = True, pool: int = 30
+    db: Session, query: str, filters: Filters, limit: int = 6, mode: str = "hybrid", rerank: bool = True, pool: int = 30,
+    about: uuid.UUID | None = None,
 ) -> list[Retrieved]:
-    store = get_store()
-    dense = store.dense(get_embedder().query(query), filters, pool) if mode in ("hybrid", "dense") else []
+    """`about` is the question the query comes from. A server without an embedding model searches by that question's stored vector."""
+    store, dense = get_store(), []
+    if mode in ("hybrid", "dense"):
+        if get_settings().embedding_provider != "stored":
+            vector = get_embedder().query(query)
+        else:
+            vector = store.vectors([about]).get(about) if about else None
+        dense = store.dense(vector, filters, pool) if vector else []
     kw = store.keyword(query, filters, pool) if mode in ("hybrid", "keyword") else []
     fused = _fuse(dense, kw)[:pool]
     if not fused:

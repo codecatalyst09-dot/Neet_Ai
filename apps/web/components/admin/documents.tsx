@@ -3,7 +3,7 @@
 import { Upload } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import type { AdminDocument, DocumentKind, IngestionJob, JobStatus, Page } from "@neet/shared-types";
+import type { AdminDocument, AdminFeatures, DocumentKind, IngestionJob, JobStatus, Page } from "@neet/shared-types";
 import { Badge, Button, Empty, Failed, Field, Input, Loading, Meter, PageHeader, Pager, Panel, Segmented, Select, type Tone } from "@/components/ui";
 import { toast } from "@/components/ui/toast";
 import { api, messageOf, query, useApi } from "@/lib/api";
@@ -19,12 +19,13 @@ type Bulk = { results: { filename: string; error: string | null; duplicate: bool
 export function Documents() {
   const asked = useSearchParams().get("tab");
   const [tab, setTab] = useState<Tab>(asked === "jobs" ? "jobs" : "documents");
+  const { data: can } = useApi<AdminFeatures>("/admin/features");
   return (
     <>
-      <PageHeader title="Documents" note="Upload PDFs you have the right to use. Scanned pages are read with OCR." />
-      <UploadPanel onDone={() => setTab("jobs")} />
+      <PageHeader title="Documents" note={can?.long_jobs === false ? "This website can't import PDFs. Import them on the computer that holds the papers, then publish." : "Upload PDFs you have the right to use. Scanned pages are read with OCR."} />
+      {can?.long_jobs && <UploadPanel onDone={() => setTab("jobs")} />}
       <Segmented label="Show" className="mt-8 mr-3 mb-4" value={tab} onChange={setTab} options={[{ value: "documents", label: "Library" }, { value: "jobs", label: "Imports" }]} />
-      {tab === "documents" ? <Library /> : <Jobs />}
+      {tab === "documents" ? <Library /> : <Jobs canRetry={!!can?.long_jobs} />}
     </>
   );
 }
@@ -146,7 +147,7 @@ function Library() {
   );
 }
 
-function Jobs() {
+function Jobs({ canRetry }: { canRetry: boolean }) {
   const [status, setStatus] = useState<JobStatus | "">("");
   const [page, setPage] = useState(1);
   const { data, error, mutate } = useApi<Page<IngestionJob>>(`/admin/ingestion/jobs${query({ status, page })}`, {
@@ -166,7 +167,7 @@ function Jobs() {
               <div className="flex flex-wrap items-center gap-3">
                 <div className="min-w-0 flex-1 basis-72"><p className="truncate font-medium">{j.filename}</p><p className="text-sm text-muted">{DOC_KINDS[j.kind]}, {when(j.created_at)}{j.status === "running" && `. ${j.stage}`}</p></div>
                 <Badge tone={JOB[j.status][1]}>{JOB[j.status][0]}</Badge>
-                {(j.status === "failed" || j.status === "succeeded") && <Button size="sm" onClick={() => void retry(j.id)}>{j.status === "failed" ? "Try again" : "Import again"}</Button>}
+                {canRetry && (j.status === "failed" || j.status === "succeeded") && <Button size="sm" onClick={() => void retry(j.id)}>{j.status === "failed" ? "Try again" : "Import again"}</Button>}
               </div>
               {j.status === "running" && <Meter className="mt-3" value={j.progress} label={`Import of ${j.filename}`} />}
               {j.error && <p className="mt-2 text-bad">{j.error}</p>}

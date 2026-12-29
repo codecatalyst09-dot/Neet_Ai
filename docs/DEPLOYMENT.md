@@ -2,6 +2,57 @@
 
 > The Docker files were written on a computer without Docker, so they have **not been run**. The image tags exist, every Python package has a Linux build, and the web build was tested outside Docker. Expect to fix small things on the first run.
 
+## On Vercel
+
+`vercel.json` deploys one project with two services on one address:
+
+| Service | Folder | Public path |
+|---|---|---|
+| `api` | `apps/api` (FastAPI) | `/api/...` |
+| `web` | `apps/web` (Next.js) | everything else |
+
+There are no service bindings, because neither service calls the other from its server. The browser calls `/api` directly.
+
+Vercel stops functions between requests and keeps no files, so your computer stays the place where papers are imported:
+
+| On your computer | On Vercel |
+|---|---|
+| Importing PDFs, the model accuracy check, making pictures and search vectors | Sign-in, tests, results, AI explanations, editing questions and the syllabus |
+
+**1. Create the storage.** You need a PostgreSQL database with at least 300 MB free (for example Neon, from the project's Storage tab) and a Qdrant cluster (for example Qdrant Cloud). The question bank and its pictures take about 160 MB.
+
+**2. Copy the question bank to it.** In `.env` on your computer, set `CLOUD_DATABASE_URL`, `CLOUD_QDRANT_URL` and `CLOUD_QDRANT_API_KEY`, then:
+
+```bash
+cd apps/api && uv run python -m app.cli publish
+```
+
+It copies the questions, accounts and results, stores every question picture, and builds the search index. It took 4 minutes to a server on the same computer; over the internet expect longer. If it stops, run it again. Once the hosted database has content, `publish` never changes its accounts, results or questions: it only adds missing pictures and rebuilds the index. Run the model accuracy check before the first publish, because its result is copied too.
+
+**3. Add the environment variables** in the Vercel project settings:
+
+```env
+DATABASE_URL=         # the Neon integration sets this itself; its pooled address is fine
+QDRANT_URL=
+QDRANT_API_KEY=
+JWT_SECRET=           # openssl rand -hex 32
+STUDENT_PASSWORD=
+ADMIN_PASSWORD=
+LLM_BASE_URL=
+LLM_MODEL=
+LLM_API_KEY=
+LLM_MAX_CONCURRENCY=1
+REDIS_URL=            # optional: without it each running copy counts wrong passwords separately
+```
+
+Do not set `API_URL`, `APP_ENV` or `VERCEL`. The API refuses to start with a missing database, a missing index or a development password.
+
+**4. Deploy**, then open `/api/health`. It should report `ok` for the database and the vector store. Choose a function region near the database.
+
+**Adding papers later.** Set `DATABASE_URL`, `QDRANT_URL` and `QDRANT_API_KEY` to the hosted values for one command, `uv run python -m app.cli seed`, then run `publish` to add the new pictures. The same goes for database changes after an update: run `migrate` with the hosted `DATABASE_URL` before deploying.
+
+**Size.** Vercel installs with `uv sync --no-dev`, which leaves out the `local` package group (PDF tools and the embedding model). That keeps the function near 180 MB. Above 225 MB, Vercel installs packages again at every cold start. Add anything heavy to the `local` group.
+
 ## With Docker Compose
 
 You need Docker with Compose 2.24 or newer, about 6 GB of disk, and 2 GB of memory for the API.
@@ -39,7 +90,7 @@ Caddy gets the certificate. If you use your own proxy instead, it must **replace
 Provide PostgreSQL 14+, Qdrant and optionally Redis, and set `DATABASE_URL`, `QDRANT_URL` and `REDIS_URL`.
 
 ```bash
-cd apps/api && uv sync --no-dev && APP_ENV=production .venv/bin/python -m app.cli migrate
+cd apps/api && uv sync --no-dev --group local && APP_ENV=production .venv/bin/python -m app.cli migrate
 APP_ENV=production .venv/bin/uvicorn app.main:app --port 8000
 
 cd apps/web && npm ci && API_URL=http://127.0.0.1:8000 npm run build

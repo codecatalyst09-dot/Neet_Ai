@@ -9,11 +9,11 @@ from difflib import SequenceMatcher
 from pathlib import Path
 
 import numpy as np
-import pymupdf
 from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
+from app.core.pdf import pymupdf
 from app.models import (
     Chapter, Document, IngestionJob, KnowledgeChunk, Question, QuestionOption, QuestionSource, SyllabusVersion, Topic,
 )

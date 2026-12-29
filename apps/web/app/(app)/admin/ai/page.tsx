@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { AiLog, ModelSettings, Page } from "@neet/shared-types";
+import type { AdminFeatures, AiLog, ModelSettings, Page } from "@neet/shared-types";
 import { Badge, Button, Empty, Failed, Field, Input, Loading, PageHeader, Pager, Panel, PanelTitle, Select, type Tone } from "@/components/ui";
 import { toast } from "@/components/ui/toast";
 import { api, messageOf, query, useApi } from "@/lib/api";
@@ -58,6 +58,7 @@ function ModelForm({ s, onSaved }: { s: ModelSettings; onSaved: () => void }) {
 
 function AccuracyCheck({ s, onStart }: { s: ModelSettings; onStart: () => void }) {
   const c = s.check;
+  const { data: can } = useApi<AdminFeatures>("/admin/features");
   const [busy, setBusy] = useState(false);
   async function start() {
     setBusy(true);
@@ -71,7 +72,8 @@ function AccuracyCheck({ s, onStart }: { s: ModelSettings; onStart: () => void }
       {c.status === "done" && <p><b className="text-2xl">{c.correct} of {c.total}</b> <span className="text-muted">right{c.at && `, ${when(c.at)}`}</span></p>}
       {c.status === "failed" && <p className="text-bad">{c.error}</p>}
       {!c.passed && c.status !== "running" && <p className="mt-1 text-muted">Until it passes, explanations carry a warning and are not saved.</p>}
-      <Button className="mt-4" loading={busy || c.status === "running"} onClick={() => void start()}>{c.status === "never" ? "Check accuracy" : "Check again"}</Button>
+      {can?.long_jobs === false && <p className="mt-1 text-muted">The check takes too long for this server. Run it on the computer that holds the papers.</p>}
+      {can?.long_jobs && <Button className="mt-4" loading={busy || c.status === "running"} onClick={() => void start()}>{c.status === "never" ? "Check accuracy" : "Check again"}</Button>}
     </Panel>
   );
 }

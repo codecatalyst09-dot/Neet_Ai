@@ -4,7 +4,7 @@ import uuid
 from datetime import date, datetime
 
 from sqlalchemy import (
-    Boolean, CheckConstraint, Date, DateTime, Float, ForeignKey, Index, Integer, SmallInteger, String, Text,
+    Boolean, CheckConstraint, Date, DateTime, Float, ForeignKey, Index, Integer, LargeBinary, SmallInteger, String, Text,
     UniqueConstraint, func,
 )
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB, UUID
@@ -460,6 +460,15 @@ class ChatMessage(UUIDPk, Base):
     citations: Mapped[list] = mapped_column(JSONB, default=list, nullable=False)
     actions: Mapped[list] = mapped_column(JSONB, default=list, nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.clock_timestamp())
+
+
+class StoredPicture(Base):
+    """A rendered question crop or figure (WebP), used where the source PDF is not on the server."""
+
+    __tablename__ = "stored_pictures"
+
+    key: Mapped[str] = mapped_column(String(40), primary_key=True)
+    data: Mapped[bytes] = mapped_column(LargeBinary, nullable=False)
 
 
 class AppSetting(Audited, Base):

@@ -95,6 +95,8 @@ class OpenAIEmbedder:
 @lru_cache
 def get_embedder() -> Embedder:
     s = get_settings()
+    if s.embedding_provider == "stored":
+        raise RuntimeError("EMBEDDING_PROVIDER=stored only reads vectors that are already in the index. Run this on a computer with the model.")
     if s.embedding_provider == "openai":
         return OpenAIEmbedder(s.embedding_model, s.embedding_dim, s.llm_base_url, s.llm_api_key)
     return FastEmbedder(s.embedding_model, s.embedding_dim, str(s.models_path))

@@ -3,7 +3,7 @@ from datetime import UTC, datetime
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-from fastapi.responses import FileResponse
+from fastapi.responses import Response
 from sqlalchemy import func, select
 
 from app.analytics import engine as analytics
@@ -213,14 +213,18 @@ def _question(db: DB, question_id: uuid.UUID) -> Question:
 _CACHE = {"Cache-Control": "private, max-age=604800, immutable"}
 
 
-@router.get("/media/questions/{question_id}/figures/{index}", tags=["media"], response_class=FileResponse)
-def figure(question_id: uuid.UUID, index: int, user: CurrentUser, db: DB) -> FileResponse:
+def _picture(data: bytes, media_type: str) -> Response:
+    return Response(data, media_type=media_type, headers=_CACHE)
+
+
+@router.get("/media/questions/{question_id}/figures/{index}", tags=["media"], response_class=Response)
+def figure(question_id: uuid.UUID, index: int, user: CurrentUser, db: DB) -> Response:
     if index < 0:
         raise HTTPException(404, "Picture not found")
-    return FileResponse(media.render(_question(db, question_id), index), media_type="image/png", headers=_CACHE)
+    return _picture(*media.render(db, _question(db, question_id), index))
 
 
-@router.get("/media/questions/{question_id}/original", tags=["media"], response_class=FileResponse)
-def original(question_id: uuid.UUID, user: CurrentUser, db: DB) -> FileResponse:
+@router.get("/media/questions/{question_id}/original", tags=["media"], response_class=Response)
+def original(question_id: uuid.UUID, user: CurrentUser, db: DB) -> Response:
     """The question exactly as printed in the source paper."""
-    return FileResponse(media.render(_question(db, question_id)), media_type="image/png", headers=_CACHE)
+    return _picture(*media.render(db, _question(db, question_id)))

@@ -41,12 +41,14 @@ Final run on 29 December 2026:
 
 | Suite | Result |
 |---|---|
-| Backend: real PostgreSQL, ten real papers, scripted model | 196 passed |
+| Backend: real PostgreSQL, ten real papers, scripted model | 207 passed |
 | Web components | 38 passed |
 | Browser: real API and data, Chrome (development server). The production build also passes | 7 passed |
 | Types, lint, and database structure against the code | Clean |
 
 Tried with a real model: an explanation and follow-up questions.
+
+The Vercel setup was rehearsed on this computer: only the packages Vercel installs, no PDFs, the full question bank published to a separate PostgreSQL and a real Qdrant server, and the browser tests run through the same two routes as `vercel.json`. It has not been deployed yet.
 
 ## Next, in order
 

@@ -24,5 +24,6 @@
 ## Security and operation
 - **Two fixed accounts.** There is no registration, Google sign-in or password reset yet. Everyone using the student account shares one history.
 - Signing out clears the cookie, but the token itself stays valid until it expires (7 days). Blocking an account does take effect at once.
-- The API must run as a single process.
-- Never tested here: Docker, a Qdrant server, a real Redis server, HTTPS, Safari and Firefox, and load from many students at once. Tests used embedded Qdrant, a Redis stand-in, real PostgreSQL and Chrome.
+- The API must run as a single process, except on Vercel, where imports and the accuracy check are switched off.
+- **On Vercel:** new papers must be imported from a computer. Follow-up questions find sources by the question's stored vector and by keywords, because there is no embedding model there. Without `REDIS_URL`, the limit on wrong passwords is counted separately in each running copy.
+- Never tested here: a real Vercel deployment (only a copy with the same settings and packages), a database behind a pooler, Docker, a real Redis server, HTTPS, Safari and Firefox, and load from many students at once. Tests used embedded Qdrant, a Redis stand-in, real PostgreSQL and Chrome.

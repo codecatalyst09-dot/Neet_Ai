@@ -12,14 +12,12 @@ from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
 
-import pymupdf
-
+from app.core.pdf import pymupdf
 from .mathlayout import _ACCENTS, Glyph, Issues, Shape, to_latex
 from .textnorm import inner_bullets
 
 PAGE_TOP, PAGE_BOTTOM = 40.0, 798.0  # raw page units; everything below is normalised to 10.5pt body text
 BODY = 10.5
-FLAGS = (pymupdf.TEXTFLAGS_RAWDICT | pymupdf.TEXT_INHIBIT_SPACES) & ~pymupdf.TEXT_PRESERVE_IMAGES
 INK = 0.2157  # red channel of the body-text colour, used by KaTeX rules
 BORDER = 0.8627  # table borders and separators
 _ACCENT_CHARS = set(_ACCENTS)
@@ -100,10 +98,14 @@ class _Page:
     sections: list[float] = field(default_factory=list)
 
 
-def _read_page(page: pymupdf.Page, fr: _Frame) -> _Page:
+def _flags() -> int:
+    return (pymupdf.TEXTFLAGS_RAWDICT | pymupdf.TEXT_INHIBIT_SPACES) & ~pymupdf.TEXT_PRESERVE_IMAGES
+
+
+def _read_page(page: "pymupdf.Page", fr: _Frame) -> _Page:
     k = fr.scale
     out = _Page([], [], [], [], [], [], [], [])
-    for block in page.get_text("rawdict", flags=FLAGS)["blocks"]:
+    for block in page.get_text("rawdict", flags=_flags())["blocks"]:
         for line in block.get("lines", []):
             if line["dir"][0] < 0.999:
                 continue  # the diagonal watermark
@@ -490,7 +492,7 @@ def _parse_block(fr: _Frame, pages: list[tuple[int, _Page, float, float]]) -> tu
     return text.strip(), options, figures, [k for k, n in issues.items.items() if n]
 
 
-def _frame(doc: pymupdf.Document) -> _Frame:
+def _frame(doc: "pymupdf.Document") -> _Frame:
     """Measure body size and option columns from the document itself."""
     sizes: Counter = Counter()
     xs: dict[str, Counter] = {"(A)": Counter(), "(B)": Counter()}
@@ -511,7 +513,7 @@ def _frame(doc: pymupdf.Document) -> _Frame:
     return _Frame(k, left, col2, left + width - 75.8, col2 - 11, left + width - 69)
 
 
-def _answer_key(doc: pymupdf.Document) -> dict[int, str]:
+def _answer_key(doc: "pymupdf.Document") -> dict[int, str]:
     for page in reversed(doc):
         t = page.get_text()
         if "Answer key" in t:

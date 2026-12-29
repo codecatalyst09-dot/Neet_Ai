@@ -8,9 +8,8 @@ import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
-import pymupdf
-
 from app.core.config import get_settings
+from app.core.pdf import pymupdf
 
 _Q = re.compile(r"^\s*(?:Q(?:uestion)?\.?\s*)?(\d{1,3})\s*[.)]\s*(.*)$", re.I)
 _OPT = re.compile(r"\(\s*([a-dA-D1-4])\s*\)")
@@ -40,7 +39,7 @@ def _letter(c: str) -> str:
     return "ABCD"[int(c) - 1] if c.isdigit() else c.upper()
 
 
-def ocr_page(page: pymupdf.Page) -> str:
+def ocr_page(page: "pymupdf.Page") -> str:
     import pytesseract
     from PIL import Image
 

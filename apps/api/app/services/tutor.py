@@ -164,7 +164,7 @@ def chat(db: Session, user_id: uuid.UUID, message: str, thread_id: uuid.UUID | N
         f = Filters(syllabus=version.code, chapter_ids=[ch.id] if ch else [], subject=None if ch else subject)
         pq = Filters(**{**f.__dict__, "kind": "question", "exclude_ids": [q.id] if q else []})
         passages = Filters(**{**f.__dict__, "kind": "passage"})
-        items = retrieve(db, query, passages, limit=3) + retrieve(db, query, pq, limit=4)
+        items = retrieve(db, query, passages, limit=3, about=question_id) + retrieve(db, query, pq, limit=4, about=question_id)
         items = [i for i in items if i.kind == "passage" or not in_open_attempt(db, user_id, i.id)]
         context, cites = build_context(items)
         extra = ""
@@ -203,8 +203,8 @@ def explain(db: Session, user_id: uuid.UUID, q: Question) -> dict:
     if in_open_attempt(db, user_id, q.id):
         raise ExamError("Finish the test first. Explanations open after you submit.", 403)
     version = active_version(db)
-    items = retrieve(db, plain(q.stem), Filters(kind="passage", chapter_ids=[q.chapter_id]), limit=3)
-    items += retrieve(db, plain(q.stem), Filters(kind="question", chapter_ids=[q.chapter_id], syllabus=version.code, exclude_ids=[q.id]), limit=3)
+    items = retrieve(db, plain(q.stem), Filters(kind="passage", chapter_ids=[q.chapter_id]), limit=3, about=q.id)
+    items += retrieve(db, plain(q.stem), Filters(kind="question", chapter_ids=[q.chapter_id], syllabus=version.code, exclude_ids=[q.id]), limit=3, about=q.id)
     items = [i for i in items if i.kind == "passage" or not in_open_attempt(db, user_id, i.id)]
     context, cites = build_context(items, 5000)
     base = {"question_id": str(q.id), "correct_answers": q.correct_answers, "citations": cites}

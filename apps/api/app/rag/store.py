@@ -78,7 +78,7 @@ class Filters:
 class Point:
     id: uuid.UUID
     text: str
-    vector: list[float]
+    vector: list[float] | None
     payload: dict
 
 
@@ -120,12 +120,22 @@ class VectorStore:
 
     def upsert(self, points: Iterable[Point]) -> None:
         batch = [
-            qm.PointStruct(id=str(p.id), vector={"dense": p.vector, "bm25": sparse(p.text)}, payload=p.payload)
+            qm.PointStruct(id=str(p.id), vector=({"dense": p.vector} if p.vector else {}) | {"bm25": sparse(p.text)}, payload=p.payload)
             for p in points
         ]
         with self._lock:
             for i in range(0, len(batch), 256):
                 self.client.upsert(self.collection, batch[i : i + 256])
+
+    def vectors(self, ids: Iterable[uuid.UUID]) -> dict[uuid.UUID, list[float]]:
+        """The stored meaning vectors of these points."""
+        ids, out = [str(i) for i in ids], {}
+        with self._lock:
+            for i in range(0, len(ids), 256):
+                for p in self.client.retrieve(self.collection, ids[i : i + 256], with_payload=False, with_vectors=["dense"]):
+                    if isinstance(p.vector, dict) and p.vector.get("dense"):
+                        out[uuid.UUID(str(p.id))] = p.vector["dense"]
+        return out
 
     def set_payload(self, ids: Iterable[uuid.UUID], payload: dict) -> None:
         with self._lock:

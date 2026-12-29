@@ -1,4 +1,4 @@
-"""Command line: python -m app.cli migrate | seed | reindex | eval-rag | eval-ai"""
+"""Command line: python -m app.cli migrate | seed | reindex | publish | eval-rag | eval-ai"""
 
 import argparse
 import logging
@@ -84,7 +84,7 @@ def reindex() -> None:
 def main() -> None:
     logging.basicConfig(level="WARNING")
     ap = argparse.ArgumentParser()
-    ap.add_argument("command", choices=["migrate", "seed", "reindex", "eval-rag", "eval-ai"])
+    ap.add_argument("command", choices=["migrate", "seed", "reindex", "publish", "eval-rag", "eval-ai"])
     ap.add_argument("--limit", type=int, help="only the most recent N papers")
     a = ap.parse_args()
     if a.command == "migrate":
@@ -94,6 +94,14 @@ def main() -> None:
         seed(a.limit)
     elif a.command == "reindex":
         reindex()
+    elif a.command == "publish":
+        from app.services.publish import PublishError
+        from app.services.publish import run as publish
+
+        try:
+            publish()
+        except PublishError as e:
+            sys.exit(str(e))
     elif a.command == "eval-ai":
         from app.agents.evaluate import run
 

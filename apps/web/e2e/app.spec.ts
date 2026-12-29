@@ -154,6 +154,12 @@ test("administrator: every page, filters and the editor", async ({ page }) => {
 test("administrator: a damaged upload fails with a reason and can be retried", async ({ page }) => {
   await signIn(page, ADMIN, /admin/);
   await page.goto("/admin/documents");
+  const { long_jobs } = await (await page.request.get("/api/admin/features")).json();
+  if (!long_jobs) { // the hosted copy: nothing on this page may offer an import
+    await expect(page.getByText("This website can't import PDFs")).toBeVisible();
+    await expect(page.getByRole("button", { name: /import/i })).toHaveCount(0);
+    return;
+  }
   const files = page.getByLabel("PDF files");
   await files.setInputFiles({ name: "notes.pdf", mimeType: "application/pdf", buffer: Buffer.from("this is not a PDF") });
   await page.getByLabel(/I have permission/).check();

@@ -26,7 +26,8 @@ def knows(llm, wrong_every=0):
     with session_scope() as db:
         key = {}
         for q in db.scalars(select(Question).where(Question.origin == "pyq")).unique():
-            key.setdefault(q.stem, q.correct_answers[0] if q.correct_answers else "none")
+            text = f"{q.stem}\n" + "\n".join(f"({o.label}) {o.text}" for o in q.options)  # several questions share a stem
+            key.setdefault(text, q.correct_answers[0] if q.correct_answers else "none")
     seen, turn = [], itertools.count(1)  # the check asks from several threads
     ask = llm.structured
 
@@ -34,7 +35,7 @@ def knows(llm, wrong_every=0):
         if schema is not P.Solved:
             return ask(system, user, schema, **kw)
         seen.append(user)
-        right = key[user.rsplit("\n(A)", 1)[0]]  # a stem may have a list of its own that starts with (A)
+        right = key[user]
         wrong = wrong_every and next(turn) % wrong_every == 0
         return P.Solved(reasoning="", answer="none" if wrong else right, arithmetic="", confidence=90)
 

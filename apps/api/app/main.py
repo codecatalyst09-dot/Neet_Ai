@@ -31,6 +31,9 @@ async def lifespan(app: FastAPI):
         logging.getLogger(noisy).setLevel("WARNING")
     with session_scope() as db:
         seed_users(db)
+    if get_settings().on_vercel:  # several copies run at once there, so one must not end another's work
+        yield
+        return
     recover_interrupted()
     jobs.start_worker()
     yield

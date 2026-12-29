@@ -6,11 +6,11 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 import httpx
-import pymupdf
 from fastapi import UploadFile
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
+from app.core.pdf import pymupdf
 from app.ingestion.jobs import enqueue
 from app.ingestion.pipeline import register_document
 from app.models import Document, IngestionJob

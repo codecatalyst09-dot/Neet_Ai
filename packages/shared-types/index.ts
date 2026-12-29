@@ -432,6 +432,11 @@ export interface Overview {
   model_available: boolean;
 }
 
+/** what the server can do; Vercel cannot run imports or the accuracy check */
+export interface AdminFeatures {
+  long_jobs: boolean;
+}
+
 export interface PublicStats {
   questions: number;
   papers: number;

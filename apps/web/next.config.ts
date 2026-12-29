@@ -14,7 +14,9 @@ const nextConfig: NextConfig = {
   },
   experimental: { proxyTimeout: 180_000 }, // explanations from a language model can be slow
   // The browser only ever talks to this origin, so the session cookie stays first-party.
+  // On Vercel, vercel.json sends /api to the "api" service before Next.js sees the request.
   async rewrites() {
+    if (process.env.VERCEL && !process.env.API_URL) return [];
     return [{ source: "/api/:path*", destination: `${api}/api/:path*` }];
   },
   async headers() {

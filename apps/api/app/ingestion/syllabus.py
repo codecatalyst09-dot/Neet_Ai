@@ -6,11 +6,11 @@ import uuid
 from datetime import date
 from pathlib import Path
 
-import pymupdf
 from sqlalchemy import delete, select, update
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
+from app.core.pdf import pymupdf
 from app.models import (
     Chapter, Question, QuestionEligibility, Subject, SyllabusExclusion, SyllabusTopic, SyllabusUnit, SyllabusVersion,
     Topic,

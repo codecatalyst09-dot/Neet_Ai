@@ -64,7 +64,7 @@ cd apps/web && npm run e2e                                 # with both servers r
 | [ARCHITECTURE.md](ARCHITECTURE.md) | How it fits together, with diagrams |
 | [design/README.md](design/README.md) | The look, the animation, and how to render the 3D graphics again |
 | [docs/API.md](docs/API.md) | Every endpoint. Interactive version at `http://localhost:8000/api/docs` |
-| [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | Docker, HTTPS, backups |
+| [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | Vercel, Docker, HTTPS, backups |
 | [docs/AI_EVALUATION.md](docs/AI_EVALUATION.md) | How good search and the AI model are, measured |
 | [docs/LIMITATIONS.md](docs/LIMITATIONS.md) | What it does not do, and what is unproven |
 | [DEVELOPMENT_PROGRESS.md](DEVELOPMENT_PROGRESS.md) | What is finished and what comes next |
