@@ -1,0 +1,90 @@
+# subject|section|slug|name|class|official unit|topics (worded after the official syllabus, separated by ;; topic@N belongs to official unit N instead of the chapter's unit)
+physics|physics|units-and-dimensions|Units and Measurements|11|1|System of units;Significant figures;Errors in measurements;Dimensional analysis
+physics|physics|mathematics-in-physics|Vectors and Basic Mathematics|11|2|Scalars and Vectors;Scalar and vector products;Resolution of a Vector
+physics|physics|motion-in-one-dimension|Motion in a Straight Line|11|2|Position-time graph;Average speed and instantaneous velocity;Uniformly accelerated motion;Relative Velocity
+physics|physics|motion-in-two-dimensions|Motion in a Plane|11|2|Projectile Motion;Uniform Circular Motion;Relative Velocity in a plane
+physics|physics|laws-of-motion|Laws of Motion|11|3|Newton's laws and inertia;Impulse and momentum;Static and Kinetic friction;Equilibrium of concurrent forces;Centripetal force and banked road
+physics|physics|work-power-energy|Work, Energy and Power|11|4|Work done by a variable force;Work-energy theorem;Power;Conservation of mechanical energy;Motion in a vertical circle
+physics|physics|center-of-mass-momentum-and-collision|Centre of Mass and Collisions|11|5|Centre of mass of a system;Conservation of linear momentum;Elastic and inelastic collisions
+physics|physics|rotational-motion|Rotational Motion|11|5|Torque and angular momentum;Moment of inertia and radius of gyration;Parallel and perpendicular axes theorems;Equilibrium of rigid bodies;Equations of rotational motion
+physics|physics|gravitation|Gravitation|11|6|Universal law of gravitation;Acceleration due to gravity with altitude and depth;Kepler's law of planetary motion;Gravitational potential energy;Escape velocity;Satellite orbital velocity and energy
+physics|physics|mechanical-properties-of-solids|Mechanical Properties of Solids|11|7|Stress-strain relationship and Hooke's Law;Young's modulus;Bulk modulus and modulus of rigidity
+physics|physics|mechanical-properties-of-fluids|Mechanical Properties of Fluids|11|7|Fluid pressure and Pascal's law;Viscosity, Stokes' law and terminal velocity;Bernoulli's principle;Surface tension and capillary rise
+physics|physics|thermal-properties-of-matter|Thermal Properties of Matter|11|7|Thermal expansion;Specific heat capacity and calorimetry;Latent heat and change of state;Heat transfer by conduction, convection and radiation
+physics|physics|thermodynamics|Thermodynamics|11|8|Zeroth law and temperature;First law of thermodynamics;Isothermal and adiabatic processes;Second law, reversible and irreversible processes
+physics|physics|kinetic-theory-of-gases|Kinetic Theory of Gases|11|9|Equation of state of a perfect gas;RMS speed of gas molecules;Degrees of freedom and equipartition of energy;Mean free path
+physics|physics|oscillations|Oscillations|11|10|Simple harmonic motion equation and phase;Oscillations of a spring;Energy in S.H.M.;Simple pendulum
+physics|physics|waves-and-sound|Waves|11|10|Speed of travelling wave;Displacement relation for a progressive wave;Standing waves in strings and organ pipes;Beats
+physics|physics|electrostatics|Electric Charges, Fields and Potential|12|11|Coulomb's law and superposition;Electric field and field lines;Electric dipole;Electric flux and Gauss's law;Electric potential and equipotential surfaces;Electrical potential energy
+physics|physics|capacitance|Capacitance|12|11|Parallel plate capacitor and dielectric;Combination of capacitors;Energy stored in a capacitor
+physics|physics|current-electricity|Current Electricity|12|12|Drift velocity and mobility;Ohm's law, resistivity and temperature dependence;Series and parallel combinations of resistors;Electrical energy and power;Internal resistance and emf of a cell;Kirchhoff's laws;Wheatstone bridge and Metre Bridge
+physics|physics|magnetic-effects-of-current|Magnetic Effects of Current|12|13|Biot-Savart law and circular loop;Ampere's law, straight wire and solenoid;Force on a moving charge;Force on a current-carrying conductor;Torque on a current loop;Moving coil galvanometer, ammeter and voltmeter
+physics|physics|magnetic-properties-of-matter|Magnetism and Matter|12|13|Bar magnet and magnetic field lines;Magnetic dipole moment and torque;Para-, dia- and ferromagnetic substances
+physics|physics|electromagnetic-induction|Electromagnetic Induction|12|14|Faraday's law and induced emf;Lenz's Law and eddy currents;Self and mutual inductance;AC generator
+physics|physics|alternating-current|Alternating Current|12|14|Peak and RMS value;Reactance and impedance;LCR series circuit and resonance;Power in AC circuits and wattless current;Transformer
+physics|physics|electromagnetic-waves|Electromagnetic Waves|12|15|Displacement current;Transverse nature of electromagnetic waves;Electromagnetic spectrum and applications
+physics|physics|ray-optics|Ray Optics|12|16|Spherical mirrors and mirror formula;Refraction at plane and spherical surfaces;Lens maker formula and power of a lens;Total internal reflection;Refraction through a prism;Microscope and Astronomical Telescope
+physics|physics|wave-optics|Wave Optics|12|16|Wavefront and Huygens' principle;Young's double-slit experiment and fringe width;Diffraction due to a single slit;Polarization and Brewster's law
+physics|physics|dual-nature-of-matter|Dual Nature of Matter and Radiation|12|17|Photoelectric effect;Einstein's photoelectric equation;Matter waves and de Broglie relation
+physics|physics|atomic-physics|Atoms|12|18|Alpha-particle scattering and Rutherford's model;Bohr model and energy levels;Hydrogen spectrum
+physics|physics|nuclear-physics|Nuclei|12|18|Composition and size of nucleus;Mass-energy relation and mass defect;Binding energy per nucleon;Nuclear fission and fusion
+physics|physics|semiconductors|Electronic Devices|12|19|Semiconductors;Diode I-V characteristics;Diode as a rectifier;LED, photodiode and solar cell;Zener diode as a voltage regulator;Logic gates
+physics|physics|experimental-physics|Experimental Skills|12|20|Vernier calipers and screw gauge;Metre bridge and Ohm's law experiments;Resonance tube and speed of sound;Focal length by parallax method
+chemistry|physical|some-basic-concepts-of-chemistry|Some Basic Concepts of Chemistry|11|1|Laws of chemical combination;Mole concept and molar mass;Empirical and molecular formulae;Chemical equations and stoichiometry
+chemistry|physical|structure-of-atom|Structure of Atom|11|2|Bohr model of hydrogen atom;Dual nature and de Broglie relationship;Heisenberg uncertainty principle;Quantum numbers and orbitals;Electronic configuration, Aufbau and Hund's rule
+chemistry|physical|chemical-bonding-and-molecular-structure|Chemical Bonding and Molecular Structure|11|3|Ionic bonding and lattice enthalpy;Fajan's rule and dipole moment;VSEPR theory and shapes;Hybridization and valence bond theory;Molecular Orbital Theory and bond order;Hydrogen bonding
+chemistry|physical|thermodynamics-c|Chemical Thermodynamics|11|4|First law, work and internal energy;Enthalpy and Hess's law;Bond dissociation, combustion and formation enthalpies;Spontaneity, entropy and Gibbs energy
+chemistry|physical|solutions|Solutions|12|5|Molality, molarity and mole fraction;Raoult's Law and vapour pressure;Ideal and non-ideal solutions;Colligative properties;van't Hoff factor
+chemistry|physical|chemical-equilibrium|Chemical Equilibrium|11|6|Equilibrium constants Kp and Kc;Le Chatelier's principle;Gibbs energy and equilibrium;Henry's law
+chemistry|physical|ionic-equilibrium|Ionic Equilibrium|11|6|Acids and bases;Ionization constants and pH scale;Common ion effect and buffer solutions;Hydrolysis of salts;Solubility products
+chemistry|physical|redox-reactions|Redox Reactions|11|7|Oxidation number;Balancing of redox reactions;Oxidation and reduction
+chemistry|physical|electrochemistry|Electrochemistry|12|7|Molar conductivities and Kohlrausch's law;Galvanic cells and electrode potential;Nernst equation;Electrolytic cells;Cell potential and Gibbs' energy;Dry cell, lead accumulator and fuel cells
+chemistry|physical|chemical-kinetics|Chemical Kinetics|12|8|Rate law and rate constant;Order and molecularity;Zero and first-order reactions and half-lives;Arrhenius theory and activation energy;Collision theory
+chemistry|inorganic|classification-of-elements-and-periodicity-in|Periodic Table and Periodicity|11|9|Modern periodic law;Atomic and ionic radii;Ionization enthalpy;Electron gain enthalpy and valence
+chemistry|inorganic|p-block-elements-group-13-14|p-Block Elements (Groups 13-14)|11|10|Group 13 trends;Group 14 trends;Unique behaviour of the first element
+chemistry|inorganic|p-block-elements-group-15-16-17-18|p-Block Elements (Groups 15-18)|12|10|Group 15 trends;Group 16 trends;Group 17 trends;Group 18 elements
+chemistry|inorganic|d-and-f-block-elements|d- and f-Block Elements|12|11|General trends of transition elements;Oxidation states and colour;Magnetic properties and catalytic behaviour;K2Cr2O7 and KMnO4;Lanthanoids and lanthanoid contraction;Actinoids
+chemistry|inorganic|coordination-compounds|Coordination Compounds|12|12|Werner's theory and ligands;IUPAC nomenclature;Isomerism in complexes;Valence bond approach;Crystal field theory, colour and magnetic properties
+chemistry|organic|general-organic-chemistry|Basic Principles of Organic Chemistry|11|14|IUPAC nomenclature of organic compounds;Structural and stereoisomerism;Inductive effect, resonance and hyperconjugation;Carbocations, carbanions and free radicals;Electrophiles and nucleophiles;Purification and chromatography@13;Qualitative and quantitative analysis@13
+chemistry|organic|hydrocarbons|Hydrocarbons|11|15|Alkanes and conformations;Alkenes and electrophilic addition;Ozonolysis and peroxide effect;Alkynes and acidic character;Benzene, aromaticity and electrophilic substitution
+chemistry|organic|haloalkanes-and-haloarenes|Haloalkanes and Haloarenes|12|16|Preparation of organic halides;Mechanisms of substitution reactions;Nature of C-X bond;Environmental effects of chloroform, iodoform, freons and DDT
+chemistry|organic|alcohols-phenols-and-ethers|Alcohols, Phenols and Ethers|12|17|Identification of primary, secondary and tertiary alcohols;Dehydration of alcohols;Acidic nature of phenols;Reimer-Tiemann reaction;Ethers
+chemistry|organic|aldehydes-and-ketones|Aldehydes and Ketones|12|17|Nucleophilic addition reactions;Aldol condensation;Cannizzaro reaction;Wolff-Kishner and Clemmensen reduction;Haloform reaction and distinguishing tests
+chemistry|organic|carboxylic-acid-derivatives|Carboxylic Acids|12|17|Acidic strength of carboxylic acids;Reactions of carboxylic acids
+chemistry|organic|amines|Amines and Diazonium Salts|12|18|Classification and basic character of amines;Preparation of amines;Identification of primary, secondary and tertiary amines;Diazonium salts
+chemistry|organic|biomolecules|Biomolecules (Chemistry)|12|19|Carbohydrates: aldoses and ketoses;Proteins and amino acids;Vitamins;Nucleic acids, DNA and RNA
+chemistry|physical|practical-chemistry|Practical Chemistry|12|20|Detection of functional groups;Qualitative salt analysis;Titrimetric exercises;Enthalpy and kinetics experiments
+chemistry|physical|solid-state|Solid State|12|-|Crystal lattices
+chemistry|organic|polymers|Polymers|12|-|Polymers
+biology|botany|the-living-world|The Living World|11|1|What is living;Taxonomy and systematics;Taxonomical hierarchy;Binomial nomenclature
+biology|botany|biological-classification|Biological Classification|11|1|Five kingdom classification;Monera;Protista;Fungi;Lichens, viruses and viroids
+biology|botany|plant-kingdom|Plant Kingdom|11|1|Algae;Bryophytes;Pteridophytes;Gymnosperms
+biology|zoology|animal-kingdom|Animal Kingdom|11|1|Nonchordate phyla;Chordate classes;Basis of animal classification
+biology|botany|morphology-of-flowering-plants|Morphology of Flowering Plants|11|2|Root, stem and leaf modifications;Inflorescence;Flower;Fruit and seed;Plant families
+biology|botany|anatomy-of-flowering-plants|Anatomy of Flowering Plants|11|2|Plant tissues;Anatomy of root, stem and leaf
+biology|zoology|structural-organisation-in-animals|Structural Organisation in Animals|11|2|Animal tissues;Morphology and anatomy of frog
+biology|botany|cell-the-unit-of-life|Cell: The Unit of Life|11|3|Cell theory;Prokaryotic and eukaryotic cell;Cell membrane and cell wall;Endomembrane system;Mitochondria, plastids and ribosomes;Cytoskeleton, cilia, flagella and centrioles;Nucleus
+biology|botany|biomolecules|Biomolecules (Biology)|11|3|Proteins, carbohydrates and lipids;Nucleic acids;Enzyme types, properties and action
+biology|botany|cell-cycle-and-cell-division|Cell Cycle and Cell Division|11|3|Cell cycle;Mitosis;Meiosis and significance
+biology|botany|photosynthesis-in-higher-plants|Photosynthesis in Higher Plants|11|4|Pigments and photochemical phase;Cyclic and non cyclic photophosphorylation;Chemiosmotic hypothesis;C3 and C4 pathways;Photorespiration;Factors affecting photosynthesis
+biology|botany|respiration-in-plants|Respiration in Plants|11|4|Glycolysis;Fermentation;TCA cycle;Electron transport system and ATP;Respiratory quotient
+biology|botany|plant-growth-and-development|Plant Growth and Development|11|4|Phases of growth and growth rate;Differentiation and dedifferentiation;Growth regulators: auxin, gibberellin, cytokinin, ethylene, ABA
+biology|zoology|breathing-and-exchange-of-gases|Breathing and Exchange of Gases|11|5|Respiratory system in humans;Mechanism of breathing and volumes;Exchange and transport of gases;Respiratory disorders
+biology|zoology|body-fluids-and-circulation|Body Fluids and Circulation|11|5|Composition of blood and blood groups;Coagulation and lymph;Structure of human heart;Cardiac cycle, cardiac output and ECG;Disorders of circulatory system
+biology|zoology|excretory-products-and-their-elimination|Excretory Products and their Elimination|11|5|Ammonotelism, ureotelism, uricotelism;Human excretory system and urine formation;Regulation of kidney function;Excretory disorders and dialysis
+biology|zoology|locomotion-and-movement|Locomotion and Movement|11|5|Skeletal muscle and contraction;Skeletal system;Joints;Disorders of muscular and skeletal system
+biology|zoology|neural-control-and-coordination|Neural Control and Coordination|11|5|Neuron and nerves;Central nervous system;Generation and conduction of nerve impulse
+biology|zoology|chemical-coordination-and-integration|Chemical Coordination and Integration|11|5|Endocrine glands and hormones;Mechanism of hormone action;Hormonal disorders
+biology|botany|sexual-reproduction-in-flowering-plants|Sexual Reproduction in Flowering Plants|12|6|Male and female gametophytes;Pollination and outbreeding devices;Double fertilization;Endosperm, embryo and seed;Apomixis and polyembryony
+biology|zoology|human-reproduction|Human Reproduction|12|6|Male and female reproductive systems;Gametogenesis;Menstrual cycle;Fertilisation and implantation;Pregnancy, parturition and lactation
+biology|zoology|reproductive-health|Reproductive Health|12|6|Birth control and contraception;Medical Termination of Pregnancy and amniocentesis;Sexually transmitted diseases;Assisted reproductive technologies
+biology|zoology|principles-of-inheritance-and-variation|Principles of Inheritance and Variation|12|7|Mendelian Inheritance;Incomplete dominance, co-dominance and multiple alleles;Chromosome theory and linkage;Sex determination;Mendelian disorders;Chromosomal disorders
+biology|zoology|molecular-basis-of-inheritance|Molecular Basis of Inheritance|12|7|DNA as genetic material;Structure and packaging of DNA;DNA replication;Transcription;Genetic code and translation;Lac Operon;Human genome project and DNA finger printing
+biology|botany|evolution|Evolution|12|7|Origin of life;Evidences for biological evolution;Natural Selection;Hardy-Weinberg's principle and genetic drift;Adaptive Radiation;Human evolution
+biology|zoology|human-health-and-diseases|Human Health and Disease|12|8|Pathogens and human diseases;Immunology and vaccines;Cancer, HIV and AIDS;Drug and alcohol abuse
+biology|zoology|microbes-in-human-welfare|Microbes in Human Welfare|12|8|Microbes in food and industrial production;Sewage treatment and energy generation;Biocontrol agents and biofertilizers
+biology|zoology|biotechnology-principles-and-processes|Biotechnology: Principles and Processes|12|9|Recombinant DNA technology;Tools: enzymes and cloning vectors;Processes of genetic engineering
+biology|zoology|biotechnology-and-its-applications|Biotechnology and its Applications|12|9|Human insulin and vaccine production;Gene therapy;Bt crops and genetically modified organisms;Transgenic Animals;Biopiracy and patents
+biology|zoology|organisms-and-populations|Organisms and Populations|12|10|Population interactions;Population attributes and growth;Age distribution
+biology|botany|ecosystem|Ecosystem|12|10|Ecosystem components;Productivity and decomposition;Energy flow;Ecological pyramids
+biology|botany|biodiversity-and-its-conservation|Biodiversity and Conservation|12|10|Patterns of Biodiversity;Loss of Biodiversity;Biodiversity conservation and hotspots

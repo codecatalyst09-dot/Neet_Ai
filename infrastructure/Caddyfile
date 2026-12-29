@@ -1,0 +1,10 @@
+# Gets and renews the certificate for SITE_ADDRESS. Caddy also replaces any X-Forwarded-For a visitor sends,
+# so the limits on wrong passwords see real addresses.
+{$SITE_ADDRESS} {
+	encode zstd gzip
+	header Strict-Transport-Security "max-age=31536000"
+	request_body {
+		max_size 100MB
+	}
+	reverse_proxy web:3000
+}

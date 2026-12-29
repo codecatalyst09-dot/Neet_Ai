@@ -1,0 +1,91 @@
+# docker compose up -d --build            the whole application on http://localhost:3000
+# docker compose --profile https up -d    adds HTTPS for SITE_ADDRESS (needed on any other address)
+name: neet-ai
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: neet
+      POSTGRES_DB: neet
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes: [postgres:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U neet -d neet"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "64mb", "--maxmemory-policy", "volatile-ttl"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  qdrant:
+    image: qdrant/qdrant:v1.21.0 # same minor version as qdrant-client in uv.lock
+    restart: unless-stopped
+    environment:
+      QDRANT__SERVICE__API_KEY: ${QDRANT_API_KEY:?Set QDRANT_API_KEY in .env}
+      QDRANT__TELEMETRY_DISABLED: "true"
+    volumes: [qdrant:/qdrant/storage]
+
+  api:
+    build: { context: ., dockerfile: apps/api/Dockerfile }
+    restart: unless-stopped
+    env_file: [{ path: .env, required: false }]
+    environment:
+      APP_ENV: production
+      DATABASE_URL: postgresql://neet:${POSTGRES_PASSWORD}@postgres:5432/neet
+      REDIS_URL: redis://redis:6379/0
+      QDRANT_URL: http://qdrant:6333
+      QDRANT_API_KEY: ${QDRANT_API_KEY}
+      DATA_DIR: /data
+      # sent through the web container, which passes on the visitor's address
+      FORWARDED_ALLOW_IPS: 172.28.0.0/24
+      WEB_ORIGIN: ${WEB_ORIGIN:-http://localhost:3000}
+      STUDENT_PASSWORD: ${STUDENT_PASSWORD:?Set STUDENT_PASSWORD in .env}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Set ADMIN_PASSWORD in .env}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+    volumes:
+      - data:/data
+      - "./Question Paper:/srv/Question Paper:ro"
+    extra_hosts: ["host.docker.internal:host-gateway"] # to reach a model server on this machine
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      qdrant: { condition: service_started }
+
+  web:
+    build: { context: ., dockerfile: apps/web/Dockerfile, args: { API_URL: "http://api:8000" } }
+    restart: unless-stopped
+    ports: ["127.0.0.1:${WEB_PORT:-3000}:3000"] # this machine only; the public door is Caddy
+    depends_on:
+      api: { condition: service_healthy }
+
+  caddy:
+    image: caddy:2-alpine
+    profiles: [https]
+    restart: unless-stopped
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-localhost}
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./infrastructure/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy:/data
+    depends_on: [web]
+
+networks:
+  default:
+    ipam: { config: [{ subnet: 172.28.0.0/24 }] }
+
+volumes:
+  postgres:
+  qdrant:
+  data:
+  caddy:

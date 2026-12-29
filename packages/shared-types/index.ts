@@ -1,0 +1,525 @@
+/** Shapes of the JSON returned by apps/api. Keep in step with app/api/*.py and app/services/views.py. */
+
+export type SubjectCode = "physics" | "chemistry" | "biology";
+export type Letter = "A" | "B" | "C" | "D";
+export type Difficulty = "easy" | "medium" | "hard";
+export type TestKind = "full" | "subject" | "chapter" | "topic" | "pyq" | "custom" | "adaptive";
+export type TestSource = "pyq" | "ai" | "mixed";
+export type QuestionType = "conceptual" | "numerical" | "statements" | "match" | "assertion_reason" | "diagram";
+export type QuestionStatus = "approved" | "pending" | "rejected";
+
+export interface User {
+  id: string;
+  email: string;
+  role: "student" | "admin";
+  full_name: string;
+  target_year: number | null;
+  target_score: number | null;
+}
+
+export interface Pattern {
+  sections: { subject: SubjectCode; count: number }[];
+  total_questions: number;
+  duration_minutes: number;
+  marks_correct: number;
+  marks_wrong: number;
+}
+
+export interface SyllabusVersion {
+  id: string;
+  code: string;
+  title: string;
+  exam_year: number;
+  issued_on: string | null;
+  reference: string;
+  pattern: Pattern;
+  is_active: boolean;
+}
+
+export interface Syllabus {
+  version: SyllabusVersion;
+  versions: SyllabusVersion[];
+  units: {
+    id: number;
+    subject: SubjectCode;
+    number: number;
+    title: string;
+    official_text: string;
+    page: number | null;
+    chapters: { id: number; name: string; included: boolean; note: string }[];
+  }[];
+  left_out: { chapters: { name: string; subject: SubjectCode; reason: string }[]; subtopics: string[] };
+}
+
+export interface Chapter {
+  id: number;
+  name: string;
+  slug: string;
+  subject: SubjectCode;
+  section: string;
+  class_level: number;
+  included: boolean;
+  pyq_count: number;
+  ai_count: number;
+}
+
+export interface Topic {
+  id: number;
+  name: string;
+  included: boolean;
+  note: string;
+  question_count: number;
+}
+
+export interface Paper {
+  exam: "NEET" | "AIPMT";
+  year: number;
+  paper_code: string;
+  questions: number;
+  eligible: number;
+}
+
+/** What recent papers look like. Shares are fractions of 1. */
+export interface PaperPattern {
+  years: number[];
+  papers: number;
+  span: number[];
+  sections: {
+    subject: SubjectCode;
+    count: number;
+    types: Partial<Record<QuestionType, number>>;
+    types_before_2019: Partial<Record<QuestionType, number>>;
+    levels: Partial<Record<Difficulty, number>>;
+    chapters: { id: number; name: string; expected: number; bank: number; per_paper: (number | null)[] }[];
+  }[];
+}
+
+export interface TestConfig {
+  kind: TestKind;
+  source?: TestSource;
+  paper?: Pick<Paper, "exam" | "year" | "paper_code">;
+  subjects?: SubjectCode[];
+  chapter_ids?: number[];
+  topic_ids?: number[];
+  count?: number;
+  duration_minutes?: number;
+  difficulty_mix?: Record<Difficulty, number>;
+  ai_share?: number;
+  fill_with_pyq?: boolean;
+  title?: string;
+}
+
+export interface AttemptSummary {
+  id: string;
+  status: "in_progress" | "submitted" | "auto_submitted";
+  started_at: string;
+  deadline_at: string;
+  submitted_at: string | null;
+  score: number | null;
+  max_score: number | null;
+  accuracy: number | null;
+}
+
+export interface MockTest {
+  id: string;
+  title: string;
+  kind: TestKind;
+  source: TestSource;
+  status: "generating" | "ready" | "failed";
+  progress: number;
+  stage: string;
+  error: string | null;
+  total_questions: number;
+  duration_minutes: number;
+  marks_correct: number;
+  marks_wrong: number;
+  max_score: number;
+  composition: {
+    pyq?: number;
+    ai?: number;
+    ai_shortfall_filled_with_pyq?: number;
+    by_subject?: Partial<Record<SubjectCode, number>>;
+    by_type?: Partial<Record<QuestionType, number>>;
+  };
+  config: TestConfig;
+  created_at: string;
+  attempts: AttemptSummary[];
+}
+
+export interface Page<T> {
+  items: T[];
+  total: number;
+  page: number;
+  size: number;
+}
+
+export interface QuestionView {
+  id: string;
+  stem: string;
+  options: { label: Letter; text: string; figures: string[] }[];
+  figures: string[];
+  type: string;
+  origin: "pyq" | "ai";
+  show_original: boolean;
+  original_url: string | null;
+}
+
+export interface ExamQuestion extends QuestionView {
+  position: number;
+  section: SubjectCode;
+}
+
+export interface SavedResponse {
+  selected: Letter | null;
+  marked_for_review: boolean;
+  low_confidence: boolean;
+  time_spent_seconds: number;
+}
+
+export interface Attempt {
+  id: string;
+  test_id: string;
+  title: string;
+  status: AttemptSummary["status"];
+  started_at: string;
+  deadline_at: string;
+  server_time: string;
+  duration_minutes: number;
+  marks_correct: number;
+  marks_wrong: number;
+  questions: ExamQuestion[];
+  responses: Record<string, SavedResponse>;
+}
+
+export interface Bucket {
+  total: number;
+  correct: number;
+  incorrect: number;
+  unanswered: number;
+  score: number;
+  seconds: number;
+  accuracy: number | null;
+  avg_seconds: number | null;
+  name?: string;
+  subject?: SubjectCode;
+  chapter?: string;
+}
+
+export type PaceKey = "under_30s" | "30_to_60s" | "60_to_120s" | "over_120s";
+
+export interface AttemptResult {
+  attempt_id: string;
+  test_id: string;
+  title: string;
+  kind: TestKind;
+  status: AttemptSummary["status"];
+  score: number;
+  max_score: number;
+  percent: number | null;
+  correct: number;
+  incorrect: number;
+  unanswered: number;
+  accuracy: number | null;
+  time_taken_seconds: number;
+  duration_minutes: number;
+  submitted_at: string;
+  marks_correct: number;
+  marks_wrong: number;
+  breakdown: Record<"subject" | "section" | "chapter" | "topic" | "difficulty" | "type", Record<string, Bucket>> & {
+    pace: Record<PaceKey, { count: number; correct: number }>;
+  };
+}
+
+export interface Citation {
+  n?: number;
+  used?: boolean;
+  kind: string;
+  id: string;
+  ref: string;
+  label: string;
+  document: string | null;
+  publisher: string | null;
+  page: number | null;
+  url: string | null;
+  chapter: string;
+  origin: "pyq" | "ai" | null;
+}
+
+export interface ReviewQuestion extends QuestionView {
+  public_id: string;
+  correct_answers: Letter[];
+  scoring: "normal" | "multiple" | "dropped";
+  answer_source: string;
+  solution: string | null;
+  solution_source: string | null;
+  difficulty: Difficulty;
+  difficulty_source: string;
+  chapter_id: number;
+  chapter: string;
+  topic: string | null;
+  subject: SubjectCode;
+  source: Citation;
+  verified: boolean;
+  quality: { checks?: Record<string, string | number>; scorecard?: Record<string, unknown>; human_review?: string } | null;
+}
+
+export interface AnalysedQuestion extends ReviewQuestion {
+  position: number;
+  section: SubjectCode;
+  selected: Letter | null;
+  is_correct: boolean | null;
+  marks: number;
+  time_spent_seconds: number;
+  answer_changes: number;
+  marked_for_review: boolean;
+  low_confidence: boolean;
+}
+
+export interface Recommendation {
+  title: string;
+  reason: string;
+  config: TestConfig;
+}
+
+export interface Analysis {
+  result: AttemptResult;
+  questions: AnalysedQuestion[];
+  recommendations: Recommendation[];
+}
+
+export interface ChapterStat {
+  chapter_id: number;
+  chapter: string;
+  subject: SubjectCode;
+  seen: number;
+  attempted: number;
+  correct: number;
+  accuracy: number | null;
+  avg_seconds: number | null;
+  low_confidence: number;
+  repeated_mistakes: number;
+  weakness: number;
+  enough_data: boolean;
+}
+
+export interface Dashboard {
+  tests_attempted: number;
+  average_percent: number | null;
+  best_percent: number | null;
+  best_full_mock_score: number | null;
+  accuracy: number | null;
+  questions_answered: number;
+  average_seconds_per_question: number | null;
+  subjects: { subject: SubjectCode; accuracy: number | null; answered: number; percent: number | null; avg_seconds: number | null }[];
+  difficulty: { level: Difficulty; accuracy: number | null; answered: number }[];
+  pace: { bucket: PaceKey; answered: number; accuracy: number | null }[];
+  trend: {
+    attempt_id: string;
+    title: string;
+    date: string;
+    percent: number;
+    score: number;
+    max_score: number;
+    accuracy: number | null;
+    kind: TestKind;
+  }[];
+  weak_chapters: ChapterStat[];
+  chapters: ChapterStat[];
+  progress: { chapters_practised: number; chapters_total: number };
+  recommendations: Recommendation[];
+}
+
+export interface ChatAction {
+  type: string;
+  label: string;
+  href: string;
+}
+
+export interface ChatMessage {
+  id: string;
+  role: "user" | "assistant";
+  content: string;
+  citations: Citation[];
+  actions: ChatAction[];
+}
+
+export interface ChatReply {
+  thread_id: string;
+  id: string;
+  reply: string;
+  citations: Citation[];
+  actions: ChatAction[];
+  model_available: boolean;
+}
+
+export interface Explanation {
+  question_id: string;
+  correct_answers: Letter[];
+  explanation: string | null;
+  source: string | null;
+  agrees_with_key: boolean;
+  model_answer?: Letter;
+  citations: Citation[];
+}
+
+// ---------------------------------------------------------------- admin
+
+export type DocumentKind = "question_paper" | "answer_key" | "syllabus" | "ncert" | "official_notice";
+export type JobStatus = "queued" | "running" | "succeeded" | "failed";
+
+export interface AdminDocument {
+  id: string;
+  kind: DocumentKind;
+  filename: string;
+  title: string;
+  publisher: string;
+  is_official: boolean;
+  rights_note: string;
+  exam: string | null;
+  year: number | null;
+  paper_code: string | null;
+  pages: number;
+  size_bytes: number;
+  created_at: string;
+  questions: number;
+}
+
+export interface IngestionJob {
+  id: string;
+  document_id: string;
+  filename: string;
+  kind: DocumentKind;
+  status: JobStatus;
+  stage: string;
+  progress: number;
+  attempts: number;
+  max_attempts: number;
+  stats: Record<string, number>;
+  warnings: string[];
+  error: string | null;
+  created_at: string;
+  started_at: string | null;
+  finished_at: string | null;
+}
+
+export interface AdminQuestion extends ReviewQuestion {
+  status: QuestionStatus;
+  exam: string;
+  year: number | null;
+  paper_code: string | null;
+  number: number | null;
+  topic_id: number | null;
+  parse_issues: string[];
+  duplicate_of: string | null;
+  updated_at: string;
+  eligible: boolean | null;
+  eligibility_reason: string;
+  regraded_attempts?: number;
+}
+
+export interface Overview {
+  questions: Record<
+    "total" | "approved" | "pending" | "rejected" | "pyq" | "ai" | "duplicates" | "unverified" | "shown_as_picture" | "eligible",
+    number
+  >;
+  by_subject: { subject: SubjectCode; difficulty: Difficulty; count: number }[];
+  documents: Partial<Record<DocumentKind, number>>;
+  ncert_passages: number;
+  jobs: Partial<Record<JobStatus, number>>;
+  users: number;
+  tests_finished: number;
+  syllabus: string | null;
+  model_available: boolean;
+}
+
+export interface PublicStats {
+  questions: number;
+  papers: number;
+  first_year: number | null;
+  last_year: number | null;
+  chapters: number;
+  syllabus: string | null;
+}
+
+export interface SyllabusRules {
+  eligible: number;
+  ineligible: number;
+  exclusions: { id: number; label: string; chapter_ids: number[]; is_enabled: boolean }[];
+  entries: {
+    id: number;
+    chapter_id: number;
+    chapter: string;
+    subject: SubjectCode;
+    topic_id: number | null;
+    topic: string | null;
+    included: boolean;
+    note: string;
+  }[];
+}
+
+export interface AdminUser {
+  id: string;
+  email: string;
+  full_name: string;
+  role: User["role"];
+  is_active: boolean;
+  last_login_at: string | null;
+  tests_finished: number;
+}
+
+export interface ModelSettings {
+  base_url: string;
+  model: string;
+  solver_model: string;
+  api_key_set: boolean;
+  available: boolean;
+  embedding_model: string;
+  reranker_model: string;
+  check: {
+    status: "never" | "running" | "done" | "failed";
+    passed: boolean;
+    required: number;
+    model?: string;
+    correct?: number;
+    total?: number;
+    accuracy?: number;
+    error?: string;
+    at?: string;
+  };
+}
+
+export interface AiStatus {
+  model_available: boolean;
+  /** the model has passed its accuracy check, so its explanations are saved for everyone */
+  trusted: boolean;
+}
+
+export interface AiLog {
+  id: string;
+  kind: string;
+  model: string;
+  status: "running" | "succeeded" | "failed" | "disagreed";
+  request: Record<string, unknown>;
+  trace: unknown;
+  tokens_in: number;
+  tokens_out: number;
+  duration_ms: number;
+  error: string | null;
+  created_at: string;
+}
+
+export interface AuditEntry {
+  id: string;
+  actor: string | null;
+  action: string;
+  entity: string;
+  entity_id: string;
+  changes: Record<string, unknown>;
+  created_at: string;
+}
+
+export interface Usage {
+  attempts_per_day: { date: string; attempts: number; average_percent: number | null }[];
+  ai_usage: { kind: string; status: string; runs: number; tokens_in: number; tokens_out: number }[];
+  observed_difficulty: number;
+}

@@ -1,0 +1,48 @@
+{
+  "code": "NEET_2026",
+  "title": "NEET (UG) 2026 syllabus, National Medical Commission",
+  "exam_year": 2026,
+  "issued_on": "2025-12-22",
+  "source_file": "Syllabus/Syllabus.pdf",
+  "reference": "U-14023/19/NEET(UGExam)/UGMEB",
+  "pattern": {
+    "sections": [
+      {"subject": "physics", "count": 45},
+      {"subject": "chemistry", "count": 45},
+      {"subject": "biology", "count": 90}
+    ],
+    "total_questions": 180,
+    "duration_minutes": 180,
+    "marks_correct": 4,
+    "marks_wrong": -1,
+    "marks_unanswered": 0,
+    "source": "NEET 2026 paper header (180 questions, 720 marks, 3 hours; +4 / -1 / 0)"
+  },
+  "excluded_chapters": {
+    "chemistry/solid-state": "Solid State has no unit in the 2026 syllabus",
+    "chemistry/polymers": "Polymers has no unit in the 2026 syllabus (polymerization appears only as a reaction of alkenes and alkynes)"
+  },
+  "exclusions": [
+    {"chapters": ["physics/current-electricity", "physics/experimental-physics"], "label": "Potentiometer", "pattern": "potentiometer|potential gradient", "absent": ["potentiometer"]},
+    {"chapters": ["physics/current-electricity"], "label": "Carbon resistor colour code", "pattern": "colou?r (code|band)", "absent": ["colour code"]},
+    {"chapters": ["physics/semiconductors"], "label": "Transistor", "pattern": "transistor|common[- ]emitter|common[- ]base|collector current|\\bCE\\b.*amplifier|base current", "absent": ["transistor"]},
+    {"chapters": ["physics/semiconductors", "physics/electromagnetic-waves"], "label": "Communication systems", "pattern": "modulat|bandwidth of|antenna height", "absent": ["communication", "modulation"]},
+    {"chapters": ["physics/thermodynamics"], "label": "Heat engines and refrigerators", "pattern": "carnot|heat engine|refrigerat|coefficient of performance|ideal engine|efficiency of an? (ideal|heat|engine)", "absent": ["carnot", "heat engine", "refrigerator"]},
+    {"chapters": ["physics/waves-and-sound"], "label": "Doppler effect", "pattern": "doppler|(source|observer|train|car|siren|whistle|motorcycl)[^.]{0,80}(moving|moves|approach|reced|speed)[^.]*(frequency|pitch|hear)", "absent": ["doppler"]},
+    {"chapters": ["physics/dual-nature-of-matter"], "label": "Davisson-Germer experiment", "pattern": "davisson|germer", "absent": ["davisson"]},
+    {"chapters": ["physics/nuclear-physics"], "label": "Radioactive decay law", "pattern": "radio-?activ|half[- ]?li(fe|ves)|disintegrat|decay|mean life|becquerel|alpha particle(s)? (is|are)? ?emit|(α|β|\\\\alpha|\\\\beta).{0,30}(emission|emit|particle)", "absent": ["radioactiv", "half-life", "decay"]},
+    {"chapters": ["physics/magnetic-properties-of-matter"], "label": "Earth's magnetism", "pattern": "angle of dip|declination|earth'?s magnetic|magnetic meridian|geomagnetic|dip (circle|needle)", "absent": ["declination", "angle of dip", "earth's magnet"]},
+    {"chapters": ["physics/magnetic-effects-of-current"], "label": "Cyclotron", "pattern": "cyclotron", "absent": ["cyclotron"]},
+    {"chapters": ["physics/ray-optics", "physics/wave-optics"], "label": "Resolving power", "pattern": "resolving power|limit of resolution|angular resolution", "absent": ["resolving"]},
+    {"chapters": ["physics/ray-optics"], "label": "Human eye, rainbow and scattering of light", "pattern": "rainbow|myopi|hypermetrop|far point|near point of|bluish colour|scattering of light|defect of vision", "absent": ["rainbow", "human eye", "scattering of light"]},
+    {"chapters": ["physics/thermal-properties-of-matter"], "label": "Newton's law of cooling", "pattern": "law of cooling|cools from|cools down from", "absent": ["law of cooling", "cooling"]},
+    {"chapters": ["physics/mechanical-properties-of-fluids"], "label": "Reynolds number", "pattern": "reynold", "absent": ["reynold"]},
+    {"chapters": ["biology/neural-control-and-coordination"], "label": "Sense organs and reflex action", "pattern": "\\b(eye|retina|cornea|iris|rods|cones|rhodopsin|cochlea|organ of corti|eardrum|tympanic|semicircular|vestibular|reflex|photopigment|ear)\\b", "absent": ["sense organ", "eye", "ear", "reflex"]},
+    {"chapters": ["biology/ecosystem"], "label": "Ecological succession and nutrient cycling", "pattern": "succession|sere\\b|seral|climax|pioneer|nutrient cycl|carbon cycle|phosphorus cycle|biogeochemical|sedimentary", "absent": ["succession", "nutrient cycl", "carbon cycle"]},
+    {"chapters": ["biology/plant-growth-and-development"], "label": "Photoperiodism, vernalisation and seed dormancy", "pattern": "photoperiod|vernali|dormancy|short[- ]day|long[- ]day|phytochrome", "absent": ["photoperiod", "vernal", "dormancy"]},
+    {"chapters": ["biology/anatomy-of-flowering-plants"], "label": "Secondary growth", "pattern": "secondary growth|cambium|heartwood|sapwood|annual ring|spring wood|autumn wood|\\bcork\\b|phellogen|lenticel|secondary (xylem|phloem)", "absent": ["secondary growth", "cambium"]},
+    {"chapters": ["biology/plant-kingdom"], "label": "Angiosperms and alternation of generations", "pattern": "alternation of generation|haplo-?dipl|diplontic|haplontic", "absent": ["alternation", "angiosperm"]},
+    {"chapters": ["biology/structural-organisation-in-animals"], "label": "Cockroach and earthworm", "pattern": "cockroach|earthworm|periplaneta|pheretima", "absent": ["cockroach", "earthworm"]},
+    {"chapters": ["biology/organisms-and-populations"], "label": "Adaptations and abiotic factors", "pattern": "adaptation|osmoregulat|thermoregulat|conformer|bergmann|allen'?s rule|kangaroo rat|homeosta|biome|abiotic", "absent": ["adaptation"]}
+  ]
+}

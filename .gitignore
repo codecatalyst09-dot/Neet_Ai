@@ -1,0 +1,19 @@
+.env
+.env.*
+!.env.example
+.local/
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+node_modules/
+.next/
+test-results/
+playwright-report/
+*.tsbuildinfo
+.DS_Store
+
+# Third-party copies of past papers: check your rights before putting them in a repository.
+/Question Paper/
+# Textbooks: copyrighted, and this repository is public.
+/Books/

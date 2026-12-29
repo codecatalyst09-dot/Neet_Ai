@@ -1,0 +1,19 @@
+**/node_modules
+**/.next
+**/.venv
+**/__pycache__
+**/.pytest_cache
+**/.ruff_cache
+**/test-results
+**/playwright-report
+**/*.tsbuildinfo
+**/.env
+**/.env.*
+.git
+.local
+Question Paper
+Books
+docs
+apps/api/tests
+apps/web/e2e
+apps/web/tests
