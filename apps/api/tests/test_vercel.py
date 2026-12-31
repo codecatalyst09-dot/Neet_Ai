@@ -1,6 +1,7 @@
 """The hosted copy: no background work, no PDFs, no embedding model, and a database filled by `publish`."""
 
 import os
+import shutil
 import subprocess
 import sys
 import uuid
@@ -56,6 +57,23 @@ def test_starts_without_the_local_packages():
     )
     r = subprocess.run([sys.executable, "-c", code], env=os.environ | HOSTED, capture_output=True, text=True, timeout=60)
     assert r.returncode == 0, r.stderr[-1500:]
+
+
+def test_sources_are_named_from_the_api_folder_alone(tmp_path):
+    """Vercel gets apps/api and nothing beside it."""
+    from tests.conftest import API
+
+    shutil.copytree(API / "app", tmp_path / "app", ignore=shutil.ignore_patterns("__pycache__"))
+    code = (
+        "from types import SimpleNamespace as NS\n"
+        "import app; from app.ingestion import allen, rankup; from app.core.config import get_settings\n"
+        "assert not get_settings().syllabus_dir.exists()\n"
+        "print(app.__path__[0], allen.source_name('PHY-05'), rankup.label('BIO_02 NEET 2017', 28), sep='|')"
+    )
+    r = subprocess.run([sys.executable, "-c", code], cwd=tmp_path, env=os.environ | HOSTED | {"PYTHONPATH": str(tmp_path)}, capture_output=True, text=True, timeout=60)
+    assert r.returncode == 0, r.stderr[-1500:]
+    where, allen_name, rankup_name = r.stdout.strip().split("|")
+    assert str(tmp_path) in where and allen_name.endswith("Rotational Motion") and "Animal Kingdom, Q28" in rankup_name
 
 
 def test_visitor_address(monkeypatch):

@@ -2,7 +2,7 @@
 
 The files are set by a program, so each part has its own font: paper labels are small and grey, questions bold,
 options plain and indented. The answer key prints the right option's letter and its text, and the two are compared.
-Nearly every question was already stored from the papers themselves. `data/syllabus/rankup.json` says which copy that is."""
+Nearly every question was already stored from the papers themselves. `lists/rankup.json` says which copy that is."""
 
 import json
 import re
@@ -10,8 +10,9 @@ from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
 
-from app.core.config import get_settings
 from app.core.pdf import pymupdf
+
+from . import allen
 
 LEFT, RIGHT = 57, 540
 SUBJECTS = {"BIO": "Biology", "CHE": "Chemistry", "PHY": "Physics"}
@@ -102,7 +103,7 @@ def _same(a: str, b: str) -> bool:
 @lru_cache
 def catalogue() -> dict[str, dict]:
     """File name without `.pdf` -> code, title, syllabus chapter, and the stored copy of each question."""
-    return json.loads((get_settings().syllabus_dir / "rankup.json").read_text(encoding="utf8"))["files"]
+    return json.loads((allen.LISTS / "rankup.json").read_text(encoding="utf8"))["files"]
 
 
 def identify(filename: str) -> str | None:

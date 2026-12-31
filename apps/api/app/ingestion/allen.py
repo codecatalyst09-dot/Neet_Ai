@@ -73,6 +73,10 @@ class BankQuestion:
     issues: list[str]
 
 
+# With the code and not in data/, because a hosted server gets only the API's folder and has to name the source of every question.
+LISTS = Path(__file__).parent / "lists"
+
+
 @lru_cache
 def private() -> dict[str, dict]:
     """Answer keys and typed questions. They belong to a copyrighted book, so a copy of the project from GitHub is without them."""
@@ -83,7 +87,7 @@ def private() -> dict[str, dict]:
 @lru_cache
 def catalogue() -> dict[str, dict]:
     """The books, with each unit as [title, first page, answer key, chapters]. The key is empty where it is not on this computer."""
-    books = json.loads((get_settings().syllabus_dir / "allen_bank.json").read_text(encoding="utf8"))["books"]
+    books = json.loads((LISTS / "allen_bank.json").read_text(encoding="utf8"))["books"]
     for name, book in books.items():
         keys = private()["keys"].get(name) or [""] * len(book["units"])
         book["units"] = [[title, page, key, chapters] for (title, page, chapters), key in zip(book["units"], keys, strict=True)]

@@ -48,8 +48,7 @@ def test_a_copy_without_the_private_file_still_names_its_sources(monkeypatch, tm
     """What a server built from GitHub has: the names, no keys, and a refusal to import a book without them."""
     from app.ingestion.pipeline import _store_bank
 
-    for name in ("allen_bank.json", "corrections.json"):
-        (tmp_path / name).write_bytes((S.syllabus_dir / name).read_bytes())
+    (tmp_path / "corrections.json").write_bytes((S.syllabus_dir / "corrections.json").read_bytes())
     monkeypatch.setattr(get_settings(), "syllabus_dir", tmp_path)
     for f in (allen.private, allen.catalogue, corrections):
         f.cache_clear()

@@ -31,7 +31,7 @@ def _server():
 def _fingerprint() -> str:
     h = hashlib.sha1(str(PAPERS).encode())
     files = [*(API / "app/ingestion").glob("*.py"), *(API / "app/models").glob("*.py"), *(API / "app/rag").glob("*.py"), *(API / "alembic/versions").glob("*.py"),
-             *(REPO / "data/syllabus").glob("*")]  # fmt: skip
+             *(API / "app/ingestion/lists").glob("*"), *(REPO / "data/syllabus").glob("*")]  # fmt: skip
     for f in sorted(files):
         h.update(f.read_bytes())
     return h.hexdigest()[:12]
