@@ -15,6 +15,8 @@ const nextConfig: NextConfig = {
     ...(process.env.VERCEL ? {} : { root: __dirname }),
     rules: { "*.css": { loaders: ["@tailwindcss/turbopack"], as: "*.css" } },
   },
+  // With two services in one project, Vercel answers 404 for /_next/image. The pictures are small WebP files, so they go out as they are.
+  images: { unoptimized: Boolean(process.env.VERCEL) },
   experimental: { proxyTimeout: 180_000 }, // explanations from a language model can be slow
   // The browser only ever talks to this origin, so the session cookie stays first-party.
   // On Vercel, vercel.json sends /api to the "api" service before Next.js sees the request.
