@@ -2,7 +2,7 @@
 
 from collections import Counter, defaultdict
 
-from sqlalchemy import select
+from sqlalchemy import func, select, tuple_
 from sqlalchemy.orm import Session
 
 from app.models import Chapter, Question, QuestionEligibility, Subject, SyllabusVersion
@@ -12,6 +12,19 @@ TYPES = ("conceptual", "numerical", "statements", "match", "assertion_reason", "
 LEVELS = ("easy", "medium", "hard")
 
 
+MIN_PAPER = 90  # approved questions, half a paper
+
+
+def whole_papers():
+    """Condition: the question belongs to a paper that is approved at least by half. A paper that was just uploaded, or of which only a
+    few questions are approved so far, says nothing about the pattern, and as the newest one it would outweigh all the others."""
+    paper = (Question.exam, Question.year, Question.paper_code)
+    return tuple_(*paper).in_(
+        select(*paper).where(Question.origin == "pyq", Question.status == "approved", Question.deleted_at.is_(None))
+        .group_by(*paper).having(func.count() >= MIN_PAPER)
+    )  # fmt: skip
+
+
 def _rows(db: Session, version: SyllabusVersion) -> list:
     """Every printed question of the active bank that the syllabus still covers. Repeats count: they were asked twice."""
     return db.execute(
@@ -19,7 +32,7 @@ def _rows(db: Session, version: SyllabusVersion) -> list:
                Question.question_type.label("type"), Question.difficulty)
         .join(Subject, Subject.id == Question.subject_id)
         .join(QuestionEligibility, QuestionEligibility.question_id == Question.id)
-        .where(Question.origin == "pyq", Question.status == "approved", Question.deleted_at.is_(None),
+        .where(Question.origin == "pyq", Question.status == "approved", Question.deleted_at.is_(None), whole_papers(),
                QuestionEligibility.version_id == version.id, QuestionEligibility.eligible)
     ).all()  # fmt: skip
 

@@ -12,13 +12,17 @@ from fastapi.responses import JSONResponse
 from sqlalchemy import text
 
 from app.agents.llm import LLMBadOutput, LLMUnavailable
-from app.api import admin, ai, auth, mocks, public, syllabus
+from app.api import admin, ai, auth, mocks, notebook, public, syllabus
 from app.core.config import get_settings
 from app.core.db import engine, session_scope
+from app.core.places import Places
 from app.core.security import seed_users
 from app.ingestion import jobs
+from app.rag.index import fill_gaps
+from app.services.accounts import AccountError
 from app.services.exam import ExamError, recover_interrupted
 from app.services.media import MediaMissing
+from app.services.neon_auth import NeonAuthError
 from app.services.uploads import UploadError
 
 log = logging.getLogger("api")
@@ -34,6 +38,8 @@ async def lifespan(app: FastAPI):
     if get_settings().on_vercel:  # several copies run at once there, so one must not end another's work
         yield
         return
+    with session_scope() as db:
+        fill_gaps(db)
     recover_interrupted()
     jobs.start_worker()
     yield
@@ -50,6 +56,9 @@ app.add_middleware(
     CORSMiddleware, allow_origins=[get_settings().web_origin], allow_credentials=True, allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
     allow_headers=["content-type", "authorization"],
 )  # fmt: skip
+
+
+app.add_middleware(Places)
 
 
 @app.middleware("http")
@@ -74,9 +83,11 @@ def _reply(status: int, message: str) -> JSONResponse:
     return JSONResponse({"detail": message}, status)
 
 
+@app.exception_handler(AccountError)
+@app.exception_handler(NeonAuthError)
 @app.exception_handler(ExamError)
 @app.exception_handler(UploadError)
-async def domain_error(_: Request, e: ExamError | UploadError):
+async def domain_error(_: Request, e: AccountError | NeonAuthError | ExamError | UploadError):
     return _reply(e.status, str(e))
 
 
@@ -103,7 +114,7 @@ async def invalid(_: Request, e: RequestValidationError):
     return JSONResponse({"detail": f"{first['field']}: {first['message']}" if first["field"] else first["message"], "errors": problems}, 422)
 
 
-for r in (public, auth, syllabus, mocks, ai, admin):
+for r in (public, auth, syllabus, mocks, notebook, ai, admin):
     app.include_router(r.router)
 
 
@@ -118,9 +129,8 @@ def health() -> JSONResponse:
         log.exception("database check failed")
         checks["database"] = "down"
     try:
-        from app.rag.store import get_store
-
-        get_store().count()
+        with engine().connect() as c:
+            c.execute(text("select payload from question_embeddings where words is not null limit 1"))
         checks["vector_store"] = "ok"
     except Exception:
         log.exception("vector store check failed")

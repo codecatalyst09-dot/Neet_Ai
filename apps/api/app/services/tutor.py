@@ -13,8 +13,8 @@ from app.agents.llm import LLMBadOutput, LLMUnavailable, get_llm, is_configured
 from app.analytics import engine
 from app.core.config import get_settings
 from app.ingestion.textnorm import plain
-from app.models import AIGenerationLog, Chapter, ChatMessage, Question, SyllabusVersion
-from app.rag.retriever import build_context, retrieve
+from app.models import AIGenerationLog, Chapter, ChatMessage, KnowledgeChunk, Question, SyllabusVersion
+from app.rag.retriever import Retrieved, build_context, chunk_citation, retrieve
 from app.rag.store import Filters
 
 from .exam import ExamError, create_test, in_open_attempt
@@ -101,7 +101,7 @@ def _test_from_message(db: Session, user_id: uuid.UUID, text: str) -> tuple[str,
     t = create_test(db, user_id, active_version(db), cfg, f"{title} ({cfg.get('count', 180)} questions)")
     if t.status == "failed":
         return f"I could not build that test. {t.error}", []
-    kind = "new AI-written questions, each checked before use" if source == "ai" else "verified previous-year questions"
+    kind = "new AI-written questions, each checked before use" if source == "ai" else "verified questions from past papers and the question bank"
     return f"Your test covers {what}, using {kind}.", [{"type": "open_test", "label": f"Open “{t.title}”", "href": f"/tests/{t.id}", "test_id": str(t.id)}]
 
 
@@ -164,7 +164,10 @@ def chat(db: Session, user_id: uuid.UUID, message: str, thread_id: uuid.UUID | N
         f = Filters(syllabus=version.code, chapter_ids=[ch.id] if ch else [], subject=None if ch else subject)
         pq = Filters(**{**f.__dict__, "kind": "question", "exclude_ids": [q.id] if q else []})
         passages = Filters(**{**f.__dict__, "kind": "passage"})
-        items = retrieve(db, query, passages, limit=3, about=question_id) + retrieve(db, query, pq, limit=4, about=question_id)
+        items = _reading(db, q) if q else []
+        items += _formulas(db, query, f, question_id)
+        passages.exclude_ids, passages.not_doc_kind = [i.id for i in items], "formula_sheet"
+        items += retrieve(db, query, passages, limit=max(3 - len(items), 1), about=question_id) + retrieve(db, query, pq, limit=4, about=question_id)
         items = [i for i in items if i.kind == "passage" or not in_open_attempt(db, user_id, i.id)]
         context, cites = build_context(items)
         extra = ""
@@ -180,6 +183,7 @@ def chat(db: Session, user_id: uuid.UUID, message: str, thread_id: uuid.UUID | N
             llm = get_llm()
             msgs = [{"role": h.role, "content": h.content[:1500]} for h in history]
             msgs.append({"role": "user", "content": f"Sources:\n{context or '(none found)'}{extra}\n\nStudent: {message}"})
+            db.commit()  # the model can take a minute: do not keep a database connection waiting for it
             reply = llm.text(P.TUTOR, msgs)
             reply, cites = _tidy_citations(reply, cites)
             db.add(AIGenerationLog(kind="chat", user_id=user_id, model=llm.model, status="succeeded", tokens_in=llm.usage.tokens_in,
@@ -198,32 +202,109 @@ def chat(db: Session, user_id: uuid.UUID, message: str, thread_id: uuid.UUID | N
     return {"thread_id": thread_id, "id": row.id, "reply": reply, "citations": cites, "actions": actions, "model_available": grounded}
 
 
-def explain(db: Session, user_id: uuid.UUID, q: Question) -> dict:
-    """Explanation for one question. Saved for everyone only when its working agrees with the key and the model passed its accuracy check."""
-    if in_open_attempt(db, user_id, q.id):
+def _reading(db: Session, q: Question) -> list[Retrieved]:
+    """The passage of the book that the question refers to."""
+    chunk_id = (q.reference or {}).get("chunk_id")
+    c = db.get(KnowledgeChunk, uuid.UUID(chunk_id)) if chunk_id else None
+    return [Retrieved(c.id, "passage", 1.0, f"{c.heading}. {c.text}", chunk_citation(c), c)] if c else []
+
+
+def _formulas(db: Session, query: str, f: Filters, about: uuid.UUID | None) -> list[Retrieved]:
+    """The best passage of the chapter's formula sheet."""
+    if not f.chapter_ids:
+        return []
+    return retrieve(db, query, Filters(**{**f.__dict__, "kind": "passage", "doc_kind": "formula_sheet"}), limit=1, about=about)
+
+
+def _with_sources(text: str, cites: list[dict]) -> str:
+    """A saved explanation outlives the numbering of its sources, so name them at the end. Only books, formula sheets and the syllabus count."""
+    text, cites = _tidy_citations(text, cites)
+    names = list(dict.fromkeys(c["label"] for c in cites if c["used"] and c["kind"] != "question"))
+    text = re.sub(r" +(?=[.,;](?:\s|$))", "", re.sub(r" ?\[\d+\]", "", text))
+    return text + (f"\n\n**Read more.** {'; '.join(names)}" if names else "")
+
+
+class Faulty(ExamError):
+    """The explanation reaches the right answer but says something false on the way."""
+
+
+def _wording(q: Question) -> tuple:
+    return q.stem, list(q.correct_answers), [o.text for o in q.options]
+
+
+_CODE_WORDS = {"statement", "statements", "both", "only", "correct", "incorrect", "true", "false", "neither", "none", "these", "million", "billion", "assertion", "reason"}
+
+
+def _says_something(options: list[str]) -> bool:
+    """False when the options are only numbers, formulas or codes such as "A-III, B-I" and "B and C only". The working already settles
+    those, and models often misquote them when they go through them one by one, so that part is then left out."""
+    plain_words = (re.findall(r"[A-Za-z]{4,}", re.sub(r"\$[^$]*\$", " ", o)) for o in options)
+    return any(w.lower() not in _CODE_WORDS for ws in plain_words for w in ws)
+
+
+def _layout(e: P.Explanation, options: list[str]) -> str:
+    text = f"**Concept.** {e.concept}\n\n**Working.** {e.steps}"
+    return text + (f"\n\n**Other options.** {e.why_others_are_wrong}" if _says_something(options) else "")
+
+
+def _write(llm, user: str, options: list[str], check: bool) -> tuple[P.Explanation, list[P.Problem]]:
+    """An explanation and what is still wrong with it. Reaching the right answer does not prove the working, so an explanation that
+    will be saved for everyone is read again claim by claim. It gets one chance to be corrected."""
+    e = llm.structured(P.EXPLAIN, user, P.Explanation, temperature=0.1)
+    for last in (False, True):
+        if not check or not e.agrees_with_key:
+            return e, []
+        problems = llm.structured(P.CHECK, f"{user}\n\nExplanation to check:\n{_layout(e, options)}", P.Check, temperature=0.0).found()
+        if not problems or last:
+            return e, problems
+        found = "\n".join(f"- {p.quote}: {p.why}" for p in problems)
+        e = llm.structured(
+            P.EXPLAIN, f"{user}\n\nYour first version:\n{_layout(e, options)}\n\nA checker objected to this. Write it again. Correct what is really wrong:\n{found}",
+            P.Explanation, temperature=0.1,
+        )  # fmt: skip
+    raise AssertionError
+
+
+def explain(db: Session, user_id: uuid.UUID | None, q: Question) -> dict:
+    """Explanation for one question. Saved for everyone only when it agrees with the key, the model passed its accuracy check
+    and a second reading found no mistake in it.
+    Without a user it is being written in advance."""
+    if user_id and in_open_attempt(db, user_id, q.id):
         raise ExamError("Finish the test first. Explanations open after you submit.", 403)
     version = active_version(db)
-    items = retrieve(db, plain(q.stem), Filters(kind="passage", chapter_ids=[q.chapter_id]), limit=3, about=q.id)
+    items = _reading(db, q)
+    items += _formulas(db, plain(q.stem), Filters(chapter_ids=[q.chapter_id], syllabus=version.code), q.id)
+    passages = Filters(kind="passage", not_doc_kind="formula_sheet", chapter_ids=[q.chapter_id], syllabus=version.code, exclude_ids=[i.id for i in items])
+    items += retrieve(db, plain(q.stem), passages, limit=max(3 - len(items), 1), about=q.id)
     items += retrieve(db, plain(q.stem), Filters(kind="question", chapter_ids=[q.chapter_id], syllabus=version.code, exclude_ids=[q.id]), limit=3, about=q.id)
-    items = [i for i in items if i.kind == "passage" or not in_open_attempt(db, user_id, i.id)]
+    items = [i for i in items if i.kind == "passage" or not user_id or not in_open_attempt(db, user_id, i.id)]
     context, cites = build_context(items, 5000)
     base = {"question_id": str(q.id), "correct_answers": q.correct_answers, "citations": cites}
     if q.solution:
         return base | {"explanation": q.solution, "source": q.solution_source, "agrees_with_key": True, "cached": True}
     if q.figures or q.show_original:
-        raise ExamError("This question depends on a picture that the text model cannot see. Open the publisher's solution instead.", 422)
+        raise ExamError("This question depends on a picture that the text model cannot see. Check your textbook or ask a teacher.", 422)
     llm = get_llm()
     user = (
         f"Question:\n{q.stem}\n" + "\n".join(f"({o.label}) {o.text}" for o in q.options)
         + f"\n\nAnswer key: {', '.join(q.correct_answers)}\n\nReference material:\n{context}"
     )
-    e = llm.structured(P.EXPLAIN, user, P.Explanation, temperature=0.1)
-    agrees = e.agrees_with_key and e.my_answer in q.correct_answers
-    text = f"**Concept.** {e.concept}\n\n**Working.** {e.steps}\n\n**Other options.** {e.why_others_are_wrong}"
-    db.add(AIGenerationLog(kind="explain", user_id=user_id, model=llm.model, status="succeeded" if agrees else "disagreed",
+    db.commit()  # the model can take a minute: do not keep a database connection waiting for it
+    asked, trusted = _wording(q), qualify.is_trusted()
+    e, problems = _write(llm, user, asked[2], trusted)
+    agrees = e.agrees_with_key and e.my_answer in asked[1]
+    text = _with_sources(_layout(e, asked[2]), cites)
+    db.add(AIGenerationLog(kind="explain", user_id=user_id, model=llm.model, status="disagreed" if not agrees else "failed" if problems else "succeeded",
                            request={"question": q.public_id, "key": q.correct_answers, "model_answer": e.my_answer},
+                           error="; ".join(f"{p.quote} -> {p.why}" for p in problems)[:2000] or None,
                            tokens_in=llm.usage.tokens_in, tokens_out=llm.usage.tokens_out))  # fmt: skip
-    if agrees and qualify.is_trusted():
-        q.solution, q.solution_source = text, llm.model
+    if agrees and trusted and not problems:
+        db.refresh(q)  # someone may have corrected the question while the model was writing
+        for o in q.options:
+            db.refresh(o)
+        if _wording(q) == asked and not q.solution:
+            q.solution, q.solution_source = text, llm.model
     db.commit()
+    if agrees and problems:
+        raise Faulty("The AI wrote an explanation, but a second check found a mistake in it, so it is not shown. Check your textbook or ask a teacher.", 422)
     return base | {"explanation": text if agrees else None, "source": llm.model, "agrees_with_key": agrees, "model_answer": e.my_answer, "cached": False}

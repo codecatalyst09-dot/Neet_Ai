@@ -7,7 +7,7 @@ ADMIN = {"email": "admin@neet.ai", "password": "admin123"}
 
 def test_sign_in_sets_a_protected_cookie(anon):
     r = anon.post("/api/auth/login", json={"email": " Student@NEET.ai ", "password": "student123"})
-    assert r.status_code == 200 and r.json()["role"] == "student" and "password" not in r.text
+    assert r.status_code == 200 and r.json()["role"] == "student" and "student123" not in r.text and "hash" not in r.text
     c = r.headers["set-cookie"].lower()
     assert "httponly" in c and "samesite=lax" in c
     assert anon.get("/api/auth/me").json()["email"] == "student@neet.ai"
@@ -56,7 +56,8 @@ def _routes(app):
 
 
 def test_every_route_needs_a_session(app, anon):
-    open_ = {"/api/public/stats", "/api/auth/login", "/api/auth/logout", "/api/health"}
+    open_ = {"/api/public/stats", "/api/health"} | {f"/api/auth/{p}" for p in (
+        "options", "login", "logout", "signup", "neon")}
     seen = 0
     for m, path in _routes(app):
         if path not in open_:
@@ -96,8 +97,33 @@ def test_profile_update(student):
 def test_production_refuses_development_credentials():
     with pytest.raises(ValueError, match="before running in production"):
         Settings(app_env="production", database_url="postgresql://x/y")
-    ok = Settings(app_env="production", database_url="postgresql://x/y", student_password="a-long-one", admin_password="b-long-one", jwt_secret="s" * 40)
-    assert ok.is_production
+    good = {"app_env": "production", "database_url": "postgresql://x/y", "admin_password": "b-long-one", "jwt_secret": "s" * 40}
+    with pytest.raises(ValueError, match="before running in production"):
+        Settings(**good, student_password="student123")
+    assert Settings(**good, student_password="a-long-one").student_password == "a-long-one"
+    assert Settings(**good).student_password == ""  # no shared student unless one is asked for
+
+
+def test_a_copied_shared_student_loses_its_well_known_password(database, monkeypatch):
+    """`publish` copies accounts from a computer, where student123 works."""
+    from app.core.config import get_settings
+    from app.core.db import session_scope
+    from app.core.security import seed_users, verify_password
+    from app.services.accounts import find
+
+    s = get_settings()
+    with session_scope() as db:
+        seed_users(db)
+    try:
+        monkeypatch.setattr(s, "student_password", "")
+        with session_scope() as db:
+            seed_users(db)
+            assert find(db, s.student_email).password_hash is None
+    finally:
+        monkeypatch.undo()
+        with session_scope() as db:
+            seed_users(db)
+            assert verify_password("student123", find(db, s.student_email).password_hash)
 
 
 def test_health_and_docs(anon):

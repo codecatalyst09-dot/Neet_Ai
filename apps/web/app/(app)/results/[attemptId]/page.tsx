@@ -8,7 +8,9 @@ import { Bars, PaceChart, Split, Stat, Stats } from "@/components/charts";
 import { Count } from "@/components/count";
 import { CreateTestButton } from "@/components/create-test";
 import { ReviewQuestion } from "@/components/review-question";
-import { ButtonLink, Failed, Loading, PageHeader, Panel, PanelTitle, Pager, Segmented, Select } from "@/components/ui";
+import { StudyNext } from "@/components/study-next";
+import { TimeUse } from "@/components/time-use";
+import { Button, ButtonLink, Failed, Loading, PageHeader, Panel, PanelTitle, Pager, Segmented, Select } from "@/components/ui";
 import { useApi } from "@/lib/api";
 import { DIFFICULTY, duration, pct, SUBJECT_ORDER, SUBJECTS, when } from "@/lib/utils";
 
@@ -24,6 +26,7 @@ export default function ResultPage() {
   const [subject, setSubject] = useState<SubjectCode | "">("");
   const [chapter, setChapter] = useState("");
   const [page, setPage] = useState(1);
+  const [pick, setPick] = useState<{ label: string; ids: string[] } | null>(null); // questions chosen from the time panel
   if (error) return <Failed error={error} retry={() => void mutate()} />;
   if (!data) return <Loading rows={6} />;
   const { result: r, questions } = data;
@@ -35,17 +38,18 @@ export default function ResultPage() {
     all: () => true, wrong: (q) => q.is_correct === false, skipped: (q) => q.is_correct === null, correct: (q) => q.is_correct === true, guessed: (q) => q.low_confidence,
   };
   const base = questions.filter((q) => (!subject || q.section === subject) && (!chapter || q.chapter_id === Number(chapter)));
-  const listed = base.filter(match[show]);
-  const openChapter = (id: string) => { setTab("questions"); setChapter(id); setSubject(""); setShow("all"); setPage(1); window.scrollTo(0, 0); };
+  const listed = pick ? questions.filter((q) => pick.ids.includes(q.id)) : base.filter(match[show]);
+  const openPick = (label: string, ids: string[]) => { setTab("questions"); setPick({ label, ids }); setPage(1); window.scrollTo(0, 0); };
+  const openChapter = (id: string) => { setTab("questions"); setPick(null); setChapter(id); setSubject(""); setShow("all"); setPage(1); window.scrollTo(0, 0); };
   const openQuestion = (q: (typeof questions)[number]) => {
-    setTab("questions"); setChapter(""); setSubject(""); setShow("all"); setPage(Math.floor(questions.indexOf(q) / SIZE) + 1);
+    setTab("questions"); setPick(null); setChapter(""); setSubject(""); setShow("all"); setPage(Math.floor(questions.indexOf(q) / SIZE) + 1);
     setTimeout(() => document.getElementById(`q-${q.id}`)?.scrollIntoView({ block: "start", behavior: "smooth" }), 60);
   };
   const reset = <T,>(set: (v: T) => void) => (v: T) => { set(v); setPage(1); };
 
   return (
     <>
-      <PageHeader title={r.title} note={`${r.status === "auto_submitted" ? "Submitted automatically when time ran out" : "Submitted"}, ${when(r.submitted_at)}`} action={<ButtonLink href={`/tests/${r.test_id}`}>Test details</ButtonLink>} />
+      <PageHeader title={r.title} note={`${r.stopped_by_warnings ? "Submitted automatically after 3 warnings for leaving the test window" : r.status === "auto_submitted" ? "Submitted automatically when time ran out" : "Submitted"}, ${when(r.submitted_at)}`} action={<ButtonLink href={`/tests/${r.test_id}`}>Test details</ButtonLink>} />
       <Panel className="mb-6 rounded-xl p-6! sm:p-10!">
         <div className="mb-8 grid items-end gap-6 sm:grid-cols-[auto_1fr] sm:gap-14">
           <p className="font-display"><span className="text-7xl font-semibold tracking-[-0.04em] sm:text-8xl"><Count text={String(r.score).replace("-", "−")} /></span><span className="text-xl text-muted"> / {r.max_score}</span></p>
@@ -82,6 +86,7 @@ export default function ResultPage() {
               </table>
             </div>
           </Panel>
+          {data.timing && <TimeUse t={data.timing} onShow={openPick} />}
           <div className="grid gap-6 lg:grid-cols-2">
             <Panel>
               <PanelTitle note="Choose a chapter to see its questions">Chapters that cost you marks</PanelTitle>
@@ -103,6 +108,7 @@ export default function ResultPage() {
             <Panel><PanelTitle note="Share of answers that were right, by time spent">Does rushing cost you?</PanelTitle><PaceChart data={(Object.entries(r.breakdown.pace) as [keyof typeof r.breakdown.pace, { count: number; correct: number }][]).map(([bucket, p]) => ({ bucket, answered: p.count, accuracy: p.count ? (100 * p.correct) / p.count : null }))} /></Panel>
             <Panel><PanelTitle>By difficulty</PanelTitle><Bars rows={(["easy", "medium", "hard"] as const).filter((d) => r.breakdown.difficulty[d]).map((d) => { const b = r.breakdown.difficulty[d]; return { key: d, label: DIFFICULTY[d], value: b.accuracy, note: `${b.correct} of ${b.correct + b.incorrect} answered` }; })} /></Panel>
           </div>
+          <StudyNext />
           <Panel>
             <PanelTitle>Practise next</PanelTitle>
             <ul className="-my-3 divide-y">{data.recommendations.map((x) => <li key={x.title} className="flex items-center gap-4 py-3"><div className="min-w-0 flex-1"><p className="font-medium">{x.title}</p><p className="text-sm text-muted">{x.reason}</p></div><CreateTestButton size="sm" config={x.config} aria-label={`Start: ${x.title}`}>Start</CreateTestButton></li>)}</ul>
@@ -110,11 +116,11 @@ export default function ResultPage() {
         </div>
       ) : (
         <>
-          <div className="mb-5 flex flex-wrap items-center gap-3">
+          {pick ? <div className="mb-5 flex flex-wrap items-center gap-3"><h2 className="text-lg font-semibold">{pick.label}: {pick.ids.length} {pick.ids.length === 1 ? "question" : "questions"}</h2><Button size="sm" onClick={() => { setPick(null); setPage(1); }}>Show the other questions</Button></div> : <div className="mb-5 flex flex-wrap items-center gap-3">
             <Segmented label="Show" value={show} onChange={reset(setShow)} options={(["wrong", "skipped", "correct", "guessed", "all"] as const).map((v) => ({ value: v, label: `${v[0].toUpperCase()}${v.slice(1)} ${base.filter(match[v]).length}` }))} />
             <Select className="w-40" aria-label="Subject" value={subject} onChange={(e) => { setSubject(e.target.value as SubjectCode | ""); setChapter(""); setPage(1); }}><option value="">All subjects</option>{subjects.map((s) => <option key={s} value={s}>{SUBJECTS[s].name}</option>)}</Select>
             <Select className="w-60" aria-label="Chapter" value={chapter} onChange={(e) => reset(setChapter)(e.target.value)}><option value="">All chapters</option>{chapters.filter(([, c]) => !subject || c.subject === subject).sort(([, a], [, b]) => a.name!.localeCompare(b.name!)).map(([id, c]) => <option key={id} value={id}>{c.name}</option>)}</Select>
-          </div>
+          </div>}
           {!listed.length ? <Panel className="text-muted">No questions match this filter.</Panel> : (
             <>
               <div className="space-y-4">{listed.slice((page - 1) * SIZE, page * SIZE).map((q) => <ReviewQuestion key={q.id} q={q} canExplain={!!ai?.model_available} trusted={!!ai?.trusted} />)}</div>

@@ -1,10 +1,12 @@
 "use client";
 
 import type { Letter, QuestionView } from "@neet/shared-types";
+import { BookOpen } from "lucide-react";
 import { Bubble } from "@/components/brand";
 import { MathText } from "@/components/math-text";
 import { cn } from "@/lib/utils";
 
+/** The page of the source paper. For administrators only. */
 export function Original({ url, className }: { url: string; className?: string }) {
   // Shrunk to a phone's width the print is unreadable, so there it keeps a readable width and scrolls sideways.
   return (
@@ -15,21 +17,29 @@ export function Original({ url, className }: { url: string; className?: string }
   );
 }
 
-export function Stem({ q }: { q: QuestionView }) {
-  if (q.show_original && q.original_url)
-    return (
-      <figure>
-        <Original url={q.original_url} />
-        <figcaption className="mt-2 text-sm text-muted">Shown as printed, because its layout does not convert to text reliably. Read the options in the picture.<span className="sm:hidden"> Swipe it sideways to see all of it.</span></figcaption>
-      </figure>
-    );
+/** The topic a question tests and where the books teach it. */
+export function Place({ q, className }: { q: Pick<QuestionView, "chapter" | "topic" | "reference">; className?: string }) {
+  return (
+    <div className={cn("text-sm text-pretty text-muted", className)}>
+      <p><span className="sr-only">Topic: </span><span className="font-medium text-ink">{q.chapter}</span>{q.topic && <><span aria-hidden> › </span><span className="sr-only">, </span>{q.topic}</>}</p>
+      {q.reference && (
+        <p className="mt-0.5 flex gap-1.5">
+          <BookOpen className="mt-[3px] size-3.5 shrink-0" aria-hidden />
+          <span className="min-w-0"><span className="sr-only">Read in: </span>{q.reference.label}{q.reference.heading && ` (${q.reference.heading})`}</span>
+        </p>
+      )}
+    </div>
+  );
+}
+
+export function Stem({ q }: { q: Pick<QuestionView, "stem" | "figures"> }) {
   return <div className="paper"><MathText text={q.stem} figures={q.figures} /></div>;
 }
 
 /** Selectable options (exam) or marked options (review). */
-export function Options({ q, selected, correct, onSelect }: { q: QuestionView; selected: Letter | null; correct?: Letter[]; onSelect?: (l: Letter) => void }) {
+export function Options({ q, selected, correct, onSelect }: { q: Pick<QuestionView, "options">; selected: Letter | null; correct?: Letter[]; onSelect?: (l: Letter) => void }) {
   return (
-    <div role={onSelect ? "radiogroup" : "list"} aria-label="Options" className={cn("grid gap-2", q.show_original && "sm:grid-cols-4")}>
+    <div role={onSelect ? "radiogroup" : "list"} aria-label="Options" className="grid gap-2">
       {q.options.map((o) => {
         const chosen = selected === o.label;
         const right = correct?.includes(o.label);
@@ -37,9 +47,7 @@ export function Options({ q, selected, correct, onSelect }: { q: QuestionView; s
         const body = (
           <>
             <Bubble letter={o.label} filled={chosen || right} tone={tone} />
-            <span className={cn("min-w-0 flex-1 pt-0.5 text-left", !q.show_original && "paper")}>
-              {q.show_original ? `Option ${o.label}` : <MathText text={o.text} figures={o.figures} />}
-            </span>
+            <span className="paper min-w-0 flex-1 pt-0.5 text-left"><MathText text={o.text} figures={o.figures} /></span>
             {correct && (right || chosen) && (
               <span className={cn("pt-1 text-sm font-medium", right ? "text-good" : "text-bad")}>
                 {right ? (chosen ? "Your answer, correct" : "Correct answer") : "Your answer"}

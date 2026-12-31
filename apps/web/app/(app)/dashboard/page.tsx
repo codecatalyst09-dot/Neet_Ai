@@ -3,15 +3,17 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import type { Dashboard, MockTest, Page } from "@neet/shared-types";
+import type { Dashboard, MockTest, NotebookSummary, Page } from "@neet/shared-types";
 import { Art, InkPanel } from "@/components/art";
 import { Bars, ScoreTrend } from "@/components/charts";
 import { Count } from "@/components/count";
 import { CreateTestButton } from "@/components/create-test";
 import { useSession } from "@/components/session";
+import { StudyNext } from "@/components/study-next";
 import { TestRow } from "@/components/test-row";
 import { ButtonLink, Failed, Loading, PageHeader, Panel, PanelTitle } from "@/components/ui";
 import { useApi } from "@/lib/api";
+import { openFullScreen } from "@/lib/full-screen";
 import { duration, FULL_MARKS, marks, num, pct, SUBJECTS } from "@/lib/utils";
 
 function TimeLeft({ deadline }: { deadline: string }) {
@@ -24,6 +26,7 @@ export default function DashboardPage() {
   const { user } = useSession();
   const { data: d, error, mutate } = useApi<Dashboard>("/analytics/dashboard");
   const { data: tests } = useApi<Page<MockTest>>("/mock-tests?size=5");
+  const { data: notebook } = useApi<NotebookSummary>("/notebook/summary");
   const running = tests?.items.find((t) => t.attempts.some((a) => a.status === "in_progress"));
   const attempt = running?.attempts.find((a) => a.status === "in_progress");
   if (error) return <Failed error={error} retry={() => void mutate()} />;
@@ -33,7 +36,13 @@ export default function DashboardPage() {
       {running && attempt && (
         <Panel className="mb-6 flex flex-wrap items-center gap-4 bg-accent-soft!">
           <p className="min-w-0 flex-1"><b>{running.title}</b> is still running. Time left: <TimeLeft deadline={attempt.deadline_at} />.</p>
-          <ButtonLink href={`/exam/${attempt.id}`} variant="primary">Continue the test</ButtonLink>
+          <ButtonLink href={`/exam/${attempt.id}`} variant="primary" onClick={() => void openFullScreen()}>Continue the test</ButtonLink>
+        </Panel>
+      )}
+      {!!notebook?.due && (
+        <Panel className="mb-6 flex flex-wrap items-center gap-4">
+          <p className="min-w-0 flex-1 basis-64"><b>{notebook.due === 1 ? "1 question" : `${notebook.due} questions`}</b> from your mistake notebook {notebook.due === 1 ? "is" : "are"} ready to try again.</p>
+          <ButtonLink href="/notebook">Open the notebook</ButtonLink>
         </Panel>
       )}
       {!d ? <Loading /> : d.tests_attempted === 0 ? (
@@ -63,16 +72,17 @@ export default function DashboardPage() {
               ))}
             </dl>
           </InkPanel>
-          <div className="grid gap-6 lg:grid-cols-[1.5fr_1fr]">
+          <StudyNext />
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.5fr_1fr]">
             <Panel><PanelTitle note="Shorter tests are scaled to 720 marks">Marks by test</PanelTitle><ScoreTrend data={d.trend} target={user.target_score ?? undefined} /></Panel>
             <Panel>
               <PanelTitle>Accuracy by subject</PanelTitle>
               <Bars rows={d.subjects.map((s) => ({ key: s.subject, label: SUBJECTS[s.subject].name, value: s.accuracy, note: `${num(s.answered)} answers`, subject: s.subject }))} />
             </Panel>
           </div>
-          <div className="grid gap-6 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
             <Panel>
-              <PanelTitle>What to do next</PanelTitle>
+              <PanelTitle>Tests to take next</PanelTitle>
               <ul className="-my-3 divide-y">
                 {d.recommendations.map((r) => (
                   <li key={r.title} className="flex items-center gap-4 py-3">

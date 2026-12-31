@@ -1,6 +1,7 @@
 """Retrieval, citations and the study assistant."""
 
 import uuid
+
 import pytest
 from sqlalchemy import select
 
@@ -9,7 +10,6 @@ from app.models import Question, Subject
 from app.rag.retriever import build_context, retrieve
 from app.rag.store import Filters
 from app.services.tutor import _tidy_citations, find_chapter
-
 from .test_exam_api import begin, full_mock
 
 
@@ -18,12 +18,12 @@ from .test_exam_api import begin, full_mock
     ("magnetic field at the centre of a circular current loop", "magnetic"), ("Aldol condensation of ethanal", "aldehydes"),
 ])  # fmt: skip
 @pytest.mark.parametrize("mode", ["hybrid", "dense", "keyword"])
-def test_retrieval_finds_the_right_chapter(index, db, query, chapter, mode):
+def test_retrieval_finds_the_right_chapter(db, query, chapter, mode):
     hits = retrieve(db, query, Filters(kind="question"), limit=5, mode=mode)
     assert any(chapter in h.citation["chapter"].lower() for h in hits), [h.citation["chapter"] for h in hits]
 
 
-def test_filters_are_respected(index, db):
+def test_filters_are_respected(db):
     f = Filters(kind="question", subject="physics", difficulty="hard", year_from=2024, syllabus="NEET_2026", verified=True)
     hits = retrieve(db, "current in a circuit with resistors", f, limit=10, rerank=False)
     physics = db.scalar(select(Subject.id).where(Subject.code == "physics"))
@@ -35,7 +35,7 @@ def test_filters_are_respected(index, db):
     assert not {h.id for h in retrieve(db, "current in a circuit with resistors", f, limit=10)} & set(skip)
 
 
-def test_context_numbers_match_citations(index, db):
+def test_context_numbers_match_citations(db):
     context, cites = build_context(retrieve(db, "enzyme inhibition", Filters(), limit=5))
     assert [c["n"] for c in cites] == list(range(1, len(cites) + 1))
     for c in cites:
@@ -47,7 +47,7 @@ def test_invented_citations_are_removed():
     assert text == "True [1]. Also , and [1]." and [c["used"] for c in cites] == [True, False]
 
 
-def test_chapter_names_in_messages(index, db):
+def test_chapter_names_in_messages(db):
     for text, slug in {"give me 10 questions on electrostatics please": "electrostatics", "chemical thermodynamics quiz": "thermodynamics-c",
                        "thermodynamics quiz": "thermodynamics", "test me on genetics": "principles-of-inheritance-and-variation",
                        "Photosynthesis doubts": "photosynthesis-in-higher-plants", "what is SHM?": "oscillations"}.items():  # fmt: skip
@@ -91,7 +91,7 @@ def test_no_help_during_an_open_test(student, llm, trusted):
     assert student.post("/api/ai/explain-question", json={"question_id": q}).status_code == 403
     assert student.post("/api/ai/chat", json={"message": "Explain this", "question_id": q}).status_code == 403
     student.post(f"/api/mock-tests/{a['test_id']}/submit")
-    text = next(x for x in a["questions"] if not x["figures"] and not x["show_original"] and not any(o["figures"] for o in x["options"]))
+    text = next(x for x in a["questions"] if not x["figures"] and not any(o["figures"] for o in x["options"]))
     r = student.post("/api/ai/explain-question", json={"question_id": text["id"]}).json()
     assert r["agrees_with_key"] and "Working" in r["explanation"]
     assert student.post("/api/ai/explain-question", json={"question_id": text["id"]}).json()["cached"]

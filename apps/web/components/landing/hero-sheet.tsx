@@ -113,7 +113,7 @@ export function HeroSheet() {
         <motion.div style={{ opacity: intro, y: introY, visibility: introOff }} className="absolute inset-x-0 top-0 mx-auto max-w-6xl px-4 pt-28 sm:px-8 lg:pt-32 short:pt-22">
           <div className="enter">
             <h1 className="max-w-[21ch] text-[2.7rem] leading-[1.04] font-semibold tracking-[-0.035em] sm:text-7xl short:text-[3.4rem]">Practise on the papers NEET really set</h1>
-            <p className="mt-5 max-w-[44ch] text-lg short:mt-3 short:max-w-none short:text-base text-muted">Full 180-question mocks built from previous-year questions, limited to the current syllabus, and marked the way the exam is.</p>
+            <p className="mt-5 max-w-[44ch] text-lg short:mt-3 text-muted short:max-w-[60ch] short:text-base">Full 180-question mocks from past papers and coaching question banks, kept to the current syllabus and marked the way the exam is.</p>
             <div className="mt-8 flex flex-wrap gap-3 short:mt-5">
               <ButtonLink href="/tests/new?kind=full" variant="primary" size="lg">Take a full mock</ButtonLink>
               <ButtonLink href="/papers" size="lg">Browse past papers</ButtonLink>

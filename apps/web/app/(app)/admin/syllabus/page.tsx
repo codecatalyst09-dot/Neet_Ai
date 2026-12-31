@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import type { Pattern, SubjectCode, Syllabus, SyllabusRules, SyllabusVersion } from "@neet/shared-types";
+import type { AdminFeatures, Pattern, SubjectCode, Syllabus, SyllabusRules, SyllabusVersion } from "@neet/shared-types";
+import { Checklist, Effect, LoadDialog } from "@/components/admin/new-syllabus";
 import { Badge, Button, Dialog, Failed, Field, Input, Loading, PageHeader, Panel, PanelTitle, Segmented } from "@/components/ui";
 import { toast } from "@/components/ui/toast";
 import { api, messageOf, useApi } from "@/lib/api";
@@ -10,23 +11,31 @@ import { cn, num, SUBJECT_ORDER, SUBJECTS } from "@/lib/utils";
 export default function SyllabusAdmin() {
   const { data, error, mutate } = useApi<Syllabus>("/syllabus");
   const [picked, setPicked] = useState<string>();
-  const [dialog, setDialog] = useState<"clone" | "activate" | null>(null);
+  const [dialog, setDialog] = useState<"load" | "clone" | "activate" | "delete" | null>(null);
+  const { data: features } = useApi<AdminFeatures>("/admin/features");
   if (error) return <Failed error={error} retry={() => void mutate()} />;
   if (!data) return <Loading rows={6} />;
   const v = data.versions.find((x) => x.id === picked) ?? data.version;
   return (
     <>
-      <PageHeader title="Syllabus versions" note="The active version decides which questions go into new tests. Tests already created don't change." action={<Button onClick={() => setDialog("clone")}>Copy for another year</Button>} />
+      <PageHeader title="Syllabus versions" note="The active version decides which questions go into new tests. Tests already created don't change." action={<div className="flex flex-wrap gap-2">{features?.long_jobs && <Button variant="primary" onClick={() => setDialog("load")}>Load a new PDF</Button>}<Button onClick={() => setDialog("clone")}>Copy for another year</Button></div>} />
       <ul className="mb-6 divide-y overflow-hidden rounded-lg bg-surface shadow-lift">
         {data.versions.map((x) => (
           <li key={x.id} className={cn("flex flex-wrap items-center gap-3 px-4 py-3", x.id === v.id && "bg-accent-soft")}>
             <button type="button" className="min-w-0 flex-1 basis-64 text-left" aria-pressed={x.id === v.id} onClick={() => setPicked(x.id)}><span className="font-medium">{x.title}</span><span className="block text-sm text-muted">{x.code}. {x.reference}</span></button>
-            {x.is_active ? <Badge tone="good">Active</Badge> : x.id === v.id && <Button size="sm" onClick={() => setDialog("activate")}>Make active</Button>}
+            {x.is_active ? <Badge tone="good">Active</Badge> : x.id === v.id && <Activate v={x} onActivate={() => setDialog("activate")} onDelete={() => setDialog("delete")} />}
           </li>
         ))}
       </ul>
+      {!v.is_active && <Changes key={`c${v.id}`} v={v} />}
       <PatternForm key={v.id} v={v} onSaved={() => void mutate()} />
       <Rules key={`r${v.id}`} v={v} />
+      {dialog === "load" && <LoadDialog open year={data.version.exam_year} onClose={() => setDialog(null)} onDone={(id) => { setDialog(null); setPicked(id); void mutate(); }} />}
+      <Dialog open={dialog === "delete"} onClose={() => setDialog(null)} title={`Delete ${v.code}?`} description="The draft and the choices made in it are lost. Students are not affected.">
+        <div className="flex justify-end gap-2"><Button onClick={() => setDialog(null)}>Keep it</Button><Button variant="danger" onClick={async () => {
+          try { await api(`/admin/syllabus/${v.id}`, { method: "DELETE" }); setDialog(null); setPicked(undefined); toast.ok(`${v.code} deleted`); void mutate(); } catch (e) { toast.fail(messageOf(e)); }
+        }}>Delete</Button></div>
+      </Dialog>
       <CloneDialog open={dialog === "clone"} from={v} onClose={() => setDialog(null)} onDone={(id) => { setDialog(null); setPicked(id); void mutate(); }} />
       <Dialog open={dialog === "activate"} onClose={() => setDialog(null)} title={`Use ${v.title}?`} description="All new tests will follow this version from now on. You can switch back at any time.">
         <div className="flex justify-end gap-2"><Button onClick={() => setDialog(null)}>Cancel</Button><Button variant="primary" onClick={async () => {
@@ -35,6 +44,25 @@ export default function SyllabusAdmin() {
       </Dialog>
     </>
   );
+}
+
+/** A version with unchecked changes cannot go live. */
+function Activate({ v, onActivate, onDelete }: { v: SyllabusVersion; onActivate: () => void; onDelete: () => void }) {
+  const { data } = useApi<SyllabusRules>(`/admin/syllabus/${v.id}/rules`);
+  const left = data?.review?.filter((i) => !i.checked).length ?? 0;
+  return (
+    <span className="flex flex-wrap items-center gap-2">
+      {left > 0 && <span className="text-sm text-muted">{left} {left === 1 ? "change" : "changes"} to check first</span>}
+      <Button size="sm" variant="ghost" onClick={onDelete}>Delete</Button>
+      <Button size="sm" disabled={!data || left > 0} onClick={onActivate}>Make active</Button>
+    </span>
+  );
+}
+
+function Changes({ v }: { v: SyllabusVersion }) {
+  const { data, mutate } = useApi<SyllabusRules>(`/admin/syllabus/${v.id}/rules`);
+  if (!data) return null;
+  return <><Checklist v={v} rules={data} onChange={() => mutate()} /><Effect v={v} state={`${data.eligible}-${data.exclusions.filter((x) => x.is_enabled).length}`} /></>;
 }
 
 function PatternForm({ v, onSaved }: { v: SyllabusVersion; onSaved: () => void }) {

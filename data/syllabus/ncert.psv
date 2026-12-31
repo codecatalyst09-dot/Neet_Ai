@@ -1,0 +1,1333 @@
+# Sections of the NCERT textbooks (reprint 2026-27) and the syllabus topics each one teaches.
+# @code|first printed page|class|subject|part|chapter number|chapter title|default chapter
+# code|section|title|topics separated by ;   * = the chapter in general   'subject/chapter > topic' = a topic of another chapter
+# 'not in syllabus' = printed in the book, but not in the official NEET (UG) 2026 syllabus
+@keph101|1|11|physics|1|1|Units and Measurements|physics/units-and-dimensions
+keph101|1|Units and Measurements|System of units
+keph101|1.1|Introduction|System of units
+keph101|1.2|The International System of Units|System of units
+keph101|1.3|Significant Figures|Significant figures
+keph101|1.3.1|Rules for Arithmetic Operations with Significant Figures|Significant figures
+keph101|1.3.2|Rounding off the Uncertain Digits|Significant figures
+keph101|1.3.3|Rules for Determining the Uncertainty in the Results of Arithmetic Calculations|Errors in measurements
+keph101|1.4|Dimensions of Physical Quantities|Dimensional analysis
+keph101|1.5|Dimensional Formulae and Dimensional Equations|Dimensional analysis
+keph101|1.6|Dimensional Analysis and its Applications|Dimensional analysis
+keph101|1.6.1|Checking Consistency of Equations|Dimensional analysis
+keph101|1.6.2|Deducing Relation Among the Physical Quantities|Dimensional analysis
+@keph102|13|11|physics|1|2|Motion in a Straight Line|physics/motion-in-one-dimension
+keph102|2|Motion in a Straight Line|Average speed and instantaneous velocity
+keph102|2.1|Introduction|Average speed and instantaneous velocity
+keph102|2.2|Instantaneous Velocity and Speed|Average speed and instantaneous velocity
+keph102|2.3|Acceleration|Position-time graph
+keph102|2.4|Kinematic Equations for Uniformly Accelerated Motion|Uniformly accelerated motion
+@keph103|27|11|physics|1|3|Motion in a Plane|physics/motion-in-two-dimensions
+keph103|3|Motion in a Plane|*
+keph103|3.1|Introduction|*
+keph103|3.2|Scalars and Vectors|physics/mathematics-in-physics > Scalars and Vectors
+keph103|3.2.1|Position and Displacement Vectors|physics/mathematics-in-physics > Scalars and Vectors
+keph103|3.2.2|Equality of Vectors|physics/mathematics-in-physics > Scalars and Vectors
+keph103|3.3|Multiplication of Vectors by Real Numbers|physics/mathematics-in-physics > Scalars and Vectors
+keph103|3.4|Addition and Subtraction of Vectors - Graphical Method|physics/mathematics-in-physics > Scalars and Vectors
+keph103|3.5|Resolution of Vectors|physics/mathematics-in-physics > Resolution of a Vector
+keph103|3.6|Vector Addition - Analytical Method|physics/mathematics-in-physics > Scalars and Vectors
+keph103|3.7|Motion in a Plane|*
+keph103|3.7.1|Position Vector and Displacement|*
+keph103|3.8|Motion in a Plane with Constant Acceleration|*
+keph103|3.9|Projectile Motion|Projectile Motion
+keph103|3.10|Uniform Circular Motion|Uniform Circular Motion
+@keph104|49|11|physics|1|4|Laws of Motion|physics/laws-of-motion
+keph104|4|Laws of Motion|Newton's laws and inertia
+keph104|4.1|Introduction|Newton's laws and inertia
+keph104|4.2|Aristotle's Fallacy|Newton's laws and inertia
+keph104|4.3|The Law of Inertia|Newton's laws and inertia
+keph104|4.4|Newton's First Law of Motion|Newton's laws and inertia
+keph104|4.5|Newton's Second Law of Motion|Newton's laws and inertia; Impulse and momentum
+keph104|4.6|Newton's Third Law of Motion|Newton's laws and inertia
+keph104|4.7|Conservation of Momentum|Impulse and momentum
+keph104|4.8|Equilibrium of a Particle|Equilibrium of concurrent forces
+keph104|4.9|Common Forces in Mechanics|Newton's laws and inertia
+keph104|4.9.1|Friction|Static and Kinetic friction
+keph104|4.10|Circular Motion|Centripetal force and banked road
+keph104|4.11|Solving Problems in Mechanics|Newton's laws and inertia
+@keph105|71|11|physics|1|5|Work, Energy and Power|physics/work-power-energy
+keph105|5|Work, Energy and Power|*
+keph105|5.1|Introduction|*
+keph105|5.1.1|The Scalar Product|physics/mathematics-in-physics > Scalar and vector products
+keph105|5.2|Notions of Work and Kinetic Energy: the Work-Energy Theorem|Work-energy theorem
+keph105|5.3|Work|Work done by a variable force
+keph105|5.4|Kinetic Energy|Work-energy theorem
+keph105|5.5|Work Done by a Variable Force|Work done by a variable force
+keph105|5.6|The Work-Energy Theorem for a Variable Force|Work-energy theorem
+keph105|5.7|The Concept of Potential Energy|Conservation of mechanical energy
+keph105|5.8|The Conservation of Mechanical Energy|Conservation of mechanical energy; Motion in a vertical circle
+keph105|5.9|The Potential Energy of a Spring|Conservation of mechanical energy
+keph105|5.10|Power|Power
+keph105|5.11|Collisions|physics/center-of-mass-momentum-and-collision > Elastic and inelastic collisions
+keph105|5.11.1|Elastic and Inelastic Collisions|physics/center-of-mass-momentum-and-collision > Elastic and inelastic collisions
+keph105|5.11.2|Collisions in One Dimension|physics/center-of-mass-momentum-and-collision > Elastic and inelastic collisions
+keph105|5.11.3|Collisions in Two Dimensions|physics/center-of-mass-momentum-and-collision > Elastic and inelastic collisions
+@keph106|92|11|physics|1|6|System of Particles and Rotational Motion|physics/rotational-motion
+keph106|6|System of Particles and Rotational Motion|*
+keph106|6.1|Introduction|*
+keph106|6.1.1|What Kind of Motion can a Rigid Body Have?|*
+keph106|6.2|Centre of Mass|physics/center-of-mass-momentum-and-collision > Centre of mass of a system
+keph106|6.3|Motion of Centre of Mass|physics/center-of-mass-momentum-and-collision > Centre of mass of a system
+keph106|6.4|Linear Momentum of a System of Particles|physics/center-of-mass-momentum-and-collision > Conservation of linear momentum
+keph106|6.5|Vector Product of Two Vectors|physics/mathematics-in-physics > Scalar and vector products
+keph106|6.6|Angular Velocity and its Relation with Linear Velocity|Equations of rotational motion
+keph106|6.6.1|Angular Acceleration|Equations of rotational motion
+keph106|6.7|Torque and Angular Momentum|Torque and angular momentum
+keph106|6.7.1|Moment of Force (Torque)|Torque and angular momentum
+keph106|6.7.2|Angular Momentum of a Particle|Torque and angular momentum
+keph106|6.8|Equilibrium of a Rigid Body|Equilibrium of rigid bodies
+keph106|6.8.1|Principle of Moments|Equilibrium of rigid bodies
+keph106|6.8.2|Centre of Gravity|Equilibrium of rigid bodies
+keph106|6.9|Moment of Inertia|Moment of inertia and radius of gyration; Parallel and perpendicular axes theorems
+keph106|6.10|Kinematics of Rotational Motion about a Fixed Axis|Equations of rotational motion
+keph106|6.11|Dynamics of Rotational Motion about a Fixed Axis|Equations of rotational motion
+keph106|6.12|Angular Momentum in Case of Rotation about a Fixed Axis|Torque and angular momentum
+keph106|6.12.1|Conservation of Angular Momentum|Torque and angular momentum
+@keph107|127|11|physics|1|7|Gravitation|physics/gravitation
+keph107|7|Gravitation|*
+keph107|7.1|Introduction|*
+keph107|7.2|Kepler's Laws|Kepler's law of planetary motion
+keph107|7.3|Universal Law of Gravitation|Universal law of gravitation
+keph107|7.4|The Gravitational Constant|Universal law of gravitation
+keph107|7.5|Acceleration Due to Gravity of the Earth|Acceleration due to gravity with altitude and depth
+keph107|7.6|Acceleration due to Gravity Below and Above the Surface of Earth|Acceleration due to gravity with altitude and depth
+keph107|7.7|Gravitational Potential Energy|Gravitational potential energy
+keph107|7.8|Escape Speed|Escape velocity
+keph107|7.9|Earth Satellites|Satellite orbital velocity and energy
+keph107|7.10|Energy of an Orbiting Satellite|Satellite orbital velocity and energy
+@keph201|167|11|physics|2|8|Mechanical Properties of Solids|physics/mechanical-properties-of-solids
+keph201|8|Mechanical Properties of Solids|Stress-strain relationship and Hooke's Law
+keph201|8.1|Introduction|Stress-strain relationship and Hooke's Law
+keph201|8.2|Stress and Strain|Stress-strain relationship and Hooke's Law
+keph201|8.3|Hooke's Law|Stress-strain relationship and Hooke's Law
+keph201|8.4|Stress-Strain Curve|Stress-strain relationship and Hooke's Law
+keph201|8.5|Elastic Moduli|Young's modulus; Bulk modulus and modulus of rigidity
+keph201|8.5.1|Young's Modulus|Young's modulus
+keph201|8.5.2|Shear Modulus|Bulk modulus and modulus of rigidity
+keph201|8.5.3|Bulk Modulus|Bulk modulus and modulus of rigidity
+keph201|8.5.4|Poisson's Ratio|Stress-strain relationship and Hooke's Law
+keph201|8.5.5|Elastic Potential Energy in a Stretched Wire|Stress-strain relationship and Hooke's Law
+keph201|8.6|Applications of Elastic Behaviour of Materials|Young's modulus
+@keph202|180|11|physics|2|9|Mechanical Properties of Fluids|physics/mechanical-properties-of-fluids
+keph202|9|Mechanical Properties of Fluids|Fluid pressure and Pascal's law
+keph202|9.1|Introduction|Fluid pressure and Pascal's law
+keph202|9.2|Pressure|Fluid pressure and Pascal's law
+keph202|9.2.1|Pascal's Law|Fluid pressure and Pascal's law
+keph202|9.2.2|Variation of Pressure with Depth|Fluid pressure and Pascal's law
+keph202|9.2.3|Atmospheric Pressure and Gauge Pressure|Fluid pressure and Pascal's law
+keph202|9.2.4|Hydraulic Machines|Fluid pressure and Pascal's law
+keph202|9.3|Streamline Flow|Bernoulli's principle
+keph202|9.4|Bernoulli's Principle|Bernoulli's principle
+keph202|9.4.1|Speed of Efflux: Torricelli's Law|Bernoulli's principle
+keph202|9.4.2|Dynamic Lift|Bernoulli's principle
+keph202|9.5|Viscosity|Viscosity, Stokes' law and terminal velocity
+keph202|9.5.1|Stokes' Law|Viscosity, Stokes' law and terminal velocity
+keph202|9.6|Surface Tension|Surface tension and capillary rise
+keph202|9.6.1|Surface Energy|Surface tension and capillary rise
+keph202|9.6.2|Surface Energy and Surface Tension|Surface tension and capillary rise
+keph202|9.6.3|Angle of Contact|Surface tension and capillary rise
+keph202|9.6.4|Drops and Bubbles|Surface tension and capillary rise
+keph202|9.6.5|Capillary Rise|Surface tension and capillary rise
+@keph203|202|11|physics|2|10|Thermal Properties of Matter|physics/thermal-properties-of-matter
+keph203|10|Thermal Properties of Matter|Thermal expansion
+keph203|10.1|Introduction|Thermal expansion
+keph203|10.2|Temperature and Heat|Thermal expansion
+keph203|10.3|Measurement of Temperature|Thermal expansion
+keph203|10.4|Ideal-Gas Equation and Absolute Temperature|Thermal expansion
+keph203|10.5|Thermal Expansion|Thermal expansion
+keph203|10.6|Specific Heat Capacity|Specific heat capacity and calorimetry
+keph203|10.7|Calorimetry|Specific heat capacity and calorimetry
+keph203|10.8|Change of State|Latent heat and change of state
+keph203|10.8.1|Latent Heat|Latent heat and change of state
+keph203|10.9|Heat Transfer|Heat transfer by conduction, convection and radiation
+keph203|10.9.1|Conduction|Heat transfer by conduction, convection and radiation
+keph203|10.9.2|Convection|Heat transfer by conduction, convection and radiation
+keph203|10.9.3|Radiation|Heat transfer by conduction, convection and radiation
+keph203|10.9.4|Blackbody Radiation|Heat transfer by conduction, convection and radiation
+keph203|10.10|Newton's Law of Cooling|not in syllabus
+@keph204|226|11|physics|2|11|Thermodynamics|physics/thermodynamics
+keph204|11|Thermodynamics|Zeroth law and temperature
+keph204|11.1|Introduction|Zeroth law and temperature
+keph204|11.2|Thermal Equilibrium|Zeroth law and temperature
+keph204|11.3|Zeroth Law of Thermodynamics|Zeroth law and temperature
+keph204|11.4|Heat, Internal Energy and Work|First law of thermodynamics
+keph204|11.5|First Law of Thermodynamics|First law of thermodynamics
+keph204|11.6|Specific Heat Capacity|First law of thermodynamics
+keph204|11.7|Thermodynamic State Variables and Equation of State|First law of thermodynamics
+keph204|11.8|Thermodynamic Processes|Isothermal and adiabatic processes
+keph204|11.8.1|Quasi-static Process|Isothermal and adiabatic processes
+keph204|11.8.2|Isothermal Process|Isothermal and adiabatic processes
+keph204|11.8.3|Adiabatic Process|Isothermal and adiabatic processes
+keph204|11.8.4|Isochoric Process|Isothermal and adiabatic processes
+keph204|11.8.5|Isobaric Process|Isothermal and adiabatic processes
+keph204|11.8.6|Cyclic Process|Isothermal and adiabatic processes
+keph204|11.9|Second Law of Thermodynamics|Second law, reversible and irreversible processes
+keph204|11.10|Reversible and Irreversible Processes|Second law, reversible and irreversible processes
+keph204|11.11|Carnot Engine|not in syllabus
+@keph205|244|11|physics|2|12|Kinetic Theory|physics/kinetic-theory-of-gases
+keph205|12|Kinetic Theory|Equation of state of a perfect gas
+keph205|12.1|Introduction|Equation of state of a perfect gas
+keph205|12.2|Molecular Nature of Matter|Equation of state of a perfect gas
+keph205|12.3|Behaviour of Gases|Equation of state of a perfect gas
+keph205|12.4|Kinetic Theory of an Ideal Gas|RMS speed of gas molecules
+keph205|12.4.1|Pressure of an Ideal Gas|RMS speed of gas molecules
+keph205|12.4.2|Kinetic Interpretation of Temperature|RMS speed of gas molecules
+keph205|12.5|Law of Equipartition of Energy|Degrees of freedom and equipartition of energy
+keph205|12.6|Specific Heat Capacity|Degrees of freedom and equipartition of energy
+keph205|12.6.1|Monatomic Gases|Degrees of freedom and equipartition of energy
+keph205|12.6.2|Diatomic Gases|Degrees of freedom and equipartition of energy
+keph205|12.6.3|Polyatomic Gases|Degrees of freedom and equipartition of energy
+keph205|12.6.4|Specific Heat Capacity of Solids|Degrees of freedom and equipartition of energy
+keph205|12.7|Mean Free Path|Mean free path
+@keph206|259|11|physics|2|13|Oscillations|physics/oscillations
+keph206|13|Oscillations|Simple harmonic motion equation and phase
+keph206|13.1|Introduction|Simple harmonic motion equation and phase
+keph206|13.2|Periodic and Oscillatory Motions|Simple harmonic motion equation and phase
+keph206|13.2.1|Period and Frequency|Simple harmonic motion equation and phase
+keph206|13.2.2|Displacement|Simple harmonic motion equation and phase
+keph206|13.3|Simple Harmonic Motion|Simple harmonic motion equation and phase
+keph206|13.4|Simple Harmonic Motion and Uniform Circular Motion|Simple harmonic motion equation and phase
+keph206|13.5|Velocity and Acceleration in Simple Harmonic Motion|Simple harmonic motion equation and phase
+keph206|13.6|Force Law for Simple Harmonic Motion|Oscillations of a spring
+keph206|13.7|Energy in Simple Harmonic Motion|Energy in S.H.M.
+keph206|13.8|The Simple Pendulum|Simple pendulum
+@keph207|278|11|physics|2|14|Waves|physics/waves-and-sound
+keph207|14|Waves|Displacement relation for a progressive wave
+keph207|14.1|Introduction|Displacement relation for a progressive wave
+keph207|14.2|Transverse and Longitudinal Waves|Displacement relation for a progressive wave
+keph207|14.3|Displacement Relation in a Progressive Wave|Displacement relation for a progressive wave
+keph207|14.3.1|Amplitude and Phase|Displacement relation for a progressive wave
+keph207|14.3.2|Wavelength and Angular Wave Number|Displacement relation for a progressive wave
+keph207|14.3.3|Period, Angular Frequency and Frequency|Displacement relation for a progressive wave
+keph207|14.4|The Speed of a Travelling Wave|Speed of travelling wave
+keph207|14.4.1|Speed of a Transverse Wave on Stretched String|Speed of travelling wave
+keph207|14.4.2|Speed of a Longitudinal Wave (Speed of Sound)|Speed of travelling wave
+keph207|14.5|The Principle of Superposition of Waves|Standing waves in strings and organ pipes
+keph207|14.6|Reflection of Waves|Standing waves in strings and organ pipes
+keph207|14.6.1|Standing Waves and Normal Modes|Standing waves in strings and organ pipes
+keph207|14.7|Beats|Beats
+@leph101|1|12|physics|1|1|Electric Charges and Fields|physics/electrostatics
+leph101|1|Electric Charges and Fields|Coulomb's law and superposition
+leph101|1.1|Introduction|Coulomb's law and superposition
+leph101|1.2|Electric Charge|Coulomb's law and superposition
+leph101|1.3|Conductors and Insulators|Coulomb's law and superposition
+leph101|1.4|Basic Properties of Electric Charge|Coulomb's law and superposition
+leph101|1.4.1|Additivity of Charges|Coulomb's law and superposition
+leph101|1.4.2|Charge is Conserved|Coulomb's law and superposition
+leph101|1.4.3|Quantisation of Charge|Coulomb's law and superposition
+leph101|1.5|Coulomb's Law|Coulomb's law and superposition
+leph101|1.6|Forces Between Multiple Charges|Coulomb's law and superposition
+leph101|1.7|Electric Field|Electric field and field lines
+leph101|1.7.1|Electric Field due to a System of Charges|Electric field and field lines
+leph101|1.7.2|Physical Significance of Electric Field|Electric field and field lines
+leph101|1.8|Electric Field Lines|Electric field and field lines
+leph101|1.9|Electric Flux|Electric flux and Gauss's law
+leph101|1.10|Electric Dipole|Electric dipole
+leph101|1.10.1|The Field of an Electric Dipole|Electric dipole
+leph101|1.10.2|Physical Significance of Dipoles|Electric dipole
+leph101|1.11|Dipole in a Uniform External Field|Electric dipole
+leph101|1.12|Continuous Charge Distribution|Electric field and field lines
+leph101|1.13|Gauss's Law|Electric flux and Gauss's law
+leph101|1.14|Applications of Gauss's Law|Electric flux and Gauss's law
+leph101|1.14.1|Field due to an Infinitely Long Straight Uniformly Charged Wire|Electric flux and Gauss's law
+leph101|1.14.2|Field due to a Uniformly Charged Infinite Plane Sheet|Electric flux and Gauss's law
+leph101|1.14.3|Field due to a Uniformly Charged Thin Spherical Shell|Electric flux and Gauss's law
+@leph102|45|12|physics|1|2|Electrostatic Potential and Capacitance|physics/electrostatics
+leph102|2|Electrostatic Potential and Capacitance|Electric potential and equipotential surfaces
+leph102|2.1|Introduction|Electric potential and equipotential surfaces
+leph102|2.2|Electrostatic Potential|Electric potential and equipotential surfaces
+leph102|2.3|Potential Due to a Point Charge|Electric potential and equipotential surfaces
+leph102|2.4|Potential Due to an Electric Dipole|Electric potential and equipotential surfaces; Electric dipole
+leph102|2.5|Potential Due to a System of Charges|Electric potential and equipotential surfaces
+leph102|2.6|Equipotential Surfaces|Electric potential and equipotential surfaces
+leph102|2.6.1|Relation Between Field and Potential|Electric potential and equipotential surfaces
+leph102|2.7|Potential Energy of a System of Charges|Electrical potential energy
+leph102|2.8|Potential Energy in an External Field|Electrical potential energy
+leph102|2.8.1|Potential Energy of a Single Charge|Electrical potential energy
+leph102|2.8.2|Potential Energy of a System of two Charges in an External Field|Electrical potential energy
+leph102|2.8.3|Potential Energy of a Dipole in an External Field|Electric dipole; Electrical potential energy
+leph102|2.9|Electrostatics of Conductors|Electric potential and equipotential surfaces
+leph102|2.10|Dielectrics and Polarisation|physics/capacitance > Parallel plate capacitor and dielectric
+leph102|2.11|Capacitors and Capacitance|physics/capacitance > Parallel plate capacitor and dielectric
+leph102|2.12|The Parallel Plate Capacitor|physics/capacitance > Parallel plate capacitor and dielectric
+leph102|2.13|Effect of Dielectric on Capacitance|physics/capacitance > Parallel plate capacitor and dielectric
+leph102|2.14|Combination of Capacitors|physics/capacitance > Combination of capacitors
+leph102|2.14.1|Capacitors in Series|physics/capacitance > Combination of capacitors
+leph102|2.14.2|Capacitors in Parallel|physics/capacitance > Combination of capacitors
+leph102|2.15|Energy Stored in a Capacitor|physics/capacitance > Energy stored in a capacitor
+@leph103|81|12|physics|1|3|Current Electricity|physics/current-electricity
+leph103|3|Current Electricity|Drift velocity and mobility
+leph103|3.1|Introduction|Drift velocity and mobility
+leph103|3.2|Electric Current|Drift velocity and mobility
+leph103|3.3|Electric Currents in Conductors|Drift velocity and mobility
+leph103|3.4|Ohm's Law|Ohm's law, resistivity and temperature dependence
+leph103|3.5|Drift of Electrons and the Origin of Resistivity|Drift velocity and mobility
+leph103|3.5.1|Mobility|Drift velocity and mobility
+leph103|3.6|Limitations of Ohm's Law|Ohm's law, resistivity and temperature dependence
+leph103|3.7|Resistivity of Various Materials|Ohm's law, resistivity and temperature dependence
+leph103|3.8|Temperature Dependence of Resistivity|Ohm's law, resistivity and temperature dependence
+leph103|3.9|Electrical Energy, Power|Electrical energy and power
+leph103|3.10|Cells, EMF, Internal Resistance|Internal resistance and emf of a cell
+leph103|3.11|Cells in Series and in Parallel|Internal resistance and emf of a cell
+leph103|3.12|Kirchhoff's Rules|Kirchhoff's laws
+leph103|3.13|Wheatstone Bridge|Wheatstone bridge and Metre Bridge
+@leph104|107|12|physics|1|4|Moving Charges and Magnetism|physics/magnetic-effects-of-current
+leph104|4|Moving Charges and Magnetism|Force on a moving charge
+leph104|4.1|Introduction|Force on a moving charge
+leph104|4.2|Magnetic Force|Force on a moving charge
+leph104|4.2.1|Sources and Fields|Force on a moving charge
+leph104|4.2.2|Magnetic Field, Lorentz Force|Force on a moving charge
+leph104|4.2.3|Magnetic Force on a Current-carrying Conductor|Force on a current-carrying conductor
+leph104|4.3|Motion in a Magnetic Field|Force on a moving charge
+leph104|4.4|Magnetic Field Due to a Current Element, Biot-Savart Law|Biot-Savart law and circular loop
+leph104|4.5|Magnetic Field on the Axis of a Circular Current Loop|Biot-Savart law and circular loop
+leph104|4.6|Ampere's Circuital Law|Ampere's law, straight wire and solenoid
+leph104|4.7|The Solenoid|Ampere's law, straight wire and solenoid
+leph104|4.8|Force Between Two Parallel Currents, the Ampere|Force on a current-carrying conductor
+leph104|4.9|Torque on Current Loop, Magnetic Dipole|Torque on a current loop
+leph104|4.9.1|Torque on a Rectangular Current Loop in a Uniform Magnetic Field|Torque on a current loop
+leph104|4.9.2|Circular Current Loop as a Magnetic Dipole|Torque on a current loop
+leph104|4.10|The Moving Coil Galvanometer|Moving coil galvanometer, ammeter and voltmeter
+@leph105|136|12|physics|1|5|Magnetism and Matter|physics/magnetic-properties-of-matter
+leph105|5|Magnetism and Matter|Bar magnet and magnetic field lines
+leph105|5.1|Introduction|Bar magnet and magnetic field lines
+leph105|5.2|The Bar Magnet|Bar magnet and magnetic field lines
+leph105|5.2.1|The Magnetic Field Lines|Bar magnet and magnetic field lines
+leph105|5.2.2|Bar Magnet as an Equivalent Solenoid|Bar magnet and magnetic field lines
+leph105|5.2.3|The Dipole in a Uniform Magnetic Field|Magnetic dipole moment and torque
+leph105|5.2.4|The Electrostatic Analog|Magnetic dipole moment and torque
+leph105|5.3|Magnetism and Gauss's Law|Bar magnet and magnetic field lines
+leph105|5.4|Magnetisation and Magnetic Intensity|Para-, dia- and ferromagnetic substances
+leph105|5.5|Magnetic Properties of Materials|Para-, dia- and ferromagnetic substances
+leph105|5.5.1|Diamagnetism|Para-, dia- and ferromagnetic substances
+leph105|5.5.2|Paramagnetism|Para-, dia- and ferromagnetic substances
+leph105|5.5.3|Ferromagnetism|Para-, dia- and ferromagnetic substances
+@leph106|154|12|physics|1|6|Electromagnetic Induction|physics/electromagnetic-induction
+leph106|6|Electromagnetic Induction|Faraday's law and induced emf
+leph106|6.1|Introduction|Faraday's law and induced emf
+leph106|6.2|The Experiments of Faraday and Henry|Faraday's law and induced emf
+leph106|6.3|Magnetic Flux|Faraday's law and induced emf
+leph106|6.4|Faraday's Law of Induction|Faraday's law and induced emf
+leph106|6.5|Lenz's Law and Conservation of Energy|Lenz's Law and eddy currents
+leph106|6.6|Motional Electromotive Force|Faraday's law and induced emf
+leph106|6.7|Inductance|Self and mutual inductance
+leph106|6.7.1|Mutual Inductance|Self and mutual inductance
+leph106|6.7.2|Self-inductance|Self and mutual inductance
+leph106|6.8|AC Generator|AC generator
+@leph107|177|12|physics|1|7|Alternating Current|physics/alternating-current
+leph107|7|Alternating Current|Peak and RMS value
+leph107|7.1|Introduction|Peak and RMS value
+leph107|7.2|AC Voltage Applied to a Resistor|Peak and RMS value
+leph107|7.3|Representation of AC Current and Voltage|Reactance and impedance
+leph107|7.4|AC Voltage Applied to an Inductor|Reactance and impedance
+leph107|7.5|AC Voltage Applied to a Capacitor|Reactance and impedance
+leph107|7.6|AC Voltage Applied to a Series LCR Circuit|LCR series circuit and resonance
+leph107|7.6.1|Phasor-diagram Solution|LCR series circuit and resonance
+leph107|7.6.2|Resonance|LCR series circuit and resonance
+leph107|7.7|Power in AC Circuit: the Power Factor|Power in AC circuits and wattless current
+leph107|7.8|Transformers|Transformer
+@leph108|201|12|physics|1|8|Electromagnetic Waves|physics/electromagnetic-waves
+leph108|8|Electromagnetic Waves|Transverse nature of electromagnetic waves
+leph108|8.1|Introduction|Transverse nature of electromagnetic waves
+leph108|8.2|Displacement Current|Displacement current
+leph108|8.3|Electromagnetic Waves|Transverse nature of electromagnetic waves
+leph108|8.3.1|Sources of Electromagnetic Waves|Transverse nature of electromagnetic waves
+leph108|8.3.2|Nature of Electromagnetic Waves|Transverse nature of electromagnetic waves
+leph108|8.4|Electromagnetic Spectrum|Electromagnetic spectrum and applications
+leph108|8.4.1|Radio Waves|Electromagnetic spectrum and applications
+leph108|8.4.2|Microwaves|Electromagnetic spectrum and applications
+leph108|8.4.3|Infrared Waves|Electromagnetic spectrum and applications
+leph108|8.4.4|Visible Rays|Electromagnetic spectrum and applications
+leph108|8.4.5|Ultraviolet Rays|Electromagnetic spectrum and applications
+leph108|8.4.6|X-rays|Electromagnetic spectrum and applications
+leph108|8.4.7|Gamma Rays|Electromagnetic spectrum and applications
+@leph201|221|12|physics|2|9|Ray Optics and Optical Instruments|physics/ray-optics
+leph201|9|Ray Optics and Optical Instruments|*
+leph201|9.1|Introduction|*
+leph201|9.2|Reflection of Light by Spherical Mirrors|Spherical mirrors and mirror formula
+leph201|9.2.1|Sign Convention|Spherical mirrors and mirror formula
+leph201|9.2.2|Focal Length of Spherical Mirrors|Spherical mirrors and mirror formula
+leph201|9.2.3|The Mirror Equation|Spherical mirrors and mirror formula
+leph201|9.3|Refraction|Refraction at plane and spherical surfaces
+leph201|9.4|Total Internal Reflection|Total internal reflection
+leph201|9.5|Refraction at Spherical Surfaces|Refraction at plane and spherical surfaces
+leph201|9.5.1|Refraction at a Spherical Surface|Refraction at plane and spherical surfaces
+leph201|9.5.2|Refraction by a Lens|Lens maker formula and power of a lens
+leph201|9.5.3|Power of a Lens|Lens maker formula and power of a lens
+leph201|9.5.4|Combination of Thin Lenses in Contact|Lens maker formula and power of a lens
+leph201|9.6|Refraction Through a Prism|Refraction through a prism
+leph201|9.7|Optical Instruments|Microscope and Astronomical Telescope
+leph201|9.7.1|The Microscope|Microscope and Astronomical Telescope
+leph201|9.7.2|Telescope|Microscope and Astronomical Telescope
+@leph202|255|12|physics|2|10|Wave Optics|physics/wave-optics
+leph202|10|Wave Optics|Wavefront and Huygens' principle
+leph202|10.1|Introduction|Wavefront and Huygens' principle
+leph202|10.2|Huygens Principle|Wavefront and Huygens' principle
+leph202|10.3|Refraction and Reflection of Plane Waves Using Huygens Principle|Wavefront and Huygens' principle
+leph202|10.3.1|Refraction of a Plane Wave|Wavefront and Huygens' principle
+leph202|10.3.2|Refraction at a Rarer Medium|Wavefront and Huygens' principle
+leph202|10.3.3|Reflection of a Plane Wave by a Plane Surface|Wavefront and Huygens' principle
+leph202|10.4|Coherent and Incoherent Addition of Waves|Young's double-slit experiment and fringe width
+leph202|10.5|Interference of Light Waves and Young's Experiment|Young's double-slit experiment and fringe width
+leph202|10.6|Diffraction|Diffraction due to a single slit
+leph202|10.6.1|The Single Slit|Diffraction due to a single slit
+leph202|10.7|Polarisation|Polarization and Brewster's law
+@leph203|274|12|physics|2|11|Dual Nature of Matter and Radiation|physics/dual-nature-of-matter
+leph203|11|Dual Nature of Matter and Radiation|Photoelectric effect
+leph203|11.1|Introduction|Photoelectric effect
+leph203|11.2|Electron Emission|Photoelectric effect
+leph203|11.3|Photoelectric Effect|Photoelectric effect
+leph203|11.3.1|Hertz's Observations|Photoelectric effect
+leph203|11.3.2|Hallwachs' and Lenard's Observations|Photoelectric effect
+leph203|11.4|Experimental Study of Photoelectric Effect|Photoelectric effect
+leph203|11.4.1|Effect of Intensity of Light on Photocurrent|Photoelectric effect
+leph203|11.4.2|Effect of Potential on Photoelectric Current|Photoelectric effect
+leph203|11.4.3|Effect of Frequency of Incident Radiation on Stopping Potential|Photoelectric effect
+leph203|11.5|Photoelectric Effect and Wave Theory|Photoelectric effect
+leph203|11.6|Einstein's Photoelectric Equation: Energy Quantum of Radiation|Einstein's photoelectric equation
+leph203|11.7|Particle Nature of Light: the Photon|Einstein's photoelectric equation
+leph203|11.8|Wave Nature of Matter|Matter waves and de Broglie relation
+@leph204|290|12|physics|2|12|Atoms|physics/atomic-physics
+leph204|12|Atoms|Alpha-particle scattering and Rutherford's model
+leph204|12.1|Introduction|Alpha-particle scattering and Rutherford's model
+leph204|12.2|Alpha-Particle Scattering and Rutherford's Nuclear Model of Atom|Alpha-particle scattering and Rutherford's model
+leph204|12.2.1|Alpha-particle Trajectory|Alpha-particle scattering and Rutherford's model
+leph204|12.2.2|Electron Orbits|Alpha-particle scattering and Rutherford's model
+leph204|12.3|Atomic Spectra|Hydrogen spectrum
+leph204|12.4|Bohr Model of the Hydrogen Atom|Bohr model and energy levels
+leph204|12.4.1|Energy Levels|Bohr model and energy levels
+leph204|12.5|The Line Spectra of the Hydrogen Atom|Hydrogen spectrum
+leph204|12.6|De Broglie's Explanation of Bohr's Second Postulate of Quantisation|Bohr model and energy levels
+@leph205|306|12|physics|2|13|Nuclei|physics/nuclear-physics
+leph205|13|Nuclei|Composition and size of nucleus
+leph205|13.1|Introduction|Composition and size of nucleus
+leph205|13.2|Atomic Masses and Composition of Nucleus|Composition and size of nucleus
+leph205|13.3|Size of the Nucleus|Composition and size of nucleus
+leph205|13.4|Mass-Energy and Nuclear Binding Energy|Mass-energy relation and mass defect
+leph205|13.4.1|Mass - Energy|Mass-energy relation and mass defect
+leph205|13.4.2|Nuclear Binding Energy|Binding energy per nucleon
+leph205|13.5|Nuclear Force|Binding energy per nucleon
+leph205|13.6|Radioactivity|not in syllabus
+leph205|13.7|Nuclear Energy|Nuclear fission and fusion
+leph205|13.7.1|Fission|Nuclear fission and fusion
+leph205|13.7.2|Nuclear Fusion - Energy Generation in Stars|Nuclear fission and fusion
+leph205|13.7.3|Controlled Thermonuclear Fusion|Nuclear fission and fusion
+@leph206|323|12|physics|2|14|Semiconductor Electronics: Materials, Devices and Simple Circuits|physics/semiconductors
+leph206|14|Semiconductor Electronics: Materials, Devices and Simple Circuits|Semiconductors
+leph206|14.1|Introduction|Semiconductors
+leph206|14.2|Classification of Metals, Conductors and Semiconductors|Semiconductors
+leph206|14.3|Intrinsic Semiconductor|Semiconductors
+leph206|14.4|Extrinsic Semiconductor|Semiconductors
+leph206|14.5|P-n JUNCTION|Diode I-V characteristics
+leph206|14.5.1|P-n Junction Formation|Diode I-V characteristics
+leph206|14.6|Semiconductor Diode|Diode I-V characteristics
+leph206|14.6.1|P-n Junction Diode Under Forward Bias|Diode I-V characteristics
+leph206|14.6.2|P-n Junction Diode Under Reverse Bias|Diode I-V characteristics
+leph206|14.7|Application of Junction Diode as a Rectifier|Diode as a rectifier
+@kech101|1|11|chemistry|1|1|Some Basic Concepts of Chemistry|chemistry/some-basic-concepts-of-chemistry
+kech101|1|Some Basic Concepts of Chemistry|*
+kech101|1.1|Importance of Chemistry|*
+kech101|1.2|Nature of Matter|*
+kech101|1.2.1|States of Matter|*
+kech101|1.2.2|Classification of Matter|*
+kech101|1.3|Properties of Matter and Their Measurement|*
+kech101|1.3.1|Physical and Chemical Properties|*
+kech101|1.3.2|Measurement of Physical Properties|*
+kech101|1.3.3|The International System of Units (SI)|*
+kech101|1.3.4|Mass and Weight|*
+kech101|1.3.5|Volume|*
+kech101|1.3.6|Density|*
+kech101|1.3.7|Temperature|*
+kech101|1.4|Uncertainty in Measurement|*
+kech101|1.4.1|Scientific Notation|*
+kech101|1.4.2|Significant Figures|*
+kech101|1.4.3|Dimensional Analysis|*
+kech101|1.5|Laws of Chemical Combinations|Laws of chemical combination
+kech101|1.5.1|Law of Conservation of Mass|Laws of chemical combination
+kech101|1.5.2|Law of Definite Proportions|Laws of chemical combination
+kech101|1.5.3|Law of Multiple Proportions|Laws of chemical combination
+kech101|1.5.4|Gay Lussac's Law of Gaseous Volumes|Laws of chemical combination
+kech101|1.5.5|Avogadro's Law|Laws of chemical combination
+kech101|1.6|Dalton's Atomic Theory|Laws of chemical combination
+kech101|1.7|Atomic and Molecular Masses|Mole concept and molar mass
+kech101|1.7.1|Atomic Mass|Mole concept and molar mass
+kech101|1.7.2|Average Atomic Mass|Mole concept and molar mass
+kech101|1.7.3|Molecular Mass|Mole concept and molar mass
+kech101|1.7.4|Formula Mass|Mole concept and molar mass
+kech101|1.8|Mole Concept and Molar Masses|Mole concept and molar mass
+kech101|1.9|Percentage Composition|Empirical and molecular formulae
+kech101|1.9.1|Empirical Formula for Molecular Formula|Empirical and molecular formulae
+kech101|1.10|Stoichiometry and Stoichiometric Calculations|Chemical equations and stoichiometry
+kech101|1.10.1|Limiting Reagent|Chemical equations and stoichiometry
+kech101|1.10.2|Reactions in Solutions|Chemical equations and stoichiometry
+@kech102|29|11|chemistry|1|2|Structure of Atom|chemistry/structure-of-atom
+kech102|2|Structure of Atom|*
+kech102|2.1|Discovery of Sub-atomic Particles|*
+kech102|2.1.1|Discovery of Electron|*
+kech102|2.1.2|Charge to Mass Ratio of Electron|*
+kech102|2.1.3|Charge on the Electron|*
+kech102|2.1.4|Discovery of Protons and Neutrons|*
+kech102|2.2|Atomic Models|*
+kech102|2.2.1|Thomson Model of Atom|*
+kech102|2.2.2|Rutherford's Nuclear Model of Atom|*
+kech102|2.2.3|Atomic Number and Mass Number|*
+kech102|2.2.4|Isobars and Isotopes|*
+kech102|2.2.5|Drawbacks of Rutherford Model|*
+kech102|2.3|Developments Leading to the Bohr's Model of Atom|Dual nature and de Broglie relationship
+kech102|2.3.1|Wave Nature of Electromagnetic Radiation|Dual nature and de Broglie relationship
+kech102|2.3.2|Particle Nature of Electromagnetic Radiation: Planck's Quantum Theory|Dual nature and de Broglie relationship
+kech102|2.3.3|Evidence for the Quantized Electronic Energy Levels: Atomic Spectra|Bohr model of hydrogen atom
+kech102|2.4|Bohr's Model for Hydrogen Atom|Bohr model of hydrogen atom
+kech102|2.4.1|Explanation of Line Spectrum of Hydrogen|Bohr model of hydrogen atom
+kech102|2.4.2|Limitations of Bohr's Model|Bohr model of hydrogen atom
+kech102|2.5|Towards Quantum Mechanical Model of the Atom|Dual nature and de Broglie relationship
+kech102|2.5.1|Dual Behaviour of Matter|Dual nature and de Broglie relationship
+kech102|2.5.2|Heisenberg's Uncertainty Principle|Heisenberg uncertainty principle
+kech102|2.6|Quantum Mechanical Model of Atom|Quantum numbers and orbitals
+kech102|2.6.1|Orbitals and Quantum Numbers|Quantum numbers and orbitals
+kech102|2.6.2|Shapes of Atomic Orbitals|Quantum numbers and orbitals
+kech102|2.6.3|Energies of Orbitals|Electronic configuration, Aufbau and Hund's rule
+kech102|2.6.4|Filling of Orbitals in Atom|Electronic configuration, Aufbau and Hund's rule
+kech102|2.6.5|Electronic Configuration of Atoms|Electronic configuration, Aufbau and Hund's rule
+kech102|2.6.6|Stability of Completely Filled and Half Filled Subshells|Electronic configuration, Aufbau and Hund's rule
+@kech103|74|11|chemistry|1|3|Classification of Elements and Periodicity in Properties|chemistry/classification-of-elements-and-periodicity-in
+kech103|3|Classification of Elements and Periodicity in Properties|Modern periodic law
+kech103|3.1|Why Do We Need to Classify Elements ?|Modern periodic law
+kech103|3.2|Genesis of Periodic Classification|Modern periodic law
+kech103|3.3|Modern Periodic Law and the Present Form of the Periodic Table|Modern periodic law
+kech103|3.4|Nomenclature of Elements with Atomic Numbers > 100|Modern periodic law
+kech103|3.5|Electronic Configurations of Elements and the Periodic Table|Modern periodic law
+kech103|3.6|Electronic Configurations and Types of Elements: s-, p-, d-, f-Blocks|Modern periodic law
+kech103|3.6.1|The S-Block Elements|Modern periodic law
+kech103|3.6.2|The P-Block Elements|Modern periodic law
+kech103|3.6.3|The D-Block Elements (Transition Elements)|Modern periodic law
+kech103|3.6.4|The F-Block Elements (Inner-Transition Elements)|Modern periodic law
+kech103|3.6.5|Metals, Non-metals and Metalloids|Modern periodic law
+kech103|3.7|Periodic Trends in Properties of Elements|Atomic and ionic radii
+kech103|3.7.1|Trends in Physical Properties|Atomic and ionic radii; Ionization enthalpy; Electron gain enthalpy and valence
+kech103|3.7.2|Periodic Trends in Chemical Properties|Electron gain enthalpy and valence
+kech103|3.7.3|Periodic Trends and Chemical Reactivity|Electron gain enthalpy and valence
+@kech104|100|11|chemistry|1|4|Chemical Bonding and Molecular Structure|chemistry/chemical-bonding-and-molecular-structure
+kech104|4|Chemical Bonding and Molecular Structure|Lewis structures, resonance and bond parameters
+kech104|4.1|Kössel-Lewis Approach to Chemical Bonding|Lewis structures, resonance and bond parameters
+kech104|4.1.1|Octet Rule|Lewis structures, resonance and bond parameters
+kech104|4.1.2|Covalent Bond|Lewis structures, resonance and bond parameters
+kech104|4.1.3|Lewis Representation of Simple Molecules (the Lewis Structures)|Lewis structures, resonance and bond parameters
+kech104|4.1.4|Formal Charge|Lewis structures, resonance and bond parameters
+kech104|4.1.5|Limitations of the Octet Rule|Lewis structures, resonance and bond parameters
+kech104|4.2|Ionic or Electrovalent Bond|Ionic bonding and lattice enthalpy
+kech104|4.2.1|Lattice Enthalpy|Ionic bonding and lattice enthalpy
+kech104|4.3|Bond Parameters|Lewis structures, resonance and bond parameters
+kech104|4.3.1|Bond Length|Lewis structures, resonance and bond parameters
+kech104|4.3.2|Bond Angle|Lewis structures, resonance and bond parameters
+kech104|4.3.3|Bond Enthalpy|Lewis structures, resonance and bond parameters
+kech104|4.3.4|Bond Order|Lewis structures, resonance and bond parameters
+kech104|4.3.5|Resonance Structures|Lewis structures, resonance and bond parameters
+kech104|4.3.6|Polarity of Bonds|Fajan's rule and dipole moment
+kech104|4.4|The Valence Shell Electron Pair Repulsion (VSEPR) Theory|VSEPR theory and shapes
+kech104|4.5|Valence Bond Theory|Hybridization and valence bond theory
+kech104|4.5.1|Orbital Overlap Concept|Hybridization and valence bond theory
+kech104|4.5.2|Directional Properties of Bonds|Hybridization and valence bond theory
+kech104|4.5.3|Overlapping of Atomic Orbitals|Hybridization and valence bond theory
+kech104|4.5.4|Types of Overlapping and Nature of Covalent Bonds|Hybridization and valence bond theory
+kech104|4.5.5|Strength of Sigma and pi Bonds|Hybridization and valence bond theory
+kech104|4.6|Hybridisation|Hybridization and valence bond theory
+kech104|4.6.1|Types of Hybridisation|Hybridization and valence bond theory
+kech104|4.6.2|Other Examples of Sp3, sp2 and sp Hybridisation|Hybridization and valence bond theory
+kech104|4.6.3|Hybridisation of Elements Involving d Orbitals|Hybridization and valence bond theory
+kech104|4.7|Molecular Orbital Theory|Molecular Orbital Theory and bond order
+kech104|4.7.1|Formation of Molecular Orbitals: Linear Combination of Atomic Orbitals|Molecular Orbital Theory and bond order
+kech104|4.7.2|Conditions for the Combination of Atomic Orbitals|Molecular Orbital Theory and bond order
+kech104|4.7.3|Types of Molecular Orbitals|Molecular Orbital Theory and bond order
+kech104|4.7.4|Energy Level Diagram for Molecular Orbitals|Molecular Orbital Theory and bond order
+kech104|4.7.5|Electronic Configuration and Molecular Behaviour|Molecular Orbital Theory and bond order
+kech104|4.8|Bonding in Some Homonuclear Diatomic Molecules|Molecular Orbital Theory and bond order
+kech104|4.9|Hydrogen Bonding|Hydrogen bonding
+kech104|4.9.1|Cause of Formation of Hydrogen Bond|Hydrogen bonding
+kech104|4.9.2|Types of H-Bonds|Hydrogen bonding
+@kech105|136|11|chemistry|1|5|Thermodynamics|chemistry/thermodynamics-c
+kech105|5|Thermodynamics|First law, work and internal energy
+kech105|5.1|Thermodynamic Terms|First law, work and internal energy
+kech105|5.1.1|The System and the Surroundings|First law, work and internal energy
+kech105|5.1.2|Types of the System|First law, work and internal energy
+kech105|5.1.3|The State of the System|First law, work and internal energy
+kech105|5.1.4|The Internal Energy as a State Function|First law, work and internal energy
+kech105|5.2|Applications|First law, work and internal energy
+kech105|5.2.1|Work|First law, work and internal energy
+kech105|5.2.2|Enthalpy, H|Enthalpy and Hess's law
+kech105|5.3|Measurement of Internal Energy and Enthalpy Change: Calorimetry|Enthalpy and Hess's law
+kech105|5.4|Enthalpy Change of a Reaction: Reaction Enthalpy|Enthalpy and Hess's law
+kech105|5.5|Enthalpies for Different Types of Reactions|Bond dissociation, combustion and formation enthalpies
+kech105|5.6|Spontaneity|Spontaneity, entropy and Gibbs energy
+kech105|5.7|Gibbs Energy Change and Equilibrium|Spontaneity, entropy and Gibbs energy
+@kech106|168|11|chemistry|1|6|Equilibrium|chemistry/chemical-equilibrium
+kech106|6|Equilibrium|Equilibrium in physical processes
+kech106|6.1|Equilibrium in Physical Processes|Equilibrium in physical processes
+kech106|6.1.1|Solid-Liquid Equilibrium|Equilibrium in physical processes
+kech106|6.1.2|Liquid-Vapour Equilibrium|Equilibrium in physical processes
+kech106|6.1.3|Solid - Vapour Equilibrium|Equilibrium in physical processes
+kech106|6.1.4|Equilibrium Involving Dissolution of Solid or Gases in Liquids|Henry's law
+kech106|6.1.5|General Characteristics of Equilibria Involving Physical Processes|Equilibrium in physical processes
+kech106|6.2|Equilibrium in Chemical Processes: Dynamic Equilibrium|Equilibrium constants Kp and Kc
+kech106|6.3|Law of Chemical Equilibrium and Equilibrium Constant|Equilibrium constants Kp and Kc
+kech106|6.4|Homogeneous Equilibria|Equilibrium constants Kp and Kc
+kech106|6.4.1|Equilibrium Constant in Gaseous Systems|Equilibrium constants Kp and Kc
+kech106|6.5|Heterogeneous Equilibria|Equilibrium constants Kp and Kc
+kech106|6.6|Applications of Equilibrium Constants|Equilibrium constants Kp and Kc
+kech106|6.6.1|Predicting the Extent of a Reaction|Equilibrium constants Kp and Kc
+kech106|6.6.2|Predicting the Direction of the Reaction|Equilibrium constants Kp and Kc
+kech106|6.6.3|Calculating Equilibrium Concentrations|Equilibrium constants Kp and Kc
+kech106|6.7|Relationship between Equilibrium Constant K, Reaction Quotient Q and Gibbs Energy G|Gibbs energy and equilibrium
+kech106|6.8|Factors Affecting Equilibria|Le Chatelier's principle
+kech106|6.8.1|Effect of Concentration Change|Le Chatelier's principle
+kech106|6.8.2|Effect of Pressure Change|Le Chatelier's principle
+kech106|6.8.3|Effect of Inert Gas Addition|Le Chatelier's principle
+kech106|6.8.4|Effect of Temperature Change|Le Chatelier's principle
+kech106|6.8.5|Effect of a Catalyst|Le Chatelier's principle
+kech106|6.9|Ionic Equilibrium in Solution|chemistry/ionic-equilibrium > Acids and bases
+kech106|6.10|Acids, Bases and Salts|chemistry/ionic-equilibrium > Acids and bases
+kech106|6.10.1|Arrhenius Concept of Acids and Bases|chemistry/ionic-equilibrium > Acids and bases
+kech106|6.10.2|The Brönsted-Lowry Acids and Bases|chemistry/ionic-equilibrium > Acids and bases
+kech106|6.10.3|Lewis Acids and Bases|chemistry/ionic-equilibrium > Acids and bases
+kech106|6.11|Ionization of Acids and Bases|chemistry/ionic-equilibrium > Ionization constants and pH scale
+kech106|6.11.1|The Ionization Constant of Water and its Ionic Product|chemistry/ionic-equilibrium > Ionization constants and pH scale
+kech106|6.11.2|The pH Scale|chemistry/ionic-equilibrium > Ionization constants and pH scale
+kech106|6.11.3|Ionization Constants of Weak Acids|chemistry/ionic-equilibrium > Ionization constants and pH scale
+kech106|6.11.4|Ionization of Weak Bases|chemistry/ionic-equilibrium > Ionization constants and pH scale
+kech106|6.11.5|Relation Between Ka and Kb|chemistry/ionic-equilibrium > Ionization constants and pH scale
+kech106|6.11.6|Di- and Polybasic Acids and Di- and Polyacidic Bases|chemistry/ionic-equilibrium > Ionization constants and pH scale
+kech106|6.11.7|Factors Affecting Acid Strength|chemistry/ionic-equilibrium > Ionization constants and pH scale
+kech106|6.11.8|Common Ion Effect in the Ionization of Acids and Bases|chemistry/ionic-equilibrium > Common ion effect and buffer solutions
+kech106|6.11.9|Hydrolysis of Salts and the pH of Their Solutions|chemistry/ionic-equilibrium > Hydrolysis of salts
+kech106|6.12|Buffer Solutions|chemistry/ionic-equilibrium > Common ion effect and buffer solutions
+kech106|6.12.1|Designing Buffer Solution|chemistry/ionic-equilibrium > Common ion effect and buffer solutions
+kech106|6.13|Solubility Equilibria of Sparingly Soluble Salts|chemistry/ionic-equilibrium > Solubility products
+kech106|6.13.1|Solubility Product Constant|chemistry/ionic-equilibrium > Solubility products
+kech106|6.13.2|Common Ion Effect on Solubility of Ionic Salts|chemistry/ionic-equilibrium > Solubility products
+@kech201|235|11|chemistry|2|7|Redox Reactions|chemistry/redox-reactions
+kech201|7|Redox Reactions|Oxidation and reduction
+kech201|7.1|Classical Idea of Redox Reactions: Oxidation and Reduction Reactions|Oxidation and reduction
+kech201|7.2|Redox Reactions in Terms of Electron Transfer Reactions|Oxidation and reduction
+kech201|7.2.1|Competitive Electron Transfer Reactions|Oxidation and reduction
+kech201|7.3|Oxidation Number|Oxidation number
+kech201|7.3.1|Types of Redox Reactions|Oxidation and reduction
+kech201|7.3.2|Balancing of Redox Reactions|Balancing of redox reactions
+kech201|7.3.3|Redox Reactions as the Basis for Titrations|Oxidation and reduction
+kech201|7.3.4|Limitations of Concept of Oxidation Number|Oxidation number
+kech201|7.4|Redox Reactions and Electrode Processes|Oxidation and reduction
+@kech202|256|11|chemistry|2|8|Organic Chemistry: Some Basic Principles and Techniques|chemistry/general-organic-chemistry
+kech202|8|Organic Chemistry: Some Basic Principles and Techniques|Hybridization, structure and classification of organic compounds
+kech202|8.1|General Introduction|Hybridization, structure and classification of organic compounds
+kech202|8.2|Tetravalence of Carbon: Shapes of Organic Compounds|Hybridization, structure and classification of organic compounds
+kech202|8.2.1|The Shapes of Carbon Compounds|Hybridization, structure and classification of organic compounds
+kech202|8.2.2|Some Characteristic Features of Pi Bonds|Hybridization, structure and classification of organic compounds
+kech202|8.3|Structural Representations of Organic Compounds|Hybridization, structure and classification of organic compounds
+kech202|8.3.1|Complete, Condensed and Bond-line Structural Formulas|Hybridization, structure and classification of organic compounds
+kech202|8.3.2|Three-Dimensional Representation of Organic Molecules|Hybridization, structure and classification of organic compounds
+kech202|8.4|Classification of Organic Compounds|Hybridization, structure and classification of organic compounds
+kech202|8.4.1|Functional Group|Hybridization, structure and classification of organic compounds
+kech202|8.4.2|Homologous Series|Hybridization, structure and classification of organic compounds
+kech202|8.5|Nomenclature of Organic Compounds|IUPAC nomenclature of organic compounds
+kech202|8.5.1|The IUPAC System of Nomenclature|IUPAC nomenclature of organic compounds
+kech202|8.5.2|IUPAC Nomenclature of Alkanes|IUPAC nomenclature of organic compounds
+kech202|8.5.3|Nomenclature of Organic Compounds having Functional Group(s)|IUPAC nomenclature of organic compounds
+kech202|8.5.4|Nomenclature of Substituted Benzene Compounds|IUPAC nomenclature of organic compounds
+kech202|8.6|Isomerism|Structural and stereoisomerism
+kech202|8.6.1|Structural Isomerism|Structural and stereoisomerism
+kech202|8.6.2|Stereoisomerism|Structural and stereoisomerism
+kech202|8.7|Fundamental Concepts in Organic Reaction Mechanism|Carbocations, carbanions and free radicals
+kech202|8.7.1|Fission of a Covalent Bond|Carbocations, carbanions and free radicals
+kech202|8.7.2|Substrate and Reagent|Electrophiles and nucleophiles
+kech202|8.7.3|Electron Movement in Organic Reactions|Electrophiles and nucleophiles
+kech202|8.7.4|Electron Displacement Effects in Covalent Bonds|Inductive effect, resonance and hyperconjugation
+kech202|8.7.5|Inductive Effect|Inductive effect, resonance and hyperconjugation
+kech202|8.7.6|Resonance Structure|Inductive effect, resonance and hyperconjugation
+kech202|8.7.7|Resonance Effect|Inductive effect, resonance and hyperconjugation
+kech202|8.7.8|Electromeric Effect (E effect)|Inductive effect, resonance and hyperconjugation
+kech202|8.7.9|Hyperconjugation|Inductive effect, resonance and hyperconjugation
+kech202|8.7.10|Types of Organic Reactions and Mechanisms|Electrophiles and nucleophiles
+kech202|8.8|Methods of Purification of Organic Compounds|Purification and chromatography
+kech202|8.8.1|Sublimation|Purification and chromatography
+kech202|8.8.2|Crystallisation|Purification and chromatography
+kech202|8.8.3|Distillation|Purification and chromatography
+kech202|8.8.4|Differential Extraction|Purification and chromatography
+kech202|8.8.5|Chromatography|Purification and chromatography
+kech202|8.9|Qualitative Analysis of Organic Compounds|Qualitative and quantitative analysis
+kech202|8.9.1|Detection of Carbon and Hydrogen|Qualitative and quantitative analysis
+kech202|8.9.2|Detection of Other Elements|Qualitative and quantitative analysis
+kech202|8.10|Quantitative Analysis|Qualitative and quantitative analysis
+kech202|8.10.1|Carbon and Hydrogen|Qualitative and quantitative analysis
+kech202|8.10.2|Nitrogen|Qualitative and quantitative analysis
+kech202|8.10.3|Halogens|Qualitative and quantitative analysis
+kech202|8.10.4|Sulphur|Qualitative and quantitative analysis
+kech202|8.10.5|Phosphorus|Qualitative and quantitative analysis
+kech202|8.10.6|Oxygen|Qualitative and quantitative analysis
+@kech203|295|11|chemistry|2|9|Hydrocarbons|chemistry/hydrocarbons
+kech203|9|Hydrocarbons|*
+kech203|9.1|Classification|*
+kech203|9.2|Alkanes|Alkanes and conformations
+kech203|9.2.1|Nomenclature and Isomerism|Alkanes and conformations
+kech203|9.2.2|Preparation|Alkanes and conformations
+kech203|9.2.3|Properties|Alkanes and conformations
+kech203|9.2.4|Conformations|Alkanes and conformations
+kech203|9.3|Alkenes|Alkenes and electrophilic addition
+kech203|9.3.1|Structure of Double Bond|Alkenes and electrophilic addition
+kech203|9.3.2|Nomenclature|Alkenes and electrophilic addition
+kech203|9.3.3|Isomerism|Alkenes and electrophilic addition
+kech203|9.3.4|Preparation|Alkenes and electrophilic addition
+kech203|9.3.5|Properties|Alkenes and electrophilic addition; Ozonolysis and peroxide effect
+kech203|9.4|Alkynes|Alkynes and acidic character
+kech203|9.4.1|Nomenclature and Isomerism|Alkynes and acidic character
+kech203|9.4.2|Structure of Triple Bond|Alkynes and acidic character
+kech203|9.4.3|Preparation|Alkynes and acidic character
+kech203|9.4.4|Properties|Alkynes and acidic character
+kech203|9.5|Aromatic Hydrocarbon|Benzene, aromaticity and electrophilic substitution
+kech203|9.5.1|Nomenclature and Isomerism|Benzene, aromaticity and electrophilic substitution
+kech203|9.5.2|Structure of Benzene|Benzene, aromaticity and electrophilic substitution
+kech203|9.5.3|Aromaticity|Benzene, aromaticity and electrophilic substitution
+kech203|9.5.4|Preparation of Benzene|Benzene, aromaticity and electrophilic substitution
+kech203|9.5.5|Properties|Benzene, aromaticity and electrophilic substitution
+kech203|9.5.6|Directive Influence of a Functional Group in Monosubstituted Benzene|Benzene, aromaticity and electrophilic substitution
+kech203|9.6|Carcinogenicity and Toxicity|Benzene, aromaticity and electrophilic substitution
+@lech101|1|12|chemistry|1|1|Solutions|chemistry/solutions
+lech101|1|Solutions|Molality, molarity and mole fraction
+lech101|1.1|Types of Solutions|Molality, molarity and mole fraction
+lech101|1.2|Expressing Concentration of Solutions|Molality, molarity and mole fraction
+lech101|1.3|Solubility|*; chemistry/chemical-equilibrium > Henry's law
+lech101|1.3.1|Solubility of a Solid in a Liquid|*; chemistry/chemical-equilibrium > Henry's law
+lech101|1.3.2|Solubility of a Gas in a Liquid|*; chemistry/chemical-equilibrium > Henry's law
+lech101|1.4|Vapour Pressure of Liquid Solutions|Raoult's Law and vapour pressure
+lech101|1.4.1|Vapour Pressure of Liquid-Liquid Solutions|Raoult's Law and vapour pressure
+lech101|1.4.2|Raoult's Law as a Special Case of Henry's Law|Raoult's Law and vapour pressure
+lech101|1.4.3|Vapour Pressure of Solutions of Solids in Liquids|Raoult's Law and vapour pressure
+lech101|1.5|Ideal and Non-ideal Solutions|Ideal and non-ideal solutions
+lech101|1.5.1|Ideal Solutions|Ideal and non-ideal solutions
+lech101|1.5.2|Non-ideal Solutions|Ideal and non-ideal solutions
+lech101|1.6|Colligative Properties and Determination of Molar Mass|Colligative properties
+lech101|1.6.1|Relative Lowering of Vapour Pressure|Colligative properties
+lech101|1.6.2|Elevation of Boiling Point|Colligative properties
+lech101|1.6.3|Depression of Freezing Point|Colligative properties
+lech101|1.6.4|Osmosis and Osmotic Pressure|Colligative properties
+lech101|1.6.5|Reverse Osmosis and Water Purification|Colligative properties
+lech101|1.7|Abnormal Molar Masses|van't Hoff factor
+@lech102|31|12|chemistry|1|2|Electrochemistry|chemistry/electrochemistry
+lech102|2|Electrochemistry|Galvanic cells and electrode potential
+lech102|2.1|Electrochemical Cells|Galvanic cells and electrode potential
+lech102|2.2|Galvanic Cells|Galvanic cells and electrode potential
+lech102|2.2.1|Measurement of Electrode Potential|Galvanic cells and electrode potential
+lech102|2.3|Nernst Equation|Nernst equation
+lech102|2.3.1|Equilibrium Constant from Nernst Equation|Nernst equation
+lech102|2.3.2|Electrochemical Cell and Gibbs Energy of the Reaction|Cell potential and Gibbs' energy
+lech102|2.4|Conductance of Electrolytic Solutions|Molar conductivities and Kohlrausch's law
+lech102|2.4.1|Measurement of the Conductivity of Ionic Solutions|Molar conductivities and Kohlrausch's law
+lech102|2.4.2|Variation of Conductivity and Molar Conductivity with Concentration|Molar conductivities and Kohlrausch's law
+lech102|2.5|Electrolytic Cells and Electrolysis|Electrolytic cells
+lech102|2.5.1|Products of Electrolysis|Electrolytic cells
+lech102|2.6|Batteries|Dry cell, lead accumulator and fuel cells
+lech102|2.6.1|Primary Batteries|Dry cell, lead accumulator and fuel cells
+lech102|2.6.2|Secondary Batteries|Dry cell, lead accumulator and fuel cells
+lech102|2.7|Fuel Cells|Dry cell, lead accumulator and fuel cells
+lech102|2.8|Corrosion|not in syllabus
+@lech103|61|12|chemistry|1|3|Chemical Kinetics|chemistry/chemical-kinetics
+lech103|3|Chemical Kinetics|Rate law and rate constant
+lech103|3.1|Rate of a Chemical Reaction|Rate law and rate constant
+lech103|3.2|Factors Influencing Rate of a Reaction|Rate law and rate constant
+lech103|3.2.1|Dependence of Rate on Concentration|Rate law and rate constant
+lech103|3.2.2|Rate Expression and Rate Constant|Rate law and rate constant
+lech103|3.2.3|Order of a Reaction|Order and molecularity
+lech103|3.2.4|Molecularity of a Reaction|Order and molecularity
+lech103|3.3|Integrated Rate Equations|Zero and first-order reactions and half-lives
+lech103|3.3.1|Zero Order Reactions|Zero and first-order reactions and half-lives
+lech103|3.3.2|First Order Reactions|Zero and first-order reactions and half-lives
+lech103|3.3.3|Half-Life of a Reaction|Zero and first-order reactions and half-lives
+lech103|3.4|Temperature Dependence of the Rate of a Reaction|Arrhenius theory and activation energy
+lech103|3.4.1|Effect of Catalyst|Arrhenius theory and activation energy
+lech103|3.5|Collision Theory of Chemical Reactions|Collision theory
+@lech104|89|12|chemistry|1|4|The d- and f-Block Elements|chemistry/d-and-f-block-elements
+lech104|4|The d- and f-Block Elements|General trends of transition elements
+lech104|4.1|Position in the Periodic Table|General trends of transition elements
+lech104|4.2|Electronic Configurations of the d-Block Elements|General trends of transition elements
+lech104|4.3|General Properties of the Transition Elements (d-Block)|General trends of transition elements
+lech104|4.3.1|Physical Properties|General trends of transition elements
+lech104|4.3.2|Variation in Atomic and Ionic Sizes of Transition Metals|General trends of transition elements
+lech104|4.3.3|Ionisation Enthalpies|General trends of transition elements
+lech104|4.3.4|Oxidation States|Oxidation states and colour
+lech104|4.3.5|Trends in the M2+/M Standard Electrode Potentials|General trends of transition elements
+lech104|4.3.6|Trends in the M3+/M2+ Standard Electrode Potentials|General trends of transition elements
+lech104|4.3.7|Trends in Stability of Higher Oxidation States|General trends of transition elements
+lech104|4.3.8|Chemical Reactivity and Electrode Potential Values|General trends of transition elements
+lech104|4.3.9|Magnetic Properties|Magnetic properties and catalytic behaviour
+lech104|4.3.10|Formation of Coloured Ions|Oxidation states and colour
+lech104|4.3.11|Formation of Complex Compounds|General trends of transition elements
+lech104|4.3.12|Catalytic Properties|Magnetic properties and catalytic behaviour
+lech104|4.3.13|Formation of Interstitial Compounds|General trends of transition elements
+lech104|4.3.14|Alloy Formation|General trends of transition elements
+lech104|4.4|Some Important Compounds of Transition Elements|K2Cr2O7 and KMnO4
+lech104|4.4.1|Oxides and Oxoanions of Metals|K2Cr2O7 and KMnO4
+lech104|4.5|The Lanthanoids|Lanthanoids and lanthanoid contraction
+lech104|4.5.1|Electronic Configurations|Lanthanoids and lanthanoid contraction
+lech104|4.5.2|Atomic and Ionic Sizes|Lanthanoids and lanthanoid contraction
+lech104|4.5.3|Oxidation States|Lanthanoids and lanthanoid contraction
+lech104|4.5.4|General Characteristics|Lanthanoids and lanthanoid contraction
+lech104|4.6|The Actinoids|Actinoids
+lech104|4.6.1|Electronic Configurations|Actinoids
+lech104|4.6.2|Ionic Sizes|Actinoids
+lech104|4.6.3|Oxidation States|Actinoids
+lech104|4.6.4|General Characteristics|Actinoids
+lech104|4.7|Some Applications of d- and f-Block Elements|General trends of transition elements
+@lech105|118|12|chemistry|1|5|Coordination Compounds|chemistry/coordination-compounds
+lech105|5|Coordination Compounds|Werner's theory and ligands
+lech105|5.1|Werner's Theory of Coordination Compounds|Werner's theory and ligands
+lech105|5.2|Definitions of Some Important Terms Pertaining to Coordination Compounds|Werner's theory and ligands
+lech105|5.3|Nomenclature of Coordination Compounds|IUPAC nomenclature
+lech105|5.3.1|Formulas of Mononuclear Coordination Entities|IUPAC nomenclature
+lech105|5.3.2|Naming of Mononuclear Coordination Compounds|IUPAC nomenclature
+lech105|5.4|Isomerism in Coordination Compounds|Isomerism in complexes
+lech105|5.4.1|Geometric Isomerism|Isomerism in complexes
+lech105|5.4.2|Optical Isomerism|Isomerism in complexes
+lech105|5.4.3|Linkage Isomerism|Isomerism in complexes
+lech105|5.4.4|Coordination Isomerism|Isomerism in complexes
+lech105|5.4.5|Ionisation Isomerism|Isomerism in complexes
+lech105|5.4.6|Solvate Isomerism|Isomerism in complexes
+lech105|5.5|Bonding in Coordination Compounds|Valence bond approach
+lech105|5.5.1|Valence Bond Theory|Valence bond approach
+lech105|5.5.2|Magnetic Properties of Coordination Compounds|Valence bond approach
+lech105|5.5.3|Limitations of Valence Bond Theory|Valence bond approach
+lech105|5.5.4|Crystal Field Theory|Crystal field theory, colour and magnetic properties
+lech105|5.5.5|Colour in Coordination Compounds|Crystal field theory, colour and magnetic properties
+lech105|5.5.6|Limitations of Crystal Field Theory|Crystal field theory, colour and magnetic properties
+lech105|5.6|Bonding in Metal Carbonyls|Crystal field theory, colour and magnetic properties
+lech105|5.7|Importance and Applications of Coordination Compounds|Importance of coordination compounds
+@lech201|159|12|chemistry|2|6|Haloalkanes and Haloarenes|chemistry/haloalkanes-and-haloarenes
+lech201|6|Haloalkanes and Haloarenes|Classification and nomenclature of organic halides
+lech201|6.1|Classification|Classification and nomenclature of organic halides
+lech201|6.1.1|On the Basis of Number of Halogen Atoms|Classification and nomenclature of organic halides
+lech201|6.1.2|Compounds Containing sp3 C-X Bond|Classification and nomenclature of organic halides
+lech201|6.1.3|Compounds Containing sp2 C-X Bond|Classification and nomenclature of organic halides
+lech201|6.2|Nomenclature|Classification and nomenclature of organic halides
+lech201|6.3|Nature of C-X Bond|Nature of C-X bond
+lech201|6.4|Methods of Preparation of Haloalkanes|Preparation of organic halides
+lech201|6.4.1|From Alcohols|Preparation of organic halides
+lech201|6.4.2|From Hydrocarbons|Preparation of organic halides
+lech201|6.4.3|Halogen Exchange|Preparation of organic halides
+lech201|6.5|Preparation of Haloarenes|Preparation of organic halides
+lech201|6.6|Physical Properties|Nature of C-X bond
+lech201|6.7|Chemical Reactions|Mechanisms of substitution reactions
+lech201|6.7.1|Reactions of Haloalkanes|Mechanisms of substitution reactions
+lech201|6.7.2|Reactions of Haloarenes|Mechanisms of substitution reactions
+lech201|6.8|Polyhalogen Compounds|Environmental effects of chloroform, iodoform, freons and DDT
+lech201|6.8.1|Dichloromethane|Environmental effects of chloroform, iodoform, freons and DDT
+lech201|6.8.2|Trichloromethane (Chloroform)|Environmental effects of chloroform, iodoform, freons and DDT
+lech201|6.8.3|Triiodomethane (Iodoform)|Environmental effects of chloroform, iodoform, freons and DDT
+lech201|6.8.4|Tetrachloromethane|Environmental effects of chloroform, iodoform, freons and DDT
+lech201|6.8.5|Freons|Environmental effects of chloroform, iodoform, freons and DDT
+lech201|6.8.6|p,p'-Dichlorodiphenyltrichloroethane (DDT)|Environmental effects of chloroform, iodoform, freons and DDT
+@lech202|193|12|chemistry|2|7|Alcohols, Phenols and Ethers|chemistry/alcohols-phenols-and-ethers
+lech202|7|Alcohols, Phenols and Ethers|Classification, structure and physical properties of alcohols and phenols
+lech202|7.1|Classification|Classification, structure and physical properties of alcohols and phenols
+lech202|7.1.1|Alcohols: Mono, Di, Tri or Polyhydric Compounds|Classification, structure and physical properties of alcohols and phenols
+lech202|7.1.2|Phenols: Mono, Di and Trihydric Compounds|Classification, structure and physical properties of alcohols and phenols
+lech202|7.1.3|Ethers|Classification, structure and physical properties of alcohols and phenols
+lech202|7.2|Nomenclature|Classification, structure and physical properties of alcohols and phenols
+lech202|7.3|Structures of Functional Groups|Classification, structure and physical properties of alcohols and phenols
+lech202|7.4|Alcohols and Phenols|Preparation of alcohols and phenols
+lech202|7.4.1|Preparation of Alcohols|Preparation of alcohols and phenols
+lech202|7.4.2|Preparation of Phenols|Preparation of alcohols and phenols
+lech202|7.4.3|Physical Properties|Classification, structure and physical properties of alcohols and phenols
+lech202|7.4.4|Chemical Reactions|Identification of primary, secondary and tertiary alcohols; Dehydration of alcohols; Acidic nature of phenols; Reimer-Tiemann reaction
+lech202|7.5|Some Commercially Important Alcohols|Preparation of alcohols and phenols
+lech202|7.6|Ethers|Ethers
+lech202|7.6.1|Preparation of Ethers|Ethers
+lech202|7.6.2|Physical Properties|Ethers
+lech202|7.6.3|Chemical Reactions|Ethers
+@lech203|227|12|chemistry|2|8|Aldehydes, Ketones and Carboxylic Acids|chemistry/aldehydes-and-ketones
+lech203|8|Aldehydes, Ketones and Carboxylic Acids|Structure, preparation and oxidation of aldehydes and ketones
+lech203|8.1|Nomenclature and Structure of Carbonyl Group|Structure, preparation and oxidation of aldehydes and ketones
+lech203|8.1.2|Structure of the Carbonyl Group|Structure, preparation and oxidation of aldehydes and ketones
+lech203|8.2|Preparation of Aldehydes and Ketones|Structure, preparation and oxidation of aldehydes and ketones
+lech203|8.2.1|Preparation of Aldehydes and Ketones|Structure, preparation and oxidation of aldehydes and ketones
+lech203|8.2.2|Preparation of Aldehydes|Structure, preparation and oxidation of aldehydes and ketones
+lech203|8.2.3|Preparation of Ketones|Structure, preparation and oxidation of aldehydes and ketones
+lech203|8.3|Physical Properties|Structure, preparation and oxidation of aldehydes and ketones
+lech203|8.4|Chemical Reactions|Nucleophilic addition reactions; Aldol condensation; Cannizzaro reaction; Wolff-Kishner and Clemmensen reduction; Haloform reaction and distinguishing tests
+lech203|8.5|Uses of Aldehydes and Ketones|Structure, preparation and oxidation of aldehydes and ketones
+lech203|8.6|Nomenclature and Structure of Carboxyl Group|chemistry/carboxylic-acid-derivatives > Structure and preparation of carboxylic acids
+lech203|8.6.1|Nomenclature|chemistry/carboxylic-acid-derivatives > Structure and preparation of carboxylic acids
+lech203|8.6.2|Structure of Carboxyl Group|chemistry/carboxylic-acid-derivatives > Structure and preparation of carboxylic acids
+lech203|8.7|Methods of Preparation of Carboxylic Acids|chemistry/carboxylic-acid-derivatives > Structure and preparation of carboxylic acids
+lech203|8.8|Physical Properties|chemistry/carboxylic-acid-derivatives > Structure and preparation of carboxylic acids
+lech203|8.9|Chemical Reactions|chemistry/carboxylic-acid-derivatives > Reactions of carboxylic acids
+lech203|8.9.1|Reactions Involving Cleavage of O-H Bond|chemistry/carboxylic-acid-derivatives > Acidic strength of carboxylic acids
+lech203|8.9.2|Reactions Involving Cleavage of C-OH Bond|chemistry/carboxylic-acid-derivatives > Reactions of carboxylic acids
+lech203|8.9.3|Reactions Involving -COOH Group|chemistry/carboxylic-acid-derivatives > Reactions of carboxylic acids
+lech203|8.9.4|Substitution Reactions in the Hydrocarbon Part|chemistry/carboxylic-acid-derivatives > Reactions of carboxylic acids
+lech203|8.10|Uses of Carboxylic Acids|chemistry/carboxylic-acid-derivatives > Structure and preparation of carboxylic acids
+@lech204|259|12|chemistry|2|9|Amines|chemistry/amines
+lech204|9|Amines|Classification and basic character of amines
+lech204|9.1|Structure of Amines|Classification and basic character of amines
+lech204|9.2|Classification|Classification and basic character of amines
+lech204|9.3|Nomenclature|Classification and basic character of amines
+lech204|9.4|Preparation of Amines|Preparation of amines
+lech204|9.5|Physical Properties|Classification and basic character of amines
+lech204|9.6|Chemical Reactions|Classification and basic character of amines; Identification of primary, secondary and tertiary amines; Reactions of amines
+lech204|9.7|Method of Preparation of Diazonium Salts|Diazonium salts
+lech204|9.8|Physical Properties|Diazonium salts
+lech204|9.9|Chemical Reactions|Diazonium salts
+lech204|9.10|Importance of Diazonium Salts in Synthesis of Aromatic Compounds|Diazonium salts
+@lech205|281|12|chemistry|2|10|Biomolecules|chemistry/biomolecules
+lech205|10|Biomolecules|Carbohydrates: aldoses and ketoses
+lech205|10.1|Carbohydrates|Carbohydrates: aldoses and ketoses
+lech205|10.1.1|Classification of Carbohydrates|Carbohydrates: aldoses and ketoses
+lech205|10.1.2|Monosaccharides|Carbohydrates: aldoses and ketoses
+lech205|10.1.3|Disaccharides|Carbohydrates: aldoses and ketoses
+lech205|10.1.4|Polysaccharides|Carbohydrates: aldoses and ketoses
+lech205|10.1.5|Importance of Carbohydrates|Carbohydrates: aldoses and ketoses
+lech205|10.2|Proteins|Proteins and amino acids
+lech205|10.2.1|Amino Acids|Proteins and amino acids
+lech205|10.2.2|Classification of Amino Acids|Proteins and amino acids
+lech205|10.2.3|Structure of Proteins|Proteins and amino acids
+lech205|10.3|Enzymes|Proteins and amino acids
+lech205|10.3.1|Mechanism of Enzyme Action|Proteins and amino acids
+lech205|10.4|Vitamins|Vitamins
+lech205|10.4.1|Classification of Vitamins|Vitamins
+lech205|10.5|Nucleic Acids|Nucleic acids, DNA and RNA
+lech205|10.5.1|Chemical Composition of Nucleic Acids|Nucleic acids, DNA and RNA
+lech205|10.5.2|Structure of Nucleic Acids|Nucleic acids, DNA and RNA
+lech205|10.5.3|Biological Functions of Nucleic Acids|Nucleic acids, DNA and RNA
+lech205|10.6|Hormones|Hormones
+@kebo101|1|11|biology|0|1|The Living World|biology/the-living-world
+kebo101|1|The Living World|What is living
+kebo101|1.1|Diversity in the Living World|Binomial nomenclature; Taxonomy and systematics
+kebo101|1.2|Taxonomic Categories|Taxonomical hierarchy
+kebo101|1.2.1|Species|Taxonomical hierarchy
+kebo101|1.2.2|Genus|Taxonomical hierarchy
+kebo101|1.2.3|Family|Taxonomical hierarchy
+kebo101|1.2.4|Order|Taxonomical hierarchy
+kebo101|1.2.5|Class|Taxonomical hierarchy
+kebo101|1.2.6|Phylum|Taxonomical hierarchy
+kebo101|1.2.7|Kingdom|Taxonomical hierarchy
+@kebo102|10|11|biology|0|2|Biological Classification|biology/biological-classification
+kebo102|2|Biological Classification|Five kingdom classification
+kebo102|2.1|Kingdom Monera|Monera
+kebo102|2.1.1|Archaebacteria|Monera
+kebo102|2.1.2|Eubacteria|Monera
+kebo102|2.2|Kingdom Protista|Protista
+kebo102|2.2.1|Chrysophytes|Protista
+kebo102|2.2.2|Dinoflagellates|Protista
+kebo102|2.2.3|Euglenoids|Protista
+kebo102|2.2.4|Slime Moulds|Protista
+kebo102|2.2.5|Protozoans|Protista
+kebo102|2.3|Kingdom Fungi|Fungi
+kebo102|2.3.1|Phycomycetes|Fungi
+kebo102|2.3.2|Ascomycetes|Fungi
+kebo102|2.3.3|Basidiomycetes|Fungi
+kebo102|2.3.4|Deuteromycetes|Fungi
+kebo102|2.4|Kingdom Plantae|Five kingdom classification
+kebo102|2.5|Kingdom Animalia|Five kingdom classification
+kebo102|2.6|Viruses, Viroids, Prions and Lichens|Lichens, viruses and viroids
+@kebo103|23|11|biology|0|3|Plant Kingdom|biology/plant-kingdom
+kebo103|3|Plant Kingdom|*
+kebo103|3.1|Algae|Algae
+kebo103|3.1.1|Chlorophyceae|Algae
+kebo103|3.1.2|Phaeophyceae|Algae
+kebo103|3.1.3|Rhodophyceae|Algae
+kebo103|3.2|Bryophytes|Bryophytes
+kebo103|3.2.1|Liverworts|Bryophytes
+kebo103|3.2.2|Mosses|Bryophytes
+kebo103|3.3|Pteridophytes|Pteridophytes
+kebo103|3.4|Gymnosperms|Gymnosperms
+kebo103|3.5|Angiosperms|not in syllabus
+@kebo104|37|11|biology|0|4|Animal Kingdom|biology/animal-kingdom
+kebo104|4|Animal Kingdom|Basis of animal classification
+kebo104|4.1|Basis of Classification|Basis of animal classification
+kebo104|4.1.1|Levels of Organisation|Basis of animal classification
+kebo104|4.1.2|Symmetry|Basis of animal classification
+kebo104|4.1.3|Diploblastic and Triploblastic Organisation|Basis of animal classification
+kebo104|4.1.4|Coelom|Basis of animal classification
+kebo104|4.1.5|Segmentation|Basis of animal classification
+kebo104|4.1.6|Notochord|Basis of animal classification
+kebo104|4.2|Classification of Animals|Nonchordate phyla
+kebo104|4.2.1|Phylum - Porifera|Nonchordate phyla
+kebo104|4.2.2|Phylum - Coelenterata (Cnidaria)|Nonchordate phyla
+kebo104|4.2.3|Phylum - Ctenophora|Nonchordate phyla
+kebo104|4.2.4|Phylum - Platyhelminthes|Nonchordate phyla
+kebo104|4.2.5|Phylum - Aschelminthes|Nonchordate phyla
+kebo104|4.2.6|Phylum - Annelida|Nonchordate phyla
+kebo104|4.2.7|Phylum - Arthropoda|Nonchordate phyla
+kebo104|4.2.8|Phylum - Mollusca|Nonchordate phyla
+kebo104|4.2.9|Phylum - Echinodermata|Nonchordate phyla
+kebo104|4.2.10|Phylum - Hemichordata|Nonchordate phyla
+kebo104|4.2.11|Phylum - Chordata|Chordate classes
+@kebo105|55|11|biology|0|5|Morphology of Flowering Plants|biology/morphology-of-flowering-plants
+kebo105|5|Morphology of Flowering Plants|Root, stem and leaf modifications
+kebo105|5.1|The Root|Root, stem and leaf modifications
+kebo105|5.1.1|Regions of the Root|Root, stem and leaf modifications
+kebo105|5.2|The Stem|Root, stem and leaf modifications
+kebo105|5.3|The Leaf|Root, stem and leaf modifications
+kebo105|5.3.1|Venation|Root, stem and leaf modifications
+kebo105|5.3.2|Types of Leaves|Root, stem and leaf modifications
+kebo105|5.3.3|Phyllotaxy|Root, stem and leaf modifications
+kebo105|5.4|The Inflorescence|Inflorescence
+kebo105|5.5|The Flower|Flower
+kebo105|5.5.1|Parts of a Flower|Flower
+kebo105|5.6|The Fruit|Fruit and seed
+kebo105|5.7|The Seed|Fruit and seed
+kebo105|5.7.1|Structure of a Dicotyledonous Seed|Fruit and seed
+kebo105|5.7.2|Structure of Monocotyledonous Seed|Fruit and seed
+kebo105|5.8|Semi-Technical Description of a Typical Flowering Plant|Plant families
+kebo105|5.9|Solanaceae|Plant families
+@kebo106|71|11|biology|0|6|Anatomy of Flowering Plants|biology/anatomy-of-flowering-plants
+kebo106|6|Anatomy of Flowering Plants|Plant tissues
+kebo106|6.1|The Tissue System|Plant tissues
+kebo106|6.1.1|Epidermal Tissue System|Plant tissues
+kebo106|6.1.2|The Ground Tissue System|Plant tissues
+kebo106|6.1.3|The Vascular Tissue System|Plant tissues
+kebo106|6.2|Anatomy of Dicotyledonous and Monocotyledonous Plants|Anatomy of root, stem and leaf
+kebo106|6.2.1|Dicotyledonous Root|Anatomy of root, stem and leaf
+kebo106|6.2.2|Monocotyledonous Root|Anatomy of root, stem and leaf
+kebo106|6.2.3|Dicotyledonous Stem|Anatomy of root, stem and leaf
+kebo106|6.2.4|Monocotyledonous Stem|Anatomy of root, stem and leaf
+kebo106|6.2.5|Dorsiventral (Dicotyledonous) Leaf|Anatomy of root, stem and leaf
+kebo106|6.2.6|Isobilateral (Monocotyledonous) Leaf|Anatomy of root, stem and leaf
+@kebo107|79|11|biology|0|7|Structural Organisation in Animals|biology/structural-organisation-in-animals
+kebo107|7|Structural Organisation in Animals|Animal tissues
+kebo107|7.1|Organ and Organ System|Animal tissues
+kebo107|7.2|Frogs|Morphology and anatomy of frog
+kebo107|7.2.1|Morphology|Morphology and anatomy of frog
+kebo107|7.2.2|Anatomy|Morphology and anatomy of frog
+@kebo108|85|11|biology|0|8|Cell: The Unit of Life|biology/cell-the-unit-of-life
+kebo108|8|Cell: The Unit of Life|Cell theory
+kebo108|8.1|What is a Cell?|Cell theory
+kebo108|8.2|Cell Theory|Cell theory
+kebo108|8.3|An Overview of Cell|Prokaryotic and eukaryotic cell
+kebo108|8.4|Prokaryotic Cells|Prokaryotic and eukaryotic cell
+kebo108|8.4.1|Cell Envelope and its Modifications|Prokaryotic and eukaryotic cell
+kebo108|8.4.2|Ribosomes and Inclusion Bodies|Prokaryotic and eukaryotic cell
+kebo108|8.5|Eukaryotic Cells|Prokaryotic and eukaryotic cell
+kebo108|8.5.1|Cell Membrane|Cell membrane and cell wall
+kebo108|8.5.2|Cell Wall|Cell membrane and cell wall
+kebo108|8.5.3|Endomembrane System|Endomembrane system
+kebo108|8.5.4|Mitochondria|Mitochondria, plastids and ribosomes
+kebo108|8.5.5|Plastids|Mitochondria, plastids and ribosomes
+kebo108|8.5.6|Ribosomes|Mitochondria, plastids and ribosomes
+kebo108|8.5.7|Cytoskeleton|Cytoskeleton, cilia, flagella and centrioles
+kebo108|8.5.8|Cilia and Flagella|Cytoskeleton, cilia, flagella and centrioles
+kebo108|8.5.9|Centrosome and Centrioles|Cytoskeleton, cilia, flagella and centrioles
+kebo108|8.5.10|Nucleus|Nucleus
+kebo108|8.5.11|Microbodies|Endomembrane system
+@kebo109|104|11|biology|0|9|Biomolecules|biology/biomolecules
+kebo109|9|Biomolecules|Proteins, carbohydrates and lipids
+kebo109|9.1|How to Analyse Chemical Composition?|Proteins, carbohydrates and lipids
+kebo109|9.2|Primary and Secondary Metabolites|Proteins, carbohydrates and lipids
+kebo109|9.3|Biomacromolecules|Proteins, carbohydrates and lipids
+kebo109|9.4|Proteins|Proteins, carbohydrates and lipids
+kebo109|9.5|Polysaccharides|Proteins, carbohydrates and lipids
+kebo109|9.6|Nucleic Acids|Nucleic acids
+kebo109|9.7|Structure of Proteins|Proteins, carbohydrates and lipids
+kebo109|9.8|Enzymes|Enzyme types, properties and action
+kebo109|9.8.1|Chemical Reactions|Enzyme types, properties and action
+kebo109|9.8.2|How do Enzymes bring about such High Rates of Chemical Conversions?|Enzyme types, properties and action
+kebo109|9.8.3|Nature of Enzyme Action|Enzyme types, properties and action
+kebo109|9.8.4|Factors Affecting Enzyme Activity|Enzyme types, properties and action
+kebo109|9.8.5|Classification and Nomenclature of Enzymes|Enzyme types, properties and action
+kebo109|9.8.6|Co-factors|Enzyme types, properties and action
+@kebo110|120|11|biology|0|10|Cell Cycle and Cell Division|biology/cell-cycle-and-cell-division
+kebo110|10|Cell Cycle and Cell Division|Cell cycle
+kebo110|10.1|Cell Cycle|Cell cycle
+kebo110|10.1.1|Phases of Cell Cycle|Cell cycle
+kebo110|10.2|M Phase|Mitosis
+kebo110|10.2.1|Prophase|Mitosis
+kebo110|10.2.2|Metaphase|Mitosis
+kebo110|10.2.3|Anaphase|Mitosis
+kebo110|10.2.4|Telophase|Mitosis
+kebo110|10.2.5|Cytokinesis|Mitosis
+kebo110|10.3|Significance of Mitosis|Mitosis
+kebo110|10.4|Meiosis|Meiosis and significance
+kebo110|10.4.1|Meiosis I|Meiosis and significance
+kebo110|10.4.2|Meiosis II|Meiosis and significance
+kebo110|10.5|Significance of Meiosis|Meiosis and significance
+@kebo111|131|11|biology|0|11|Photosynthesis in Higher Plants|biology/photosynthesis-in-higher-plants
+kebo111|11|Photosynthesis in Higher Plants|Pigments and photochemical phase
+kebo111|11.1|What Do We Know?|Pigments and photochemical phase
+kebo111|11.2|Early Experiments|Pigments and photochemical phase
+kebo111|11.3|Where Does Photosynthesis Take Place?|Pigments and photochemical phase
+kebo111|11.4|How Many Types of Pigments Are Involved in Photosynthesis?|Pigments and photochemical phase
+kebo111|11.5|What is Light Reaction?|Pigments and photochemical phase
+kebo111|11.6|The Electron Transport|Cyclic and non cyclic photophosphorylation
+kebo111|11.6.1|Splitting of Water|Pigments and photochemical phase
+kebo111|11.6.2|Cyclic and Non-cyclic Photo-phosphorylation|Cyclic and non cyclic photophosphorylation
+kebo111|11.6.3|Chemiosmotic Hypothesis|Chemiosmotic hypothesis
+kebo111|11.7|Where Are the ATP and NADPH Used?|C3 and C4 pathways
+kebo111|11.7.1|The Primary Acceptor of CO2|C3 and C4 pathways
+kebo111|11.7.2|The Calvin Cycle|C3 and C4 pathways
+kebo111|11.8|The C4 Pathway|C3 and C4 pathways
+kebo111|11.9|Photorespiration|Photorespiration
+kebo111|11.10|Factors Affecting Photosynthesis|Factors affecting photosynthesis
+kebo111|11.10.1|Light|Factors affecting photosynthesis
+kebo111|11.10.2|Carbon Dioxide Concentration|Factors affecting photosynthesis
+kebo111|11.10.3|Temperature|Factors affecting photosynthesis
+kebo111|11.10.4|Water|Factors affecting photosynthesis
+@kebo112|153|11|biology|0|12|Respiration in Plants|biology/respiration-in-plants
+kebo112|12|Respiration in Plants|*
+kebo112|12.1|Do Plants Breathe?|*
+kebo112|12.2|Glycolysis|Glycolysis
+kebo112|12.3|Fermentation|Fermentation
+kebo112|12.4|Aerobic Respiration|TCA cycle
+kebo112|12.4.1|Tricarboxylic Acid Cycle|TCA cycle
+kebo112|12.4.2|Electron Transport System (ETS) and Oxidative Phosphorylation|Electron transport system and ATP
+kebo112|12.5|The Respiratory Balance Sheet|Electron transport system and ATP
+kebo112|12.6|Amphibolic Pathway|Amphibolic pathway and exchange of gases
+kebo112|12.7|Respiratory Quotient|Respiratory quotient
+@kebo113|166|11|biology|0|13|Plant Growth and Development|biology/plant-growth-and-development
+kebo113|13|Plant Growth and Development|Phases of growth and growth rate
+kebo113|13.1|Growth|Phases of growth and growth rate
+kebo113|13.1.1|Plant Growth Generally is Indeterminate|Phases of growth and growth rate
+kebo113|13.1.2|Growth is Measurable|Phases of growth and growth rate
+kebo113|13.1.3|Phases of Growth|Phases of growth and growth rate
+kebo113|13.1.4|Growth Rates|Phases of growth and growth rate
+kebo113|13.1.5|Conditions for Growth|Phases of growth and growth rate
+kebo113|13.2|Differentiation, Dedifferentiation and Redifferentiation|Differentiation and dedifferentiation
+kebo113|13.3|Development|Differentiation and dedifferentiation
+kebo113|13.4|Plant Growth Regulators|Growth regulators: auxin, gibberellin, cytokinin, ethylene, ABA
+kebo113|13.4.1|Characteristics|Growth regulators: auxin, gibberellin, cytokinin, ethylene, ABA
+kebo113|13.4.2|The Discovery of Plant Growth Regulators|Growth regulators: auxin, gibberellin, cytokinin, ethylene, ABA
+kebo113|13.4.3|Physiological Effects of Plant Growth Regulators|Growth regulators: auxin, gibberellin, cytokinin, ethylene, ABA
+@kebo114|181|11|biology|0|14|Breathing and Exchange of Gases|biology/breathing-and-exchange-of-gases
+kebo114|14|Breathing and Exchange of Gases|Respiratory system in humans
+kebo114|14.1|Respiratory Organs|Respiratory system in humans
+kebo114|14.1.1|Human Respiratory System|Respiratory system in humans
+kebo114|14.2|Mechanism of Breathing|Mechanism of breathing and volumes
+kebo114|14.3|Exchange of Gases|Exchange and transport of gases
+kebo114|14.4|Transport of Gases|Exchange and transport of gases
+kebo114|14.4.1|Transport of Oxygen|Exchange and transport of gases
+kebo114|14.4.2|Transport of Carbon Dioxide|Exchange and transport of gases
+kebo114|14.5|Regulation of Respiration|Mechanism of breathing and volumes
+kebo114|14.6|Disorders of Respiratory System|Respiratory disorders
+@kebo115|193|11|biology|0|15|Body Fluids and Circulation|biology/body-fluids-and-circulation
+kebo115|15|Body Fluids and Circulation|Composition of blood and blood groups
+kebo115|15.1|Blood|Composition of blood and blood groups
+kebo115|15.1.1|Plasma|Composition of blood and blood groups
+kebo115|15.1.2|Formed Elements|Composition of blood and blood groups
+kebo115|15.1.3|Blood Groups|Composition of blood and blood groups
+kebo115|15.1.4|Coagulation of Blood|Coagulation and lymph
+kebo115|15.2|Lymph (tissue Fluid)|Coagulation and lymph
+kebo115|15.3|Circulatory Pathways|Structure of human heart
+kebo115|15.3.1|Human Circulatory System|Structure of human heart
+kebo115|15.3.2|Cardiac Cycle|Cardiac cycle, cardiac output and ECG
+kebo115|15.3.3|Electrocardiogram (ECG)|Cardiac cycle, cardiac output and ECG
+kebo115|15.4|Double Circulation|Structure of human heart
+kebo115|15.5|Regulation of Cardiac Activity|Cardiac cycle, cardiac output and ECG
+kebo115|15.6|Disorders of Circulatory System|Disorders of circulatory system
+@kebo116|205|11|biology|0|16|Excretory Products and their Elimination|biology/excretory-products-and-their-elimination
+kebo116|16|Excretory Products and their Elimination|Ammonotelism, ureotelism, uricotelism
+kebo116|16.1|Human Excretory System|Human excretory system and urine formation
+kebo116|16.2|Urine Formation|Human excretory system and urine formation
+kebo116|16.3|Function of the Tubules|Human excretory system and urine formation
+kebo116|16.4|Mechanism of Concentration of the Filtrate|Human excretory system and urine formation
+kebo116|16.5|Regulation of Kidney Function|Regulation of kidney function
+kebo116|16.6|Micturition|Human excretory system and urine formation
+kebo116|16.7|Role of Other Organs in Excretion|Excretory disorders and dialysis
+kebo116|16.8|Disorders of the Excretory System|Excretory disorders and dialysis
+@kebo117|217|11|biology|0|17|Locomotion and Movement|biology/locomotion-and-movement
+kebo117|17|Locomotion and Movement|Skeletal muscle and contraction
+kebo117|17.1|Types of Movement|Skeletal muscle and contraction
+kebo117|17.2|Muscle|Skeletal muscle and contraction
+kebo117|17.2.1|Structure of Contractile Proteins|Skeletal muscle and contraction
+kebo117|17.2.2|Mechanism of Muscle Contraction|Skeletal muscle and contraction
+kebo117|17.3|Skeletal System|Skeletal system
+kebo117|17.4|Joints|Joints
+kebo117|17.5|Disorders of Muscular and Skeletal System|Disorders of muscular and skeletal system
+@kebo118|230|11|biology|0|18|Neural Control and Coordination|biology/neural-control-and-coordination
+kebo118|18|Neural Control and Coordination|Neuron and nerves
+kebo118|18.1|Neural System|Neuron and nerves
+kebo118|18.2|Human Neural System|Neuron and nerves
+kebo118|18.3|Neuron as Structural and Functional Unit of Neural System|Neuron and nerves
+kebo118|18.3.1|Generation and Conduction of Nerve Impulse|Generation and conduction of nerve impulse
+kebo118|18.3.2|Transmission of Impulses|Generation and conduction of nerve impulse
+kebo118|18.4|Central Neural System|Central nervous system
+kebo118|18.4.1|Forebrain|Central nervous system
+kebo118|18.4.2|Midbrain|Central nervous system
+kebo118|18.4.3|Hindbrain|Central nervous system
+@kebo119|239|11|biology|0|19|Chemical Coordination and Integration|biology/chemical-coordination-and-integration
+kebo119|19|Chemical Coordination and Integration|Endocrine glands and hormones
+kebo119|19.1|Endocrine Glands and Hormones|Endocrine glands and hormones
+kebo119|19.2|Human Endocrine System|Endocrine glands and hormones; Hormonal disorders
+kebo119|19.2.1|The Hypothalamus|Endocrine glands and hormones; Hormonal disorders
+kebo119|19.2.2|The Pituitary Gland|Endocrine glands and hormones; Hormonal disorders
+kebo119|19.2.3|The Pineal Gland|Endocrine glands and hormones; Hormonal disorders
+kebo119|19.2.4|Thyroid Gland|Endocrine glands and hormones; Hormonal disorders
+kebo119|19.2.5|Parathyroid Gland|Endocrine glands and hormones; Hormonal disorders
+kebo119|19.2.6|Thymus|Endocrine glands and hormones; Hormonal disorders
+kebo119|19.2.7|Adrenal Gland|Endocrine glands and hormones; Hormonal disorders
+kebo119|19.2.8|Pancreas|Endocrine glands and hormones; Hormonal disorders
+kebo119|19.2.9|Testis|Endocrine glands and hormones; Hormonal disorders
+kebo119|19.2.10|Ovary|Endocrine glands and hormones; Hormonal disorders
+kebo119|19.3|Hormones of Heart, Kidney and Gastrointestinal Tract|Endocrine glands and hormones
+kebo119|19.4|Mechanism of Hormone Action|Mechanism of hormone action
+@lebo101|1|12|biology|0|1|Sexual Reproduction in Flowering Plants|biology/sexual-reproduction-in-flowering-plants
+lebo101|1|Sexual Reproduction in Flowering Plants|Male and female gametophytes
+lebo101|1.1|Flower - a Fascinating Organ of Angiosperms|Male and female gametophytes
+lebo101|1.2|Pre-Fertilisation: Structures and Events|Male and female gametophytes
+lebo101|1.2.1|Stamen, Microsporangium and Pollen Grain|Male and female gametophytes
+lebo101|1.2.2|The Pistil, Megasporangium (ovule) and Embryo sac|Male and female gametophytes
+lebo101|1.2.3|Pollination|Pollination and outbreeding devices
+lebo101|1.3|Double Fertilisation|Double fertilization
+lebo101|1.4|Post-Fertilisation: Structures and Events|Endosperm, embryo and seed
+lebo101|1.4.1|Endosperm|Endosperm, embryo and seed
+lebo101|1.4.2|Embryo|Endosperm, embryo and seed
+lebo101|1.4.3|Seed|Endosperm, embryo and seed
+lebo101|1.5|Apomixis and Polyembryony|Apomixis and polyembryony
+@lebo102|26|12|biology|0|2|Human Reproduction|biology/human-reproduction
+lebo102|2|Human Reproduction|Male and female reproductive systems
+lebo102|2.1|The Male Reproductive System|Male and female reproductive systems
+lebo102|2.2|The Female Reproductive System|Male and female reproductive systems
+lebo102|2.3|Gametogenesis|Gametogenesis
+lebo102|2.4|Menstrual Cycle|Menstrual cycle
+lebo102|2.5|Fertilisation and Implantation|Fertilisation and implantation
+lebo102|2.6|Pregnancy and Embryonic Development|Pregnancy, parturition and lactation
+lebo102|2.7|Parturition and Lactation|Pregnancy, parturition and lactation
+@lebo103|41|12|biology|0|3|Reproductive Health|biology/reproductive-health
+lebo103|3|Reproductive Health|*
+lebo103|3.1|Reproductive Health - Problems and Strategies|Medical Termination of Pregnancy and amniocentesis
+lebo103|3.2|Population Stabilisation and Birth Control|Birth control and contraception
+lebo103|3.3|Medical Termination of Pregnancy (MTP)|Medical Termination of Pregnancy and amniocentesis
+lebo103|3.4|Sexually Transmitted Infections (stis)|Sexually transmitted diseases
+lebo103|3.5|Infertility|Assisted reproductive technologies
+@lebo104|51|12|biology|0|4|Principles of Inheritance and Variation|biology/principles-of-inheritance-and-variation
+lebo104|4|Principles of Inheritance and Variation|Mendelian Inheritance
+lebo104|4.1|Mendel's Laws of Inheritance|Mendelian Inheritance
+lebo104|4.2|Inheritance of One Gene|Mendelian Inheritance; Incomplete dominance, co-dominance and multiple alleles
+lebo104|4.2.1|Law of Dominance|Mendelian Inheritance; Incomplete dominance, co-dominance and multiple alleles
+lebo104|4.2.2|Law of Segregation|Mendelian Inheritance; Incomplete dominance, co-dominance and multiple alleles
+lebo104|4.3|Inheritance of Two Genes|Mendelian Inheritance
+lebo104|4.3.1|Law of Independent Assortment|Mendelian Inheritance
+lebo104|4.3.2|Chromosomal Theory of Inheritance|Chromosome theory and linkage
+lebo104|4.3.3|Linkage and Recombination|Chromosome theory and linkage
+lebo104|4.4|Polygenic Inheritance|Pleiotropy and polygenic inheritance
+lebo104|4.5|Pleiotropy|Pleiotropy and polygenic inheritance
+lebo104|4.6|Sex Determination|Sex determination
+lebo104|4.6.1|Sex Determination in Humans|Sex determination
+lebo104|4.6.2|Sex Determination in Honey Bee|Sex determination
+lebo104|4.7|Mutation|*
+lebo104|4.8|Genetic Disorders|Mendelian disorders
+lebo104|4.8.1|Pedigree Analysis|Mendelian disorders
+lebo104|4.8.2|Mendelian Disorders|Mendelian disorders
+lebo104|4.8.3|Chromosomal Disorders|Chromosomal disorders
+@lebo105|79|12|biology|0|5|Molecular Basis of Inheritance|biology/molecular-basis-of-inheritance
+lebo105|5|Molecular Basis of Inheritance|Structure and packaging of DNA
+lebo105|5.1|The DNA|Structure and packaging of DNA
+lebo105|5.1.1|Structure of Polynucleotide Chain|Structure and packaging of DNA
+lebo105|5.1.2|Packaging of DNA Helix|Structure and packaging of DNA
+lebo105|5.2|The Search for Genetic Material|DNA as genetic material
+lebo105|5.2.1|The Genetic Material is DNA|DNA as genetic material
+lebo105|5.2.2|Properties of Genetic Material (DNA Versus RNA)|DNA as genetic material
+lebo105|5.3|RNA World|DNA as genetic material
+lebo105|5.4|Replication|DNA replication
+lebo105|5.4.1|The Experimental Proof|DNA replication
+lebo105|5.4.2|The Machinery and the Enzymes|DNA replication
+lebo105|5.5|Transcription|Transcription
+lebo105|5.5.1|Transcription Unit|Transcription
+lebo105|5.5.2|Transcription Unit and the Gene|Transcription
+lebo105|5.5.3|Types of RNA and the Process of Transcription|Transcription
+lebo105|5.6|Genetic Code|Genetic code and translation
+lebo105|5.6.1|Mutations and Genetic Code|Genetic code and translation
+lebo105|5.6.2|TRNA- the Adapter Molecule|Genetic code and translation
+lebo105|5.7|Translation|Genetic code and translation
+lebo105|5.8|Regulation of Gene Expression|Lac Operon
+lebo105|5.8.1|The Lac Operon|Lac Operon
+lebo105|5.9|Human Genome Project|Human genome project and DNA finger printing
+lebo105|5.9.1|Salient Features of Human Genome|Human genome project and DNA finger printing
+lebo105|5.9.2|Applications and Future Challenges|Human genome project and DNA finger printing
+lebo105|5.10|DNA Fingerprinting|Human genome project and DNA finger printing
+@lebo106|110|12|biology|0|6|Evolution|biology/evolution
+lebo106|6|Evolution|Origin of life
+lebo106|6.1|Origin of Life|Origin of life
+lebo106|6.2|Evolution of Life Forms - a Theory|Natural Selection
+lebo106|6.3|What Are the Evidences for Evolution?|Evidences for biological evolution
+lebo106|6.4|What is Adaptive Radiation?|Adaptive Radiation
+lebo106|6.5|Biological Evolution|Natural Selection
+lebo106|6.6|Mechanism of Evolution|Natural Selection
+lebo106|6.7|Hardy-Weinberg Principle|Hardy-Weinberg's principle and genetic drift
+lebo106|6.8|A Brief Account of Evolution|Evidences for biological evolution
+lebo106|6.9|Origin and Evolution of Man|Human evolution
+@lebo107|127|12|biology|0|7|Human Health and Disease|biology/human-health-and-diseases
+lebo107|7|Human Health and Disease|Pathogens and human diseases
+lebo107|7.1|Common Diseases in Humans|Pathogens and human diseases
+lebo107|7.2|Immunity|Immunology and vaccines
+lebo107|7.2.1|Innate Immunity|Immunology and vaccines
+lebo107|7.2.2|Acquired Immunity|Immunology and vaccines
+lebo107|7.2.3|Active and Passive Immunity|Immunology and vaccines
+lebo107|7.2.4|Vaccination and Immunisation|Immunology and vaccines
+lebo107|7.2.5|Allergies|Immunology and vaccines
+lebo107|7.2.6|Auto Immunity|Immunology and vaccines
+lebo107|7.2.7|Immune System in the Body|Immunology and vaccines
+lebo107|7.3|AIDS|Cancer, HIV and AIDS
+lebo107|7.4|Cancer|Cancer, HIV and AIDS
+lebo107|7.5|Drugs and Alcohol Abuse|Drug and alcohol abuse
+lebo107|7.5.1|Adolescence and Drug/Alcohol Abuse|Drug and alcohol abuse
+lebo107|7.5.2|Addiction and Dependence|Drug and alcohol abuse
+lebo107|7.5.3|Effects of Drug/Alcohol Abuse|Drug and alcohol abuse
+lebo107|7.5.4|Prevention and Control|Drug and alcohol abuse
+@lebo108|149|12|biology|0|8|Microbes in Human Welfare|biology/microbes-in-human-welfare
+lebo108|8|Microbes in Human Welfare|Microbes in food and industrial production
+lebo108|8.1|Microbes in Household Products|Microbes in food and industrial production
+lebo108|8.2|Microbes in Industrial Products|Microbes in food and industrial production
+lebo108|8.2.1|Fermented Beverages|Microbes in food and industrial production
+lebo108|8.2.2|Antibiotics|Microbes in food and industrial production
+lebo108|8.2.3|Chemicals, Enzymes and Other Bioactive Molecules|Microbes in food and industrial production
+lebo108|8.3|Microbes in Sewage Treatment|Sewage treatment and energy generation
+lebo108|8.4|Microbes in Production of Biogas|Sewage treatment and energy generation
+lebo108|8.5|Microbes as Biocontrol Agents|Biocontrol agents and biofertilizers
+lebo108|8.6|Microbes as Biofertilisers|Biocontrol agents and biofertilizers
+@lebo109|161|12|biology|0|9|Biotechnology: Principles and Processes|biology/biotechnology-principles-and-processes
+lebo109|9|Biotechnology: Principles and Processes|Recombinant DNA technology
+lebo109|9.1|Principles of Biotechnology|Recombinant DNA technology
+lebo109|9.2|Tools of Recombinant DNA Technology|Tools: enzymes and cloning vectors
+lebo109|9.2.1|Restriction Enzymes|Tools: enzymes and cloning vectors
+lebo109|9.2.2|Cloning Vectors|Tools: enzymes and cloning vectors
+lebo109|9.2.3|Competent Host (For Transformation with Recombinant DNA)|Tools: enzymes and cloning vectors
+lebo109|9.3|Processes of Recombinant DNA Technology|Processes of genetic engineering
+lebo109|9.3.1|Isolation of the Genetic Material (DNA)|Processes of genetic engineering
+lebo109|9.3.2|Cutting of DNA at Specific Locations|Processes of genetic engineering
+lebo109|9.3.3|Amplification of Gene of Interest Using PCR|Processes of genetic engineering
+lebo109|9.3.4|Insertion of Recombinant DNA Into the Host Cell/Organism|Processes of genetic engineering
+lebo109|9.3.5|Obtaining the Foreign Gene Product|Processes of genetic engineering
+lebo109|9.3.6|Downstream Processing|Processes of genetic engineering
+@lebo110|177|12|biology|0|10|Biotechnology and its Applications|biology/biotechnology-and-its-applications
+lebo110|10|Biotechnology and its Applications|*
+lebo110|10.1|Biotechnological Applications in Agriculture|Bt crops and genetically modified organisms
+lebo110|10.2|Biotechnological Applications in Medicine|Human insulin and vaccine production
+lebo110|10.2.1|Genetically Engineered Insulin|Human insulin and vaccine production
+lebo110|10.2.2|Gene Therapy|Gene therapy
+lebo110|10.2.3|Molecular Diagnosis|*
+lebo110|10.3|Transgenic Animals|Transgenic Animals
+lebo110|10.4|Ethical Issues|Biopiracy and patents
+@lebo111|188|12|biology|0|11|Organisms and Populations|biology/organisms-and-populations
+lebo111|11|Organisms and Populations|*
+lebo111|11.1|Populations|Population attributes and growth
+lebo111|11.1.1|Population Attributes|Population attributes and growth; Age distribution
+lebo111|11.1.2|Population Growth|Population attributes and growth
+lebo111|11.1.3|Life History Variation|Population attributes and growth
+lebo111|11.1.4|Population Interactions|Population interactions
+@lebo112|205|12|biology|0|12|Ecosystem|biology/ecosystem
+lebo112|12|Ecosystem|Ecosystem components
+lebo112|12.1|Ecosystem - Structure and Function|Ecosystem components
+lebo112|12.2|Productivity|Productivity and decomposition
+lebo112|12.3|Decomposition|Productivity and decomposition
+lebo112|12.4|Energy Flow|Energy flow
+lebo112|12.5|Ecological Pyramids|Ecological pyramids
+@lebo113|216|12|biology|0|13|Biodiversity and Conservation|biology/biodiversity-and-its-conservation
+lebo113|13|Biodiversity and Conservation|Patterns of Biodiversity
+lebo113|13.1|Biodiversity|Patterns of Biodiversity
+lebo113|13.1.1|How Many Species are There on Earth and How Many in India?|Patterns of Biodiversity
+lebo113|13.1.2|Patterns of Biodiversity|Patterns of Biodiversity
+lebo113|13.1.3|The Importance of Species Diversity to the Ecosystem|Patterns of Biodiversity
+lebo113|13.1.4|Loss of Biodiversity|Loss of Biodiversity
+lebo113|13.2|Biodiversity Conservation|Biodiversity conservation and hotspots
+lebo113|13.2.1|Why Should We Conserve Biodiversity?|Biodiversity conservation and hotspots
+lebo113|13.2.2|How do we Conserve Biodiversity?|Biodiversity conservation and hotspots

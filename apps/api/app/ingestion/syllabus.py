@@ -16,10 +16,11 @@ from app.models import (
     Topic,
 )
 
+from .rankup import stored_copies
 from .textnorm import plain
 
 SUBJECTS = [("physics", "Physics"), ("chemistry", "Chemistry"), ("biology", "Biology")]
-_NOISE = re.compile(r"^(File No\.|Generated from|DFA/|4565948|U-14023|I/38|\d{1,2}\s*$|•\s*$)")
+_NOISE = re.compile(r"^(File No\.|Generated from|DFA/|\d{6,}|[A-Z]-\d{5}|I/\d+|\d{1,3}\s*$|•\s*$)")  # stamps of the e-office system and page numbers
 _UNIT = re.compile(r"^UNITS?\s*(\d+|I)\s*:\s*(.*)$")
 
 
@@ -99,6 +100,7 @@ def load_version(db: Session, spec_path: Path, pdf: Path, document_id: uuid.UUID
         db.add(v)
     v.title, v.exam_year, v.pattern = spec["title"], spec["exam_year"], spec["pattern"]
     v.issued_on, v.reference = date.fromisoformat(spec["issued_on"]), spec["reference"]
+    v.excluded_questions = spec.get("excluded_questions", {})
     v.document_id = document_id or v.document_id
     db.flush()
 
@@ -128,7 +130,9 @@ def load_version(db: Session, spec_path: Path, pdf: Path, document_id: uuid.UUID
     for e in spec["exclusions"]:
         ids = [chapters[tuple(k.split("/"))].id for k in e["chapters"]]
         db.add(SyllabusExclusion(version_id=v.id, label=e["label"], chapter_ids=ids, pattern=e["pattern"], absent_terms=e["absent"]))
-    activate(db, v)
+    newer = db.scalar(select(SyllabusVersion.id).where(SyllabusVersion.is_active, SyllabusVersion.exam_year > v.exam_year))
+    if newer is None:  # loading an old syllabus again must not take the place of a later one
+        activate(db, v)
     return v
 
 
@@ -160,6 +164,8 @@ class EligibilityChecker:
                 )
             )
         }
+        self.by_name = {pid: label for label, pids in version.excluded_questions.items() for pid in pids}
+        self.by_name |= {copy: self.by_name[past] for copy, past in stored_copies().items() if past in self.by_name}
         self.rules = [
             (e.label, set(e.chapter_ids), re.compile(e.pattern, re.I))
             for e in db.scalars(
@@ -167,12 +173,14 @@ class EligibilityChecker:
             )
         ]
 
-    def check(self, chapter_id: int, topic_id: int | None, stem: str, options: list[str]) -> tuple[bool, str]:
+    def check(self, chapter_id: int, topic_id: int | None, stem: str, options: list[str], public_id: str = "") -> tuple[bool, str]:
         included, note = self.chapters.get(chapter_id, (False, "Chapter is not mapped to this syllabus"))
         if not included:
             return False, note or "Chapter is not in this syllabus"
         if topic_id in self.dropped_topics:
             return False, self.dropped_topics[topic_id] or "Topic is not in this syllabus"
+        if label := self.by_name.get(public_id):
+            return False, f"{label}: not in the {self.version.code.replace('_', ' ')} syllabus"
         text = stem + " " + " ".join(options)
         text += " " + plain(text)
         for label, chapters, rx in self.rules:
@@ -195,7 +203,7 @@ def remap_eligibility(db: Session, version: SyllabusVersion, questions: list[Que
         )
     n = 0
     for q in qs:
-        ok, why = checker.check(q.chapter_id, q.topic_id, q.stem, [o.text for o in q.options])
+        ok, why = checker.check(q.chapter_id, q.topic_id, q.stem, [o.text for o in q.options], q.public_id)
         n += ok
         db.add(QuestionEligibility(question_id=q.id, version_id=version.id, eligible=ok, reason=why))
     db.flush()

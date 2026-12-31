@@ -16,6 +16,7 @@ class ScriptedLLM:
     def __init__(self):
         self.usage, self.n, self.calls = Usage(), itertools.count(), []
         self.answers: dict[str, str] = {}
+        self.problems: list[list[P.Problem]] = []  # what each reading of an explanation finds
         self.draft_filter = lambda i, d: d  # change or break draft number i
         self.solver_filter = lambda i, s: s
         self.score_filter = lambda i, s: s
@@ -62,6 +63,8 @@ class ScriptedLLM:
         if schema is P.Explanation:
             key = re.search(r"Answer key: ([A-D])", user).group(1)
             return P.Explanation(concept="c", steps="s", why_others_are_wrong="w", my_answer=key, agrees_with_key=True)
+        if schema is P.Check:
+            return P.Check(checks="all right", options=[], problems=self.problems.pop(0) if self.problems else [])
         raise LLMBadOutput(schema.__name__)
 
     def text(self, system, messages, temperature=0.3):

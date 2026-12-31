@@ -6,7 +6,7 @@ from sqlalchemy import func, select
 from app.agents import pattern
 from app.core.security import DB, CurrentUser
 from app.models import (
-    Chapter, Question, QuestionEligibility, Subject, SyllabusExclusion, SyllabusTopic, SyllabusUnit, SyllabusVersion, Topic,
+    Chapter, Document, KnowledgeChunk, Question, QuestionEligibility, Subject, SyllabusExclusion, SyllabusTopic, SyllabusUnit, SyllabusVersion, Topic,
 )
 from app.services.tutor import active_version
 
@@ -98,7 +98,8 @@ def chapters(user: CurrentUser, db: DB, subject: str | None = None, version_id: 
         q = q.where(SyllabusTopic.included)
     return [
         {"id": c.id, "name": c.name, "slug": c.slug, "subject": c.subject.code, "section": c.section, "class_level": c.class_level,
-         "included": inc, "pyq_count": counts.get(c.id, {}).get("pyq", 0), "ai_count": counts.get(c.id, {}).get("ai", 0)}
+         "included": inc, "pyq_count": counts.get(c.id, {}).get("pyq", 0),
+         "bank_count": counts.get(c.id, {}).get("bank", 0), "ai_count": counts.get(c.id, {}).get("ai", 0)}
         for c, inc in db.execute(q).unique()
     ]  # fmt: skip
 
@@ -106,17 +107,56 @@ def chapters(user: CurrentUser, db: DB, subject: str | None = None, version_id: 
 @router.get("/topics")
 def topics(chapter_id: int, user: CurrentUser, db: DB, version_id: uuid.UUID | None = None) -> list[dict]:
     v = pick_version(db, version_id)
-    n = dict(db.execute(
-        select(Question.topic_id, func.count()).join(QuestionEligibility, QuestionEligibility.question_id == Question.id)
+    n = {t: (every, bank) for t, every, bank in db.execute(
+        select(Question.topic_id, func.count(), func.count().filter(Question.origin == "bank")).join(QuestionEligibility, QuestionEligibility.question_id == Question.id)
         .where(Question.chapter_id == chapter_id, QuestionEligibility.version_id == v.id, QuestionEligibility.eligible,
                Question.status == "approved", Question.verified, Question.deleted_at.is_(None), Question.duplicate_of.is_(None))
         .group_by(Question.topic_id)
-    ).all())  # fmt: skip
+    )}  # fmt: skip
     rows = db.execute(
         select(Topic, SyllabusTopic.included, SyllabusTopic.note).join(SyllabusTopic, SyllabusTopic.topic_id == Topic.id)
         .where(Topic.chapter_id == chapter_id, SyllabusTopic.version_id == v.id).order_by(Topic.position)
     )  # fmt: skip
-    return [{"id": t.id, "name": t.name, "included": inc, "note": note, "question_count": n.get(t.id, 0)} for t, inc, note in rows]
+    return [{"id": t.id, "name": t.name, "included": inc, "note": note, "question_count": n.get(t.id, (0, 0))[0], "bank_count": n.get(t.id, (0, 0))[1]} for t, inc, note in rows]
+
+
+@router.get("/question-bank")
+def question_bank(user: CurrentUser, db: DB) -> list[dict]:
+    """The coaching question bank by syllabus chapter, with the syllabus unit, the NCERT chapters and the formula sheets that cover each."""
+    v = active_version(db)
+    ok = QuestionEligibility.eligible
+    counts = {cid: n for cid, *n in db.execute(
+        select(Question.chapter_id, func.count(), func.count().filter(ok & Question.verified & Question.duplicate_of.is_(None)),
+               func.count().filter(ok & Question.duplicate_of.is_not(None)), func.count().filter(~ok),
+               func.count().filter(ok & ~Question.verified & Question.duplicate_of.is_(None)))
+        .join(QuestionEligibility, (QuestionEligibility.question_id == Question.id) & (QuestionEligibility.version_id == v.id))
+        .where(Question.origin == "bank", Question.status == "approved", Question.deleted_at.is_(None))
+        .group_by(Question.chapter_id)
+    )}  # fmt: skip
+    found = db.scalars(select(Chapter).join(Subject, Subject.id == Chapter.subject_id).where(Chapter.id.in_(counts)).order_by(Subject.position, Chapter.position)).unique()
+    units = {cid: {"number": n, "title": t} for cid, n, t in db.execute(
+        select(SyllabusTopic.chapter_id, SyllabusUnit.number, SyllabusUnit.title).join(SyllabusUnit, SyllabusUnit.id == SyllabusTopic.unit_id)
+        .where(SyllabusTopic.version_id == v.id, SyllabusTopic.topic_id.is_(None))
+    )}  # fmt: skip
+    ref = Question.reference
+    books: dict[int, list[str]] = {}
+    taught = db.execute(
+        select(Question.chapter_id, ref["book"].astext, ref["chapter"].astext, ref["title"].astext).distinct()
+        .where(Question.origin == "bank", ref["kind"].astext == "book", Question.deleted_at.is_(None))
+    ).all()  # fmt: skip
+    for cid, book, n, title in sorted(taught, key=lambda r: (r[1], int(r[2]) if r[2].isdigit() else 0, r[3])):
+        books.setdefault(cid, []).append(f"{book}, ch. {n} {title}")
+    sheets: dict[int, list[str]] = {}
+    for cid, title in db.execute(
+        select(KnowledgeChunk.chapter_id, Document.title).join(Document, Document.id == KnowledgeChunk.document_id)
+        .where(Document.kind == "formula_sheet", Document.deleted_at.is_(None), KnowledgeChunk.in_syllabus).distinct().order_by(Document.title)
+    ):  # fmt: skip
+        sheets.setdefault(cid, []).append(title)
+    return [
+        {"id": c.id, "name": c.name, "subject": c.subject.code, "unit": units.get(c.id), "books": books.get(c.id, []), "sheets": sheets.get(c.id, []),
+         "questions": n, "usable": usable, "repeats": repeats, "outside": outside, "unverified": unverified}
+        for c in found for n, usable, repeats, outside, unverified in (counts[c.id],)
+    ]  # fmt: skip
 
 
 @router.get("/papers")

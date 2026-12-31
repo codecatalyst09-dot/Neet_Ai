@@ -1,16 +1,19 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, Check, CloudOff, Flag, Keyboard, LayoutGrid, Loader2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, CircleAlert, CloudOff, Flag, Keyboard, LayoutGrid, Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSWRConfig } from "swr";
 import type { Attempt, Letter, SavedResponse, SubjectCode } from "@neet/shared-types";
+import { GuardCover, useGuard, useNoCopy } from "@/components/exam/guard";
 import { Legend, Palette } from "@/components/exam/palette";
-import { Options, Original, Stem } from "@/components/question";
+import { Options, Place, Stem } from "@/components/question";
+import { ReportDialog } from "@/components/report";
 import { Badge, Button, Dialog } from "@/components/ui";
 import { toast } from "@/components/ui/toast";
 import { AnswerQueue, type SaveState } from "@/lib/answer-queue";
 import { api, ApiError, messageOf } from "@/lib/api";
+import { closeFullScreen } from "@/lib/full-screen";
 import { remaining, STATUS_ORDER, STATUS, statusOf, type Status } from "@/lib/exam-status";
 import { clock, cn, SUBJECT_ORDER, SUBJECTS } from "@/lib/utils";
 
@@ -27,6 +30,7 @@ export function Exam({ attempt }: { attempt: Attempt }) {
   const qs = attempt.questions;
   const visitedKey = `exam:${attempt.id}:visited`;
   const placeKey = `exam:${attempt.id}:at`;
+  const warningsKey = `exam:${attempt.id}:warnings`;
   const [offset] = useState(() => Date.parse(attempt.server_time) - Date.now());
   const [at, setAt] = useState(() => {
     const saved = Number(localStorage.getItem(placeKey));
@@ -35,25 +39,36 @@ export function Exam({ attempt }: { attempt: Attempt }) {
   const [visited, setVisited] = useState(() => readSet(visitedKey).add(qs[at].id));
   const [save, setSave] = useState<{ state: SaveState; waiting: number }>({ state: "saved", waiting: 0 });
   const [left, setLeft] = useState(() => remaining(attempt.deadline_at, offset));
-  const [dialog, setDialog] = useState<"submit" | "keys" | "original" | null>(null);
+  const [dialog, setDialog] = useState<"submit" | "keys" | "report" | null>(null);
   const [showPalette, setShowPalette] = useState(false);
+  const [reported, setReported] = useState<ReadonlySet<string>>(new Set());
   const [submitting, setSubmitting] = useState(false);
   const finishing = useRef(false);
+  const stopped = useRef(false); // the last warning was given: only submitting is left
+  const covered = useRef(false);
   const enteredAt = useRef(0);
   const heading = useRef<HTMLHeadingElement>(null);
 
   const finish = useCallback(() => {
-    for (const k of [visitedKey, placeKey]) localStorage.removeItem(k);
+    finishing.current = true;
+    for (const k of [visitedKey, placeKey, warningsKey]) localStorage.removeItem(k);
+    closeFullScreen();
     void mutate((k) => typeof k === "string" && k !== "/auth/me", undefined, { revalidate: false });
     router.replace(`/results/${attempt.id}`);
-  }, [attempt.id, mutate, placeKey, router, visitedKey]);
+  }, [attempt.id, mutate, placeKey, router, visitedKey, warningsKey]);
 
   const [closed, setClosed] = useState(false);
   useEffect(() => { if (closed) finish(); }, [closed, finish]);
   const [queue] = useState(() => new AnswerQueue({
     storage: localStorage,
     key: `exam:${attempt.id}:queue`,
-    send: (question_id, change) => api(`/attempts/${attempt.id}/answer`, { json: { question_id, ...change, time_spent_seconds: Math.round(change.time_spent_seconds) } }),
+    send: async (question_id, { path, ...change }) => {
+      const json = { question_id, ...change, time_spent_seconds: Math.round(change.time_spent_seconds) };
+      try { await api(`/attempts/${attempt.id}/answer`, { json: path ? { ...json, path } : json }); } catch (e) {
+        if (!path || !(e instanceof ApiError) || e.status !== 422) throw e;
+        await api(`/attempts/${attempt.id}/answer`, { json }); // an answer must never be lost for the sake of its history
+      }
+    },
     onState: (state, waiting) => setSave({ state, waiting }),
     onClosed: () => setClosed(true),
     onRejected: (m) => toast.fail(m),
@@ -68,7 +83,7 @@ export function Exam({ attempt }: { attempt: Attempt }) {
     const now = performance.now();
     const s = (now - enteredAt.current) / 1000;
     enteredAt.current = now;
-    return s;
+    return covered.current ? 0 : s; // nobody can read a covered question
   }, []);
 
   const change = useCallback((id: string, patch: Partial<SavedResponse>) => {
@@ -107,13 +122,14 @@ export function Exam({ attempt }: { attempt: Attempt }) {
       try {
         await queue.flush();
         if (queue.unsent().length) throw new ApiError("Some answers are not saved yet because the connection is down. They are kept on this device; try again when you are back online.", 0);
-        await api(`/mock-tests/${attempt.test_id}/submit`, { method: "POST" });
+        if (stopped.current) await api(`/attempts/${attempt.id}/warnings`, { json: { count: attempt.max_warnings } });
+        else await api(`/mock-tests/${attempt.test_id}/submit`, { method: "POST" });
         queue.forget();
         finish();
         return;
       } catch (e) {
-        // when time is up the server submits by itself, so keep trying quietly to reach it
-        if (remaining(attempt.deadline_at, offset) === 0 && tries < 40 && e instanceof ApiError && (e.status === 0 || e.status >= 500)) {
+        // when time is up the server submits by itself, so keep trying quietly to reach it; the same after the last warning
+        if ((stopped.current || remaining(attempt.deadline_at, offset) === 0) && tries < 40 && e instanceof ApiError && (e.status === 0 || e.status >= 500)) {
           await new Promise((ok) => setTimeout(ok, 3000));
           continue;
         }
@@ -123,10 +139,11 @@ export function Exam({ attempt }: { attempt: Attempt }) {
         return;
       }
     }
-  }, [at, attempt.deadline_at, attempt.test_id, finish, leave, offset, qs, queue]);
+  }, [at, attempt.deadline_at, attempt.id, attempt.max_warnings, attempt.test_id, finish, leave, offset, qs, queue]);
 
   useEffect(() => {
     enteredAt.current = performance.now();
+    queue.takeOver();
     void queue.flush();
     const online = () => void queue.flush();
     window.addEventListener("online", online);
@@ -135,6 +152,17 @@ export function Exam({ attempt }: { attempt: Attempt }) {
 
   const submitRef = useRef(submit);
   useEffect(() => { submitRef.current = submit; }, [submit]);
+
+  const guard = useGuard({
+    storageKey: warningsKey, initial: attempt.warnings, max: attempt.max_warnings, finishedRef: finishing,
+    onCover: (on) => { if (on) leave(q.id); covered.current = on; enteredAt.current = performance.now(); },
+    onLimit: () => { stopped.current = true; void submitRef.current(); },
+    send: async (count) => {
+      const a = await api<{ status: Attempt["status"] }>(`/attempts/${attempt.id}/warnings`, { json: { count } });
+      if (a.status !== "in_progress") setClosed(true);
+    },
+  });
+  useNoCopy();
   useEffect(() => {
     const tick = () => {
       const ms = remaining(attempt.deadline_at, offset);
@@ -161,7 +189,7 @@ export function Exam({ attempt }: { attempt: Attempt }) {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (dialog || submitting || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (dialog || submitting || guard.cover || e.ctrlKey || e.metaKey || e.altKey) return;
       const radio = (e.target as HTMLElement).getAttribute?.("role") === "radio";
       const letter = LETTERS["1234".indexOf(e.key)] ?? LETTERS.find((l) => l === e.key.toUpperCase());
       if (letter) change(q.id, { selected: letter });
@@ -180,7 +208,7 @@ export function Exam({ attempt }: { attempt: Attempt }) {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [at, change, dialog, go, q.id, r.marked_for_review, r.selected, submitting]);
+  }, [at, change, dialog, go, guard.cover, q.id, r.marked_for_review, r.selected, submitting]);
 
   const status = useCallback((id: string) => statusOf(answers[id], visited.has(id)), [answers, visited]);
   const sections = useMemo(() => {
@@ -200,7 +228,7 @@ export function Exam({ attempt }: { attempt: Attempt }) {
   const announce = [1800, 600, 300, 60].includes(seconds) ? `${Math.round(seconds / 60)} minutes left` : "";
 
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div data-exam className="flex min-h-dvh flex-col">
       <header className="sticky top-0 z-20 bg-surface shadow-lift">
         <div className="mx-auto flex h-16 max-w-[90rem] items-center gap-3 px-4">
           <h1 className="min-w-0 flex-1 truncate font-display text-[17px] font-semibold tracking-tight">{attempt.title}</h1>
@@ -235,6 +263,7 @@ export function Exam({ attempt }: { attempt: Attempt }) {
               {r.marked_for_review && <Badge tone="warn"><Flag className="size-3" aria-hidden /> Marked</Badge>}
               <span className="ml-auto text-sm text-muted">+{attempt.marks_correct} / {String(attempt.marks_wrong).replace("-", "−")}</span>
             </div>
+            <Place q={q} className="mb-5" />
             <Stem q={q} />
             <div className="mt-6"><Options key={q.id} q={q} selected={r.selected} onSelect={(l) => change(q.id, { selected: l })} /></div>
             <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
@@ -242,10 +271,10 @@ export function Exam({ attempt }: { attempt: Attempt }) {
                 <input type="checkbox" className="size-4 accent-(--accent)" checked={r.low_confidence} onChange={(e) => change(q.id, { low_confidence: e.target.checked })} />
                 I&apos;m guessing
               </label>
-              {q.original_url && !q.show_original && (
-                <button type="button" className="text-muted underline underline-offset-4 hover:text-ink" onClick={() => setDialog("original")}>See the question as printed</button>
-              )}
-              <button type="button" className="ml-auto hidden items-center gap-1.5 text-muted hover:text-ink sm:inline-flex" onClick={() => setDialog("keys")}>
+              <button type="button" className="inline-flex min-h-8 items-center gap-1.5 text-muted hover:text-ink sm:ml-auto" onClick={() => setDialog("report")}>
+                <CircleAlert className="size-4" aria-hidden /> {reported.has(q.id) ? "Reported" : "Report a mistake"}
+              </button>
+              <button type="button" className="hidden items-center gap-1.5 text-muted hover:text-ink sm:inline-flex" onClick={() => setDialog("keys")}>
                 <Keyboard className="size-4" aria-hidden /> Shortcuts
               </button>
             </div>
@@ -275,7 +304,8 @@ export function Exam({ attempt }: { attempt: Attempt }) {
         </div>
       </footer>
 
-      <Dialog open={dialog === "submit" || submitting} onClose={() => !submitting && setDialog(null)} title={left === 0 ? "Time is up" : "Submit this test?"}
+      <GuardCover guard={guard} submitting={submitting} timeLeft={clock(seconds)} onRetry={() => void submit()} />
+      <Dialog open={!guard.cover && (dialog === "submit" || submitting)} onClose={() => !submitting && setDialog(null)} title={left === 0 ? "Time is up" : "Submit this test?"}
         description={left === 0 ? "Your saved answers are being submitted." : `${clock(seconds)} left. You can't change answers after submitting.`}>
         <dl className="divide-y rounded-lg bg-sunken px-1">
           {[["Answered", answered], ["Unanswered", qs.length - answered], [STATUS.marked, total.marked + total.answered_marked]].map(([k, v]) => (
@@ -295,9 +325,7 @@ export function Exam({ attempt }: { attempt: Attempt }) {
           ))}
         </dl>
       </Dialog>
-      {q.original_url && (
-        <Dialog wide open={dialog === "original"} onClose={() => setDialog(null)} title={`Question ${q.position} as printed`}><Original url={q.original_url} /></Dialog>
-      )}
+      <ReportDialog key={q.id} questionId={q.id} during open={dialog === "report"} onClose={() => setDialog(null)} onSent={() => setReported((s) => new Set(s).add(q.id))} />
     </div>
   );
 }

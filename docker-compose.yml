@@ -4,7 +4,7 @@ name: neet-ai
 
 services:
   postgres:
-    image: postgres:16-alpine
+    image: pgvector/pgvector:pg16 # PostgreSQL 16 with the vector extension, which the search uses
     restart: unless-stopped
     environment:
       POSTGRES_USER: neet
@@ -27,14 +27,6 @@ services:
       timeout: 3s
       retries: 20
 
-  qdrant:
-    image: qdrant/qdrant:v1.21.0 # same minor version as qdrant-client in uv.lock
-    restart: unless-stopped
-    environment:
-      QDRANT__SERVICE__API_KEY: ${QDRANT_API_KEY:?Set QDRANT_API_KEY in .env}
-      QDRANT__TELEMETRY_DISABLED: "true"
-    volumes: [qdrant:/qdrant/storage]
-
   api:
     build: { context: ., dockerfile: apps/api/Dockerfile }
     restart: unless-stopped
@@ -43,13 +35,12 @@ services:
       APP_ENV: production
       DATABASE_URL: postgresql://neet:${POSTGRES_PASSWORD}@postgres:5432/neet
       REDIS_URL: redis://redis:6379/0
-      QDRANT_URL: http://qdrant:6333
-      QDRANT_API_KEY: ${QDRANT_API_KEY}
       DATA_DIR: /data
+      WEB_CONCURRENCY: ${WEB_CONCURRENCY:-2} # server processes: about one for each processor core
       # sent through the web container, which passes on the visitor's address
       FORWARDED_ALLOW_IPS: 172.28.0.0/24
       WEB_ORIGIN: ${WEB_ORIGIN:-http://localhost:3000}
-      STUDENT_PASSWORD: ${STUDENT_PASSWORD:?Set STUDENT_PASSWORD in .env}
+      STUDENT_PASSWORD: ${STUDENT_PASSWORD:-}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Set ADMIN_PASSWORD in .env}
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
     volumes:
@@ -59,11 +50,13 @@ services:
     depends_on:
       postgres: { condition: service_healthy }
       redis: { condition: service_healthy }
-      qdrant: { condition: service_started }
 
   web:
     build: { context: ., dockerfile: apps/web/Dockerfile, args: { API_URL: "http://api:8000" } }
     restart: unless-stopped
+    environment: # for signing in through Neon Auth
+      NEON_AUTH_BASE_URL: ${NEON_AUTH_BASE_URL:-}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
     ports: ["127.0.0.1:${WEB_PORT:-3000}:3000"] # this machine only; the public door is Caddy
     depends_on:
       api: { condition: service_healthy }
@@ -86,6 +79,5 @@ networks:
 
 volumes:
   postgres:
-  qdrant:
   data:
   caddy:

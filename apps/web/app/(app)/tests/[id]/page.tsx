@@ -8,6 +8,7 @@ import { CreateTestButton } from "@/components/create-test";
 import { Badge, Button, ButtonLink, Failed, Loading, Meter, PageHeader, Panel, PanelTitle } from "@/components/ui";
 import { toast } from "@/components/ui/toast";
 import { api, messageOf, useApi } from "@/lib/api";
+import { closeFullScreen, openFullScreen } from "@/lib/full-screen";
 import { duration, KINDS, pct, SUBJECT_ORDER, SUBJECTS, TYPES, when } from "@/lib/utils";
 
 export default function TestPage() {
@@ -22,10 +23,11 @@ export default function TestPage() {
 
   async function start() {
     setBusy(true);
+    void openFullScreen(); // before anything is awaited: browsers allow it only as part of the click
     try {
       const a = await api<{ attempt_id: string }>(`/mock-tests/${id}/start`, { method: "POST" });
       router.push(`/exam/${a.attempt_id}`);
-    } catch (e) { toast.fail(messageOf(e)); setBusy(false); }
+    } catch (e) { closeFullScreen(); toast.fail(messageOf(e)); setBusy(false); }
   }
 
   if (t.status === "generating")
@@ -69,7 +71,7 @@ export default function TestPage() {
             {SUBJECT_ORDER.filter((s) => c.by_subject?.[s]).map((s) => <Badge key={s}><span className="size-2 rounded-full" style={{ background: SUBJECTS[s].color }} aria-hidden />{SUBJECTS[s].name} {c.by_subject![s]}</Badge>)}
           </div>
           <p className="mt-4 text-muted">
-            Every question is from a past paper and inside the current syllabus.
+            {!c.bank ? "Every question is from a past paper" : !c.pyq ? "Every question is from the question bank" : `${c.pyq} questions are from past papers and ${c.bank} from the question bank, all`}{!c.bank || !c.pyq ? " and" : ""} inside the current syllabus.
             {c.by_type && ` ${(Object.keys(TYPES) as QuestionType[]).filter((k) => c.by_type![k]).map((k) => `${TYPES[k]} ${c.by_type![k]}`).join(", ")}.`}
           </p>
           <h2 className="mt-7 text-[17px] font-semibold">Before you start</h2>
@@ -77,6 +79,8 @@ export default function TestPage() {
             <li>Right answer +{t.marks_correct}, wrong answer −{Math.abs(t.marks_wrong)}, blank 0.</li>
             <li>The clock keeps running if you close the page. Come back any time before it ends to continue.</li>
             <li>Answers save as you choose them. At zero the test submits itself.</li>
+            <li>The test opens in full screen. Leaving full screen, switching to another window or minimising it gives a warning. At the 3rd warning the test submits itself.</li>
+            <li>Questions can&apos;t be copied during the test.</li>
             <li>Solutions and explanations open after you submit.</li>
           </ul>
         </Panel>

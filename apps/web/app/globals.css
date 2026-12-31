@@ -151,6 +151,11 @@
   }
 }
 
+/* During a test nothing can be selected or printed, except what the student types. */
+body:has([data-exam]) { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+body:has([data-exam]) :is(input, textarea) { -webkit-user-select: text; user-select: text; }
+@media print { body:has([data-exam]) { display: none; } }
+
 /* The first frame of the landing page's answer sheet, exactly where hero-sheet.tsx draws it. */
 .hero-stage { container-type: size; }
 .hero-poster { --w: max(102cqw, 102cqh * 16 / 9); --text: 455px; position: absolute; width: var(--w); max-width: none; aspect-ratio: 16 / 9;

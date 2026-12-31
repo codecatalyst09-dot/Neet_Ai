@@ -5,6 +5,9 @@ export type Letter = "A" | "B" | "C" | "D";
 export type Difficulty = "easy" | "medium" | "hard";
 export type TestKind = "full" | "subject" | "chapter" | "topic" | "pyq" | "custom" | "adaptive";
 export type TestSource = "pyq" | "ai" | "mixed";
+/** Which stored questions a test draws on: past papers, the coaching question bank, or both. */
+export type Collection = "all" | "past" | "bank";
+export type Origin = "pyq" | "bank" | "ai";
 export type QuestionType = "conceptual" | "numerical" | "statements" | "match" | "assertion_reason" | "diagram";
 export type QuestionStatus = "approved" | "pending" | "rejected";
 
@@ -15,6 +18,13 @@ export interface User {
   full_name: string;
   target_year: number | null;
   target_score: number | null;
+  has_password: boolean;
+  verified: boolean; // signs in through Neon Auth, which has checked the address
+}
+
+/** What works on this server. */
+export interface SignInOptions {
+  neon: boolean; // Neon Auth: mailed codes, password reset and Google
 }
 
 export interface Pattern {
@@ -60,7 +70,23 @@ export interface Chapter {
   class_level: number;
   included: boolean;
   pyq_count: number;
+  bank_count: number;
   ai_count: number;
+}
+
+/** One chapter of the coaching question bank, with where the syllabus and the books cover it. */
+export interface BankChapter {
+  id: number;
+  name: string;
+  subject: SubjectCode;
+  unit: { number: number; title: string } | null;
+  books: string[];
+  sheets: string[];
+  questions: number;
+  usable: number;
+  repeats: number;
+  outside: number;
+  unverified: number;
 }
 
 export interface Topic {
@@ -69,6 +95,8 @@ export interface Topic {
   included: boolean;
   note: string;
   question_count: number;
+  /** how many of them are from the question bank */
+  bank_count: number;
 }
 
 export interface Paper {
@@ -97,6 +125,7 @@ export interface PaperPattern {
 export interface TestConfig {
   kind: TestKind;
   source?: TestSource;
+  collection?: Collection;
   paper?: Pick<Paper, "exam" | "year" | "paper_code">;
   subjects?: SubjectCode[];
   chapter_ids?: number[];
@@ -136,6 +165,7 @@ export interface MockTest {
   max_score: number;
   composition: {
     pyq?: number;
+    bank?: number;
     ai?: number;
     ai_shortfall_filled_with_pyq?: number;
     by_subject?: Partial<Record<SubjectCode, number>>;
@@ -159,9 +189,12 @@ export interface QuestionView {
   options: { label: Letter; text: string; figures: string[] }[];
   figures: string[];
   type: string;
-  origin: "pyq" | "ai";
-  show_original: boolean;
-  original_url: string | null;
+  origin: Origin;
+  chapter: string;
+  /** Null during a test when the topic's name would point at an option. */
+  topic: string | null;
+  /** Where the NCERT books teach it, or the official syllabus unit when they do not. */
+  reference: { kind: "book" | "syllabus"; label: string; heading: string | null } | null;
 }
 
 export interface ExamQuestion extends QuestionView {
@@ -189,6 +222,8 @@ export interface Attempt {
   marks_wrong: number;
   questions: ExamQuestion[];
   responses: Record<string, SavedResponse>;
+  warnings: number;
+  max_warnings: number;
 }
 
 export interface Bucket {
@@ -225,6 +260,7 @@ export interface AttemptResult {
   submitted_at: string;
   marks_correct: number;
   marks_wrong: number;
+  stopped_by_warnings: boolean;
   breakdown: Record<"subject" | "section" | "chapter" | "topic" | "difficulty" | "type", Record<string, Bucket>> & {
     pace: Record<PaceKey, { count: number; correct: number }>;
   };
@@ -242,7 +278,7 @@ export interface Citation {
   page: number | null;
   url: string | null;
   chapter: string;
-  origin: "pyq" | "ai" | null;
+  origin: Origin | null;
 }
 
 export interface ReviewQuestion extends QuestionView {
@@ -271,8 +307,109 @@ export interface AnalysedQuestion extends ReviewQuestion {
   marks: number;
   time_spent_seconds: number;
   answer_changes: number;
+  /** every choice in order, "-" for a cleared answer; empty when it was not recorded */
+  answer_path?: string;
   marked_for_review: boolean;
   low_confidence: boolean;
+  report?: MyReport | null;
+}
+
+export type ReportKind = "answer" | "text" | "figure" | "place" | "syllabus" | "other";
+export type ReportStatus = "open" | "fixed" | "dismissed";
+
+/** The student's own newest report on a question. */
+export interface MyReport {
+  kind: ReportKind;
+  note: string;
+  status: ReportStatus;
+  reply: string;
+  created_at: string;
+}
+
+export interface Mistake {
+  reason: "wrong" | "guessed";
+  /** 0 to 3: the next gap is 1, 3, 7 or 21 days */
+  step: number;
+  missed: number;
+  due_at: string;
+  learned_at: string | null;
+  added_at: string;
+  ready: boolean;
+}
+
+export interface NotebookSummary {
+  due: number;
+  waiting: number;
+  learned: number;
+  next_due_at: string | null;
+}
+
+export interface NotebookCard extends QuestionView {
+  subject: SubjectCode;
+  mistake: Mistake;
+}
+
+/** One answered notebook question: now with its key. */
+export interface NotebookResult extends ReviewQuestion {
+  selected: Letter | null;
+  is_correct: boolean;
+  low_confidence: boolean;
+  time_spent_seconds: number;
+  mistake: Mistake;
+  report: MyReport | null;
+}
+
+export interface StudyChapter {
+  chapter_id: number;
+  chapter: string;
+  subject: SubjectCode;
+  /** marks this chapter is likely to cost in one full paper */
+  marks_per_paper: number;
+  marks_lost: number;
+  questions: number;
+  wrong: number;
+  skipped: number;
+  expected_questions: number;
+  read: {
+    kind: "book" | "syllabus";
+    book: string;
+    chapter: number;
+    title: string;
+    section: string;
+    heading: string | null;
+    first_page: number | null;
+    last_page: number | null;
+    marks: number;
+  }[];
+  config: TestConfig;
+}
+
+/** Lists hold question ids. */
+export interface AttemptTiming {
+  pace_seconds: number;
+  slow_over: number;
+  rushed_under: number;
+  slow: string[];
+  slow_seconds: number;
+  slow_right: number;
+  rushed: string[];
+  rushed_marks: number;
+  changed_to_wrong: string[];
+  changed_to_wrong_marks: number;
+  changed_to_right: string[];
+  changed_to_right_marks: number;
+  unopened: number;
+  changes_not_recorded: number;
+}
+
+export interface TimeAnalysis {
+  subjects: ({ subject: SubjectCode } & Record<
+    | "answered" | "slow" | "slow_right" | "slow_seconds" | "rushed" | "rushed_marks"
+    | "changed_to_wrong" | "changed_to_wrong_marks" | "changed_to_right" | "changed_to_right_marks",
+    number
+  >)[];
+  slow_chapters: { chapter_id: number; chapter: string; subject: SubjectCode; questions: number; seconds: number }[];
+  changes_not_recorded: number;
 }
 
 export interface Recommendation {
@@ -284,6 +421,7 @@ export interface Recommendation {
 export interface Analysis {
   result: AttemptResult;
   questions: AnalysedQuestion[];
+  timing?: AttemptTiming;
   recommendations: Recommendation[];
 }
 
@@ -364,7 +502,7 @@ export interface Explanation {
 
 // ---------------------------------------------------------------- admin
 
-export type DocumentKind = "question_paper" | "answer_key" | "syllabus" | "ncert" | "official_notice";
+export type DocumentKind = "question_paper" | "answer_key" | "syllabus" | "ncert" | "official_notice" | "question_bank" | "formula_sheet";
 export type JobStatus = "queued" | "running" | "succeeded" | "failed";
 
 export interface AdminDocument {
@@ -403,6 +541,9 @@ export interface IngestionJob {
 }
 
 export interface AdminQuestion extends ReviewQuestion {
+  /** The page could not be read reliably, and nobody has compared the text with it yet. */
+  show_original: boolean;
+  original_url: string | null;
   status: QuestionStatus;
   exam: string;
   year: number | null;
@@ -419,15 +560,18 @@ export interface AdminQuestion extends ReviewQuestion {
 
 export interface Overview {
   questions: Record<
-    "total" | "approved" | "pending" | "rejected" | "pyq" | "ai" | "duplicates" | "unverified" | "shown_as_picture" | "eligible",
+    "total" | "approved" | "pending" | "rejected" | "pyq" | "ai" | "duplicates" | "unverified" | "text_unchecked" | "eligible",
     number
   >;
   by_subject: { subject: SubjectCode; difficulty: Difficulty; count: number }[];
   documents: Partial<Record<DocumentKind, number>>;
   ncert_passages: number;
+  formula_passages: number;
   jobs: Partial<Record<JobStatus, number>>;
   users: number;
   tests_finished: number;
+  /** questions with an open report */
+  reported?: number;
   syllabus: string | null;
   model_available: boolean;
 }
@@ -438,7 +582,12 @@ export interface AdminFeatures {
 }
 
 export interface PublicStats {
-  questions: number;
+  total: number; // every question read from the papers and banks, repeats included
+  questions: number; // different questions a test can use: verified and inside the active syllabus
+  from_papers: number;
+  from_banks: number;
+  with_book: number; // of those, how many name their NCERT section
+  formula_sheets: number;
   papers: number;
   first_year: number | null;
   last_year: number | null;
@@ -446,7 +595,48 @@ export interface PublicStats {
   syllabus: string | null;
 }
 
+export interface ReportedQuestion {
+  question: AdminQuestion;
+  reports: { id: string; kind: ReportKind; note: string; created_at: string; reply: string; closed_at: string | null }[];
+}
+
+export interface BookSection {
+  id: string;
+  label: string;
+  heading: string;
+  topics: string[];
+}
+
+/** One unit that differs from the previous official text. */
+export interface SyllabusChange {
+  id: number;
+  status: "changed" | "new" | "gone";
+  subject: SubjectCode;
+  number: number;
+  title: string;
+  removed: string[];
+  added: string[];
+  topics: { entry_id: number; name: string; left_out: boolean }[];
+  rules: { id: number; label: string }[];
+  back: (
+    | { type: "rule" | "topic" | "chapter"; id: number; label: string }
+    | { type: "named"; label: string; questions: string[]; allowed: boolean }
+  )[];
+  checked: boolean;
+}
+
+export interface SyllabusEffect {
+  compared_with: string | null;
+  leaving: EffectSide;
+  coming: EffectSide;
+}
+export interface EffectSide {
+  total: number;
+  groups: { reason: string; count: number; examples: { public_id: string; chapter: string; stem: string }[] }[];
+}
+
 export interface SyllabusRules {
+  review?: SyllabusChange[];
   eligible: number;
   ineligible: number;
   exclusions: { id: number; label: string; chapter_ids: number[]; is_enabled: boolean }[];
@@ -468,6 +658,9 @@ export interface AdminUser {
   full_name: string;
   role: User["role"];
   is_active: boolean;
+  verified: boolean;
+  email_verified_at: string | null;
+  sign_in_method: "password" | "email" | "google" | null; // the last way they signed in
   last_login_at: string | null;
   tests_finished: number;
 }

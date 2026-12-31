@@ -161,3 +161,11 @@ def test_model_markup_is_brought_to_one_form(raw, fixed):
 def test_arithmetic_from_a_model_is_left_alone():
     r = parse_json('{"reasoning": "a\\\\nB【1】", "answer": "B", "arithmetic": "0.5*2*3**2", "confidence": 90}', Solved)
     assert r.arithmetic == "0.5*2*3**2" and r.reasoning == "a\nB[1]"
+
+
+def test_formulas_left_outside_the_dollar_signs_are_put_inside():
+    from app.ingestion.textnorm import model_markup
+
+    assert model_markup("Mg, Mg^{2+}, Al and Al^{3+} differ.") == "Mg, $Mg^{2+}$, Al and $Al^{3+}$ differ."
+    assert model_markup("in [AlCl(H_{2}O)_{5}]^{2+} (Cl + 5 H_{2}O), so") == "in $[AlCl(H_{2}O)_{5}]^{2+}$ (Cl + 5 $H_{2}O$), so"
+    assert model_markup("**(Na^{+})** and $x_{1}$ + 3") == "**$(Na^{+})$** and $x_{1}$ + 3"

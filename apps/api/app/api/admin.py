@@ -1,4 +1,5 @@
 import uuid
+from pathlib import Path
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile
@@ -11,19 +12,21 @@ from app.core.config import get_settings
 from app.core.limits import rate_limit
 from app.core.security import DB, AdminUser, current_admin
 from app.ingestion.jobs import enqueue, notify
+from app.ingestion import linking, newsyllabus
+from app.ingestion.repair import DAMAGED
 from app.ingestion.syllabus import activate, remap_eligibility
 from app.ingestion.textnorm import content_hash
 from app.models import (
-    AdminAuditLog, AIGenerationLog, AppSetting, Chapter, Document, IngestionJob, KnowledgeChunk, Question, QuestionEligibility,
-    QuestionSource, Result, Subject, SyllabusExclusion, SyllabusTopic, SyllabusUnit, SyllabusVersion, TestAttempt, Topic, User,
+    AdminAuditLog, AIGenerationLog, AppSetting, Chapter, Document, IngestionJob, KnowledgeChunk, MockTest, Question, QuestionEligibility,
+    QuestionSource, Result, Subject, SyllabusExclusion, SyllabusTopic, SyllabusVersion, TestAttempt, Topic, User,
 )
 from app.models.base import utcnow
 from app.rag import index
 from app.schemas.api import (
-    ExclusionPatch, ModelConfigIn, QuestionPatch, SyllabusCloneIn, SyllabusTopicPatch, SyllabusVersionPatch, UrlIngestIn, UserPatch,
+    ExclusionPatch, ModelConfigIn, QuestionPatch, ReportCloseIn, ReviewPatch, SyllabusCloneIn, SyllabusTopicPatch, SyllabusVersionPatch, UrlIngestIn, UserPatch,
 )
-from app.services import exam, uploads
-from app.services.views import admin_view
+from app.services import exam, reports, uploads
+from app.services.views import admin_view, reference_label
 
 router = APIRouter(prefix="/api/admin", tags=["admin"], dependencies=[Depends(current_admin)])
 Page = Annotated[int, Query(ge=1)]
@@ -72,16 +75,17 @@ def overview(db: DB) -> dict:
     ).all()  # fmt: skip
     return {
         "questions": {"total": count(), "approved": count(Question.status == "approved"), "pending": count(Question.status == "pending"),
-                      "rejected": count(Question.status == "rejected"), "pyq": count(Question.origin == "pyq"), "ai": count(Question.origin == "ai"),
+                      "rejected": count(Question.status == "rejected"), "pyq": count(Question.origin == "pyq"), "bank": count(Question.origin == "bank"), "ai": count(Question.origin == "ai"),
                       "duplicates": count(Question.duplicate_of.is_not(None)), "unverified": count(~Question.verified, Question.status == "approved"),
-                      "shown_as_picture": count(Question.show_original), "eligible": eligible},
+                      "text_unchecked": count(Question.show_original), "eligible": eligible},
         "by_subject": [{"subject": s, "difficulty": d, "count": n} for s, d, n in by_subject],
         "documents": dict(db.execute(select(Document.kind, func.count()).where(Document.deleted_at.is_(None)).group_by(Document.kind)).all()),
         "ncert_passages": db.scalar(select(func.count()).select_from(KnowledgeChunk).join(Document).where(Document.kind == "ncert")),
+        "formula_passages": db.scalar(select(func.count()).select_from(KnowledgeChunk).join(Document).where(Document.kind == "formula_sheet")),
         "jobs": dict(db.execute(select(IngestionJob.status, func.count()).group_by(IngestionJob.status)).all()),
         "users": db.scalar(select(func.count()).select_from(User).where(User.deleted_at.is_(None))),
         "tests_finished": db.scalar(select(func.count()).select_from(Result)),
-        "syllabus": v.code if v else None, "model_available": is_configured(),
+        "reported": reports.waiting(db), "syllabus": v.code if v else None, "model_available": is_configured(),
     }  # fmt: skip
 
 
@@ -178,7 +182,7 @@ def from_url(body: UrlIngestIn, admin: AdminUser, db: DB) -> dict:
 
 
 @router.get("/documents")
-def documents(db: DB, kind: Kind | None = None, page: Page = 1, size: Size = 50) -> dict:
+def documents(db: DB, kind: Kind | Literal["question_bank", "formula_sheet"] | None = None, page: Page = 1, size: Size = 50) -> dict:
     q = select(Document).where(Document.deleted_at.is_(None))
     if kind:
         q = q.where(Document.kind == kind)
@@ -220,9 +224,9 @@ def retry(job_id: uuid.UUID, admin: AdminUser, db: DB) -> dict:
 def questions(
     db: DB, q: Annotated[str | None, Query(max_length=200)] = None, subject: str | None = None, chapter_id: int | None = None,
     topic_id: int | None = None, year: int | None = None, exam_name: Annotated[str | None, Query(alias="exam")] = None,
-    status: Literal["approved", "pending", "rejected"] | None = None, origin: Literal["pyq", "ai"] | None = None,
+    status: Literal["approved", "pending", "rejected"] | None = None, origin: Literal["pyq", "bank", "ai"] | None = None,
     difficulty: Literal["easy", "medium", "hard"] | None = None,
-    issue: Literal["unverified", "picture", "duplicate", "out_of_syllabus"] | None = None, page: Page = 1, size: Size = 25,
+    issue: Literal["unverified", "text_unchecked", "duplicate", "out_of_syllabus"] | None = None, page: Page = 1, size: Size = 25,
 ) -> dict:  # fmt: skip
     s = select(Question).where(Question.deleted_at.is_(None))
     if q:
@@ -236,7 +240,7 @@ def questions(
             s = s.where(col == val)
     if issue == "unverified":
         s = s.where(~Question.verified)
-    elif issue == "picture":
+    elif issue == "text_unchecked":
         s = s.where(Question.show_original)
     elif issue == "duplicate":
         s = s.where(Question.duplicate_of.is_not(None))
@@ -275,6 +279,26 @@ def _set_chapter(db: DB, x: Question, body: QuestionPatch) -> None:
         if body.topic_id and (t is None or t.chapter_id != x.chapter_id):
             raise HTTPException(422, "That topic does not belong to the question's chapter")
         x.topic_id = body.topic_id
+    if fields & {"chapter_id", "topic_id", "section_id"}:
+        db.flush()
+        db.refresh(x, ["chapter", "topic"])
+        if body.section_id:
+            ref = next((s["reference"] for s in linking.chapter_sections(db, x.chapter) if s["reference"]["chunk_id"] == str(body.section_id)), None)
+            if ref is None:
+                raise HTTPException(422, "That book section does not teach the question's chapter")
+            x.reference = ref | {"chosen": True}
+        else:  # the old page belonged to the old topic
+            x.reference = linking.reference_for(db, x, db.scalar(select(SyllabusVersion).where(SyllabusVersion.is_active)))
+
+
+@router.get("/chapters/{chapter_id}/sections")
+def chapter_sections(chapter_id: int, db: DB) -> list[dict]:
+    """Book sections that teach a chapter, for correcting a question's reference."""
+    c = db.get(Chapter, chapter_id)
+    if c is None:
+        raise HTTPException(404, "Chapter not found")
+    return [{"id": s["reference"]["chunk_id"], "label": reference_label(s["reference"]), "heading": s["reference"]["heading"], "topics": [t for t in s["topics"] if t]}
+            for s in linking.chapter_sections(db, c)]  # fmt: skip
 
 
 @router.patch("/questions/{question_id}")
@@ -283,11 +307,11 @@ def edit_question(question_id: uuid.UUID, body: QuestionPatch, admin: AdminUser,
     x = db.scalar(select(Question).where(Question.id == question_id, Question.deleted_at.is_(None)).with_for_update(of=Question))
     if x is None:
         raise HTTPException(404, "Question not found")
-    keys = [k for k in body.model_fields_set if k != "options"]
+    keys = list({k for k in body.model_fields_set if k not in ("options", "section_id")} | {"reference", "stem", "solution"})
     before = {k: getattr(x, k) for k in keys} | {"options": {o.label: o.text for o in x.options}}
     old_key = (sorted(x.correct_answers), x.scoring)
     _set_chapter(db, x, body)
-    for k in ("stem", "difficulty", "status", "solution", "show_original", "verified", "scoring"):
+    for k in ("stem", "difficulty", "status", "solution", "verified", "scoring"):
         if k in body.model_fields_set and (k == "solution" or getattr(body, k) is not None):
             setattr(x, k, getattr(body, k))
     if "difficulty" in body.model_fields_set:
@@ -297,6 +321,9 @@ def edit_question(question_id: uuid.UUID, body: QuestionPatch, admin: AdminUser,
     for o in x.options:
         if body.options and o.label in body.options:
             o.text = body.options[o.label]
+    texts = {o.label: o.text for o in x.options}
+    if "solution" not in body.model_fields_set and x.solution_source != "admin" and (x.stem != before["stem"] or texts != before["options"]):
+        x.solution = x.solution_source = None  # the AI explained the old wording
     if body.correct_answers is not None:
         x.correct_answers, x.answer_source = sorted(set(body.correct_answers)), "admin"
         if "scoring" not in body.model_fields_set:
@@ -308,9 +335,12 @@ def edit_question(question_id: uuid.UUID, body: QuestionPatch, admin: AdminUser,
     if body.status == "approved":
         if x.scoring == "dropped" and x.answer_source == "missing":
             raise HTTPException(422, "Set the correct answer before approving this question")
-        if not x.show_original and any(not o.text.strip() and not any(f["slot"] == o.label for f in x.figures) for o in x.options):
+        if any(not o.text.strip() and not any(f["slot"] == o.label for f in x.figures) for o in x.options):
             raise HTTPException(422, "Every option needs text or a picture before approval")
         x.verified = body.verified if body.verified is not None else True
+        x.show_original = False  # the administrator has compared the text with the page
+        if x.verified and x.answer_source == DAMAGED:
+            x.answer_source = "admin"
         if x.quality:
             x.quality = x.quality | {"human_review": "approved"}
     elif body.status == "rejected" and x.quality:
@@ -343,6 +373,30 @@ def delete_question(question_id: uuid.UUID, admin: AdminUser, db: DB) -> None:
     db.commit()
 
 
+# ------------------------------------------------------------------ mistakes reported by students
+
+
+@router.get("/reports")
+def reported(db: DB, status: Literal["open", "fixed", "dismissed"] = "open", page: Page = 1, size: Size = 20) -> dict:
+    """Questions with reports, the most reported first. Who reported it is not shown."""
+    rows, total = reports.grouped(db, status, page, size)
+    return {"items": [{"question": with_eligibility(db, q), "reports": [
+        {"id": str(r.id), "kind": r.kind, "note": r.note, "created_at": r.created_at, "reply": r.reply, "closed_at": r.closed_at} for r in rs]} for q, rs in rows],
+        "total": total, "page": page, "size": size}  # fmt: skip
+
+
+@router.post("/questions/{question_id}/reports/close")
+def close_reports(question_id: uuid.UUID, body: ReportCloseIn, admin: AdminUser, db: DB) -> dict:
+    """Close every open report on a question. The reply is shown to the students who reported it."""
+    x = db.get(Question, question_id)
+    if x is None:
+        raise HTTPException(404, "Question not found")
+    n = reports.close(db, admin.id, question_id, body.status, body.reply.strip())
+    audit(db, admin, "close reports", "question", x.public_id, status=body.status, reports=n, reply=body.reply.strip())
+    db.commit()
+    return {"closed": n}
+
+
 # ------------------------------------------------------------------ syllabus
 
 
@@ -362,7 +416,7 @@ def rules(version_id: uuid.UUID, db: DB) -> dict:
         .where(SyllabusTopic.version_id == v.id).order_by(Chapter.position, Topic.position.nulls_first())
     ).unique()  # fmt: skip
     return {
-        "eligible": n.get(True, 0), "ineligible": n.get(False, 0),
+        "eligible": n.get(True, 0), "ineligible": n.get(False, 0), "review": v.review,
         "exclusions": [{"id": e.id, "label": e.label, "chapter_ids": e.chapter_ids, "is_enabled": e.is_enabled}
                        for e in db.scalars(select(SyllabusExclusion).where(SyllabusExclusion.version_id == v.id).order_by(SyllabusExclusion.id))],
         "entries": [{"id": s.id, "chapter_id": c.id, "chapter": c.name, "subject": c.subject.code, "topic_id": s.topic_id, "topic": t.name if t else None,
@@ -411,23 +465,88 @@ def clone(version_id: uuid.UUID, body: SyllabusCloneIn, admin: AdminUser, db: DB
     src = _version(db, version_id)
     if db.scalar(select(SyllabusVersion.id).where(SyllabusVersion.code == body.code)):
         raise HTTPException(409, "A version with that code already exists")
-    v = SyllabusVersion(code=body.code, title=body.title, exam_year=body.exam_year, pattern=src.pattern, reference=f"Copied from {src.code}; not yet checked against an official notice")
-    db.add(v)
-    db.flush()
-    units = {}
-    for u in db.scalars(select(SyllabusUnit).where(SyllabusUnit.version_id == src.id)):
-        units[u.id] = SyllabusUnit(version_id=v.id, subject_id=u.subject_id, number=u.number, title=u.title, official_text=u.official_text, source_page=u.source_page)
-        db.add(units[u.id])
-    db.flush()
-    for s in db.scalars(select(SyllabusTopic).where(SyllabusTopic.version_id == src.id)).all():
-        db.add(SyllabusTopic(version_id=v.id, chapter_id=s.chapter_id, topic_id=s.topic_id, unit_id=units[s.unit_id].id if s.unit_id else None, included=s.included, note=s.note))
-    for e in db.scalars(select(SyllabusExclusion).where(SyllabusExclusion.version_id == src.id)).all():
-        db.add(SyllabusExclusion(version_id=v.id, label=e.label, chapter_ids=e.chapter_ids, pattern=e.pattern, absent_terms=e.absent_terms, is_enabled=e.is_enabled))
-    db.flush()
+    v = newsyllabus.copy_version(db, src, body.code, body.title, body.exam_year, f"Copied from {src.code}; not yet checked against an official notice")
+    v.review = src.review if newsyllabus.unchecked(src) else []
     stats = _remap(db, v)
     audit(db, admin, "clone", "syllabus_version", v.code, source=src.code)
     db.commit()
     return {"id": str(v.id), "code": v.code} | stats
+
+
+@router.post("/syllabus/load", status_code=201, dependencies=[LongJob, Depends(rate_limit("upload", 60, 600))])
+def load_syllabus(admin: AdminUser, db: DB, file: Annotated[UploadFile, File()], year: Annotated[int, Form(ge=2026, le=2040)]) -> dict:
+    """Read a new official syllabus PDF, compare it with the active one, and work out which past questions it allows. It stays inactive."""
+    src = db.scalar(select(SyllabusVersion).where(SyllabusVersion.is_active))
+    code, title = f"NEET_{year}", f"NEET (UG) {year} syllabus"
+    if src is None:
+        raise HTTPException(409, "No syllabus is active, so there is nothing to compare with")
+    if db.scalar(select(SyllabusVersion.id).where(SyllabusVersion.code == code)):
+        raise HTTPException(409, f"{code} already exists. Edit it below, or delete it first if it was only a draft.")
+    doc, job = uploads.receive(db, file, "syllabus", {"title": title, "year": year, "publisher": "National Medical Commission", "is_official": True})
+    if job is None and db.scalar(select(SyllabusVersion.id).where(SyllabusVersion.document_id == doc.id)):
+        raise HTTPException(409, "This is the same file as a syllabus that is already loaded")
+    named = newsyllabus.years_named(Path(doc.storage_path))
+    warning = f"This PDF mentions NEET {', '.join(map(str, sorted(named)))} but not {year}. Make sure it is the right file." if named and year not in named else ""
+    try:
+        v = newsyllabus.prepare(db, src, Path(doc.storage_path), doc.id, code, title, year, doc.filename)
+    except newsyllabus.SyllabusProblem as e:
+        path = Path(doc.storage_path)
+        db.rollback()
+        if job is not None:
+            path.unlink(missing_ok=True)  # our own copy of the upload
+        raise HTTPException(422, str(e)) from e
+    stats = _remap(db, v)
+    audit(db, admin, "load", "syllabus_version", v.code, filename=doc.filename, changed_units=len(v.review), **stats)
+    db.commit()
+    notify()
+    return {"id": str(v.id), "code": v.code, "changed_units": len(v.review), "warning": warning} | stats
+
+
+@router.get("/syllabus/{version_id}/effect")
+def syllabus_effect(version_id: uuid.UUID, db: DB) -> dict:
+    """Which past questions this version stops or starts using, compared with the active one."""
+    return newsyllabus.effect(db, _version(db, version_id), db.scalar(select(SyllabusVersion).where(SyllabusVersion.is_active)))
+
+
+@router.patch("/syllabus/{version_id}/review/{item_id}")
+def review_unit(version_id: uuid.UUID, item_id: int, body: ReviewPatch, admin: AdminUser, db: DB) -> dict:
+    """Tick off one changed unit, or let a group of questions back in."""
+    v = _version(db, version_id)
+    if all(i["id"] != item_id for i in v.review):
+        raise HTTPException(404, "That unit is not on the checklist")
+    stats = {}
+    if body.allow is not None:
+        try:
+            newsyllabus.allow_named(v, item_id, body.allow, body.allowed)
+        except newsyllabus.SyllabusProblem as e:
+            raise HTTPException(404, str(e)) from e
+        db.flush()
+        stats = _remap(db, v)
+    if body.checked is not None:
+        v.review = [i | {"checked": body.checked} if i["id"] == item_id else i for i in v.review]
+    audit(db, admin, "check", "syllabus_version", v.code, unit=item_id, **body.model_dump(exclude_unset=True), **stats)
+    db.commit()
+    return {"unchecked": newsyllabus.unchecked(v)} | stats
+
+
+@router.delete("/syllabus/{version_id}", status_code=204)
+def delete_version(version_id: uuid.UUID, admin: AdminUser, db: DB) -> None:
+    """Throw away a draft. A version that is active or that tests were built from is kept."""
+    v = _version(db, version_id)
+    if v.is_active or db.scalar(select(MockTest.id).where(MockTest.version_id == v.id).limit(1)):
+        raise HTTPException(409, "This version is in use, so it cannot be deleted")
+    was = db.scalars(select(QuestionEligibility.question_id).where(QuestionEligibility.version_id == v.id, QuestionEligibility.eligible)).all()
+    doc = db.get(Document, v.document_id) if v.document_id else None
+    audit(db, admin, "delete", "syllabus_version", v.code)
+    db.delete(v)
+    db.flush()
+    if doc and "uploads" in Path(doc.storage_path).parts and not db.scalar(select(SyllabusVersion.id).where(SyllabusVersion.document_id == doc.id)):
+        index.remove_points(db, list(db.scalars(select(KnowledgeChunk.id).where(KnowledgeChunk.document_id == doc.id))))
+        Path(doc.storage_path).unlink(missing_ok=True)
+        db.delete(doc)
+        db.flush()
+    index.refresh_eligibility(db, was)
+    db.commit()
 
 
 def check_pattern(p: dict) -> dict:
@@ -452,7 +571,14 @@ def edit_version(version_id: uuid.UUID, body: SyllabusVersionPatch, admin: Admin
     if body.pattern is not None:
         v.pattern = check_pattern(v.pattern | body.pattern)
     if body.is_active:
+        if n := newsyllabus.unchecked(v):
+            raise HTTPException(409, f"Check the {n} changed unit{'s' if n > 1 else ''} first")
         activate(db, v)
+        for q in db.scalars(
+            select(Question).join(QuestionEligibility, QuestionEligibility.question_id == Question.id)
+            .where(QuestionEligibility.version_id == v.id, QuestionEligibility.eligible, Question.reference.is_(None), Question.origin != "ai")
+        ).unique().all():  # fmt: skip
+            q.reference = linking.reference_for(db, q, v)  # questions that were outside the syllabus had no page yet
     audit(db, admin, "edit", "syllabus_version", v.code, **body.model_dump(exclude_unset=True))
     db.commit()
     return {"id": str(v.id), "code": v.code, "is_active": v.is_active, "pattern": v.pattern}
@@ -465,7 +591,8 @@ def edit_version(version_id: uuid.UUID, body: SyllabusVersionPatch, admin: Admin
 def users(db: DB, page: Page = 1, size: Size = 25) -> dict:
     rows, total = paged(db, select(User).where(User.deleted_at.is_(None)), page, size, (User.created_at,))
     n = dict(db.execute(select(Result.user_id, func.count()).group_by(Result.user_id)).all())
-    return {"items": [{"id": str(u.id), "email": u.email, "full_name": u.profile.full_name if u.profile else "", "role": u.role, "is_active": u.is_active,
+    return {"items": [{"id": str(u.id), "email": u.email, "full_name": u.profile.full_name if u.profile else "", "role": u.role, "is_active": u.is_active, "verified": bool(u.neon_sub),
+                       "email_verified_at": u.email_verified_at, "sign_in_method": u.sign_in_method,
                        "last_login_at": u.last_login_at, "tests_finished": n.get(u.id, 0)} for u in rows], "total": total, "page": page, "size": size}  # fmt: skip
 
 

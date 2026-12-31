@@ -68,7 +68,7 @@ def explain(body: ExplainIn, user: CurrentUser, db: DB) -> dict:
 def generate_questions(body: GenerateQuestionsIn, user: AdminUser, db: DB) -> dict:
     """Write new questions for one chapter. They go to the review queue and reach students only after approval."""
     if get_settings().ai_scope != "full":
-        raise HTTPException(409, "AI question writing is switched off. Questions come only from previous-year papers.")
+        raise HTTPException(409, "AI question writing is switched off. Questions come only from previous-year papers and the question bank.")
     if db.get(Chapter, body.chapter_id) is None:
         raise HTTPException(404, "Chapter not found")
     generation.start(tutor.active_version(db).id, user.id, body.model_dump())

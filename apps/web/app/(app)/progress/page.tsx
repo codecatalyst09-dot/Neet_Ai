@@ -5,6 +5,8 @@ import { useState } from "react";
 import type { ChapterStat, Dashboard, SubjectCode } from "@neet/shared-types";
 import { Bars, PaceChart, ScoreTrend } from "@/components/charts";
 import { useSession } from "@/components/session";
+import { StudyNext } from "@/components/study-next";
+import { TimeOverall } from "@/components/time-use";
 import { ButtonLink, Empty, Failed, Loading, Meter, PageHeader, Panel, PanelTitle, Segmented } from "@/components/ui";
 import { useApi } from "@/lib/api";
 import { cn, DIFFICULTY, num, pct, SUBJECT_ORDER, SUBJECTS } from "@/lib/utils";
@@ -40,6 +42,8 @@ export default function ProgressPage() {
           <p className="mt-3 text-sm text-muted">A chapter counts once you have answered one of its questions.</p>
         </Panel>
       </div>
+      <StudyNext className="mt-6" />
+      <TimeOverall className="mt-6" />
       <Panel className="mt-6">
         <PanelTitle note="Priority combines accuracy, speed, guessing, skipped questions and repeated mistakes. 100 needs the most work." action={<Segmented label="Subject" value={subject} onChange={setSubject} options={[{ value: "all", label: "All" }, ...SUBJECT_ORDER.map((s) => ({ value: s, label: SUBJECTS[s].name }))]} />}>Chapters</PanelTitle>
         <div className="scroll-x">

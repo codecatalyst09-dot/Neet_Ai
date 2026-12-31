@@ -4,6 +4,7 @@ import threading
 import time
 import uuid
 from collections import defaultdict, deque
+from collections.abc import Callable
 from functools import lru_cache
 
 from fastapi import HTTPException, Request
@@ -66,42 +67,48 @@ def _active(request: Request) -> bool:
 
 
 class FailedLogins:
-    """Counts only wrong passwords, per account and address, so a shared school network does not lock itself out."""
+    """Counts only wrong passwords, so a shared school network does not lock itself out: per account and address, and, against
+    someone trying one password on many accounts, for the whole address."""
 
-    LIMIT, WINDOW = 10, 300
+    LIMIT, ADDRESS_LIMIT, WINDOW = 10, 200, 300
 
-    @staticmethod
-    def _key(request: Request, email: str) -> str:
-        return f"login-failed:{email.strip().lower()}:{address(request)}"
+    @classmethod
+    def _keys(cls, request: Request, email: str) -> tuple[tuple[str, int], ...]:
+        at = address(request)
+        return (f"login-failed:{email.strip().lower()}:{at}", cls.LIMIT), (f"login-failed-at:{at}", cls.ADDRESS_LIMIT)
 
     @classmethod
     def check(cls, request: Request, email: str) -> None:
         if not _active(request):
             return
-        key, now = cls._key(request, email), time.time()
-        if (r := _redis()) is not None:
-            n = r.zcount(f"rl:{key}", now - cls.WINDOW, "+inf")
-        else:
-            with _lock:
-                n = sum(t > now - cls.WINDOW for t in _hits.get(key, ()))
-        if n >= cls.LIMIT:
-            raise HTTPException(429, "Too many wrong passwords. Try again in a few minutes.", headers={"Retry-After": str(cls.WINDOW)})
+        now = time.time()
+        for key, limit in cls._keys(request, email):
+            if (r := _redis()) is not None:
+                n = r.zcount(f"rl:{key}", now - cls.WINDOW, "+inf")
+            else:
+                with _lock:
+                    n = sum(t > now - cls.WINDOW for t in _hits.get(key, ()))
+            if n >= limit:
+                raise HTTPException(429, "Too many wrong passwords. Try again in a few minutes.", headers={"Retry-After": str(cls.WINDOW)})
 
     @classmethod
     def record(cls, request: Request, email: str) -> None:
         if _active(request):
-            _allowed(cls._key(request, email), cls.LIMIT, cls.WINDOW)
+            for key, limit in cls._keys(request, email):
+                _allowed(key, limit, cls.WINDOW)
 
 
-def rate_limit(name: str, limit: int, window: int):
-    """Dependency: `limit` requests per `window` seconds for each signed-in session or client address."""
+def rate_limit(name: str, limit: int | Callable[[], int], window: int, by_address: bool = False):
+    """Dependency: `limit` requests per `window` seconds for each signed-in session or client address.
+
+    Pages open to everyone count by address: the session cookie is not checked there, so a made-up one would start a new count."""
 
     def dep(request: Request) -> None:
         if not _active(request):
             return
-        who = request.cookies.get("neet_session", "")[-24:] if name != "login" else ""
+        who = request.cookies.get("neet_session", "")[-24:] if not by_address else ""
         who = who or address(request)
-        ok, wait = _allowed(f"{name}:{who}", limit, window)
+        ok, wait = _allowed(f"{name}:{who}", limit() if callable(limit) else limit, window)
         if not ok:
             raise HTTPException(429, f"Too many requests. Try again in {wait} seconds.", headers={"Retry-After": str(wait)})
 

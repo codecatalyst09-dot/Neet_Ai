@@ -77,6 +77,23 @@ def test_upload_a_paper_then_its_key_then_approve(admin, student):
     assert questions(admin, year=2031)["total"] == 2
 
 
+def test_a_small_or_unapproved_new_paper_does_not_change_the_pattern(admin, student, db):
+    from app.agents.blueprint import historical_weights
+    from app.agents.pattern import recent
+    from app.services.tutor import active_version
+
+    v = active_version(db)
+    before = historical_weights(db, v), recent(db, v)
+    j = finished(admin, send(admin, pdf(PAPER), kind="question_paper", exam="NEET", year=2035, paper_code="new").json()["job_id"])
+    assert j["stats"]["pending_review"] == 3
+    db.expire_all()
+    assert (historical_weights(db, v), recent(db, v)) == before
+    q = questions(admin, year=2035)["items"][0]
+    assert admin.patch(f"/api/admin/questions/{q['id']}", json={"correct_answers": ["A"], "status": "approved"}).status_code == 200
+    db.rollback()
+    assert (historical_weights(db, v), recent(db, v)) == before and max(before[1]["years"]) == 2026
+
+
 def test_a_scanned_page_is_read_with_ocr(admin):
     src = pymupdf.open(stream=pdf(PAPER), filetype="pdf")
     scan = pymupdf.open()

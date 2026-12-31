@@ -135,10 +135,10 @@ class Workflow:
 
     # previous-year selection ---------------------------------------------
     def select_pyqs(self, s: State) -> dict:
-        self.progress("Selecting previous-year questions", 10)
+        self.progress("Selecting questions", 10)
         want = [x for x in s["slots"] if x.index not in set(s["open"])]
         with session_scope() as db:
-            got = pick(db, s["version_id"], s.get("user_id"), want, set(), s.get("seed"))
+            got = pick(db, s["version_id"], s.get("user_id"), want, set(), s.get("seed"), collection=s["config"].get("collection", "all"))
         filled = {i: {"question_id": q} for i, q in got.items()}
         return {"filled": filled, "_note": {"wanted": len(want), "found": len(got)}}
 
@@ -330,7 +330,7 @@ class Workflow:
                     Question.chapter_id.in_({by_id[i].chapter_id for i in ids}))).unique()
             ]  # fmt: skip
             for i, v in zip(ids, vecs, strict=True):
-                hits = get_store().dense(v, Filters(kind="question"), 3)
+                hits = get_store(db).dense(v, Filters(kind="question"), 3)
                 near = {q.id: q for q in db.scalars(select(Question).where(Question.id.in_([h.id for h in hits]))).unique()}
                 top = hits[0].score if hits else 0.0
                 why = ""
@@ -371,7 +371,7 @@ class Workflow:
                 slot = by_id[i]
                 ok, why = checker.check(slot.chapter_id, None, d["stem"], [*d["options"].values(), d["solution"]])
                 if ok:
-                    cid, conf = predict_chapter(f"{plain(d['stem'])} {' ; '.join(plain(o) for o in d['options'].values())}", None)
+                    cid, conf = predict_chapter(db, f"{plain(d['stem'])} {' ; '.join(plain(o) for o in d['options'].values())}", None)
                     if cid and conf > 0.85 and subject_of[cid] != slot.subject:
                         ok, why = False, f"reads like a {subject_of[cid]} question, not {slot.subject}"
                 if ok:
@@ -401,7 +401,7 @@ class Workflow:
             with session_scope() as db:
                 used = {f["question_id"] for f in filled.values() if "question_id" in f}
                 got = pick(db, s["version_id"], s.get("user_id"), missing, used, s.get("seed"),
-                           include_approved_ai=s["config"]["source"] != "pyq")  # fmt: skip
+                           include_approved_ai=s["config"]["source"] != "pyq", collection=s["config"].get("collection", "all"))  # fmt: skip
             filled |= {i: {"question_id": q} for i, q in got.items()}
             topped_up = sum(x.index in got for x in short_ai)
             missing = [x for x in slots if x.index not in filled]
@@ -429,15 +429,15 @@ class Workflow:
                 qid = f.get("question_id") or self._save(db, s, x, f["draft"])
                 ordered.append((qid, x.subject))
             got = db.execute(select(Question.origin, Question.question_type, Question.difficulty).where(Question.id.in_([q for q, _ in ordered]))).all()
-            pyq = sum(r.origin == "pyq" for r in got)
-        ai = len(slots) - pyq
+            kinds = Counter(r.origin for r in got)
+        ai = kinds["ai"]
         comp = {
-            "pyq": len(slots) - ai, "ai": ai, "ai_requested": round(len(slots) * s["config"]["ai_share"]),
+            "pyq": kinds["pyq"], "bank": kinds["bank"], "ai": ai, "ai_requested": round(len(slots) * s["config"]["ai_share"]),
             "ai_shortfall_filled_with_pyq": topped_up, "by_subject": dict(Counter(x.subject for x in slots)),
             "by_difficulty": dict(Counter(r.difficulty for r in got)), "by_type": dict(Counter(r.question_type for r in got)), "rounds": s["round"],
             "rejected_drafts": len(s.get("rejections") or []),
         }  # fmt: skip
-        return {"questions": ordered, "composition": comp, "_note": {"pyq": comp["pyq"], "ai": ai}}
+        return {"questions": ordered, "composition": comp, "_note": {"pyq": comp["pyq"], "bank": comp["bank"], "ai": ai}}
 
     def _save(self, db, s: State, slot: Slot, d: dict) -> uuid.UUID:
         ch = db.get(Chapter, slot.chapter_id)

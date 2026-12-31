@@ -14,7 +14,7 @@ from app.core import limits
 from app.core.config import Settings, get_settings
 
 HOSTED = {
-    "VERCEL": "1", "VERCEL_ENV": "production", "APP_ENV": "", "DATABASE_URL": "postgresql://x/y", "QDRANT_URL": "http://localhost:1",
+    "VERCEL": "1", "VERCEL_ENV": "production", "APP_ENV": "", "DATABASE_URL": "postgresql://x/y",
     "STUDENT_PASSWORD": "a-long-one", "ADMIN_PASSWORD": "another-long-one", "JWT_SECRET": "x" * 32,
 }  # fmt: skip
 
@@ -32,7 +32,14 @@ def test_settings_on_vercel(hosted):
     assert "neet" in s.data_dir.name and ".local" not in str(s.data_dir)
 
 
-@pytest.mark.parametrize("change", [{"QDRANT_URL": ""}, {"DATABASE_URL": ""}, {"AI_SCOPE": "full"}, {"STUDENT_PASSWORD": "student123"}, {"JWT_SECRET": "short"}])
+def test_vercel_address(hosted):
+    hosted.setenv("VERCEL_PROJECT_PRODUCTION_URL", "neet.example.com")
+    assert Settings().web_origin == "https://neet.example.com"
+    hosted.setenv("WEB_ORIGIN", "https://own.example.com")
+    assert Settings().web_origin == "https://own.example.com"
+
+
+@pytest.mark.parametrize("change", [{"DATABASE_URL": ""}, {"AI_SCOPE": "full"}, {"STUDENT_PASSWORD": "student123"}, {"JWT_SECRET": "short"}])
 def test_vercel_refuses_unsafe_settings(hosted, change):
     for k, v in change.items():
         hosted.setenv(k, v)
@@ -75,7 +82,7 @@ def test_long_jobs_are_refused_on_vercel(admin, monkeypatch):
         assert r.status_code == 409 and "computer" in r.json()["detail"]
 
 
-def test_search_by_a_stored_vector(index, monkeypatch):
+def test_search_by_a_stored_vector(database, monkeypatch):
     from app.core.db import session_scope
     from app.models import Question
     from app.rag import index as rag_index
@@ -89,21 +96,23 @@ def test_search_by_a_stored_vector(index, monkeypatch):
     for m in (retriever, rag_index):
         monkeypatch.setattr(m, "get_embedder", lambda: pytest.fail("there is no model on this server"))
     with session_scope() as db:
-        q = db.scalars(select(Question).where(Question.status == "approved", Question.duplicate_of.is_(None)).limit(1)).unique().one()
+        live = (Question.status == "approved", Question.duplicate_of.is_(None))
+        crowded = select(Question.chapter_id).where(*live).group_by(Question.chapter_id).order_by(func.count().desc()).limit(1).scalar_subquery()
+        q = db.scalars(select(Question).where(*live, Question.chapter_id == crowded).order_by(Question.public_id).limit(1)).unique().one()
         f = Filters(kind="question", chapter_ids=[q.chapter_id], exclude_ids=[q.id])
         hits = retriever.retrieve(db, q.stem, f, limit=5, mode="dense", about=q.id)
         assert hits and all(h.entity.chapter_id == q.chapter_id and h.id != q.id for h in hits)
         assert retriever.retrieve(db, q.stem, f, limit=5, mode="dense") == []  # nothing to search by, and no crash
-        before = get_store().vectors([q.id])[q.id]
+        before = get_store(db).vectors([q.id])[q.id]
         assert rag_index.index_questions(db, [q]) == 1  # an administrator edits a question on the hosted site
-        assert get_store().vectors([q.id])[q.id] == pytest.approx(before, abs=1e-5)
+        assert get_store(db).vectors([q.id])[q.id] == pytest.approx(before, abs=1e-5)
 
 
 @pytest.fixture
 def empty_database(database):
-    from alembic import command
     from alembic.config import Config
 
+    from alembic import command
     from app.core.db import _normalise, database_url, engine
     from tests.conftest import API, _admin, _db_uri
 

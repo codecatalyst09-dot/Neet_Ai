@@ -5,16 +5,18 @@ from datetime import date, datetime
 
 from sqlalchemy import (
     Boolean, CheckConstraint, Date, DateTime, Float, ForeignKey, Index, Integer, LargeBinary, SmallInteger, String, Text,
-    UniqueConstraint, func,
+    UniqueConstraint, event, func, true,
 )
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.db import Base
+from app.core.vectors import SparseVector, Vector
 
 from .base import Audited, SoftDelete, UUIDPk
 
 ROLES = ("student", "admin")
+SIGN_IN_METHODS = ("password", "email", "google")
 
 
 def _in(col: str, values: tuple[str, ...]) -> str:
@@ -26,10 +28,17 @@ def _in(col: str, values: tuple[str, ...]) -> str:
 
 class User(UUIDPk, Audited, SoftDelete, Base):
     __tablename__ = "users"
-    __table_args__ = (CheckConstraint(_in("role", ROLES), name="ck_users_role"),)
+    __table_args__ = (
+        CheckConstraint(_in("role", ROLES), name="ck_users_role"),
+        CheckConstraint(_in("sign_in_method", SIGN_IN_METHODS), name="ck_users_sign_in_method"),
+    )
 
     email: Mapped[str] = mapped_column(String(254), unique=True, nullable=False)
-    password_hash: Mapped[str] = mapped_column(String(100), nullable=False)
+    password_hash: Mapped[str | None] = mapped_column(String(100))  # empty for an account that signs in through Neon Auth
+    neon_sub: Mapped[str | None] = mapped_column(String(255), unique=True)  # Neon Auth's permanent number for the person
+    email_verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))  # when Neon Auth first confirmed the address to us
+    sign_in_method: Mapped[str | None] = mapped_column(String(16))  # the last way in, as the page reported it: for information only
+    session_version: Mapped[int] = mapped_column(Integer, default=0, nullable=False)  # a new password raises it, which ends older sessions
     role: Mapped[str] = mapped_column(String(16), default="student", nullable=False)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
     last_login_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
@@ -107,6 +116,8 @@ class SyllabusVersion(UUIDPk, Audited, Base):
     issued_on: Mapped[date | None] = mapped_column(Date)
     reference: Mapped[str] = mapped_column(String(120), default="", nullable=False)
     pattern: Mapped[dict] = mapped_column(JSONB, nullable=False)
+    excluded_questions: Mapped[dict] = mapped_column(JSONB, default=dict, server_default="{}", nullable=False)  # subject -> public ids
+    review: Mapped[list] = mapped_column(JSONB, default=list, server_default="[]", nullable=False)  # what a person must check; see ingestion/newsyllabus.py
     is_active: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     document_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("documents.id", ondelete="SET NULL"))
 
@@ -155,7 +166,7 @@ class SyllabusExclusion(Base):
 
 # ------------------------------------------------------------------ documents
 
-DOC_KINDS = ("question_paper", "answer_key", "syllabus", "ncert", "official_notice")
+DOC_KINDS = ("question_paper", "answer_key", "syllabus", "ncert", "official_notice", "question_bank", "formula_sheet")
 JOB_STATES = ("queued", "running", "succeeded", "failed")
 
 
@@ -199,7 +210,7 @@ class IngestionJob(UUIDPk, Audited, Base):
 
 
 class KnowledgeChunk(UUIDPk, Base):
-    """A retrievable passage from an NCERT book, syllabus or notice."""
+    """A retrievable passage from an NCERT book, a formula sheet, the syllabus or a notice."""
 
     __tablename__ = "knowledge_chunks"
 
@@ -207,7 +218,9 @@ class KnowledgeChunk(UUIDPk, Base):
     chapter_id: Mapped[int | None] = mapped_column(ForeignKey("chapters.id"), index=True)
     page: Mapped[int] = mapped_column(Integer, nullable=False)
     ordinal: Mapped[int] = mapped_column(Integer, nullable=False)
+    section: Mapped[str] = mapped_column(String(12), default="", server_default="", nullable=False)  # "5.3" in an NCERT chapter
     heading: Mapped[str] = mapped_column(String(300), default="", nullable=False)
+    in_syllabus: Mapped[bool] = mapped_column(Boolean, default=True, server_default=true(), nullable=False)
     text: Mapped[str] = mapped_column(Text, nullable=False)
     document: Mapped[Document] = relationship(lazy="joined")
 
@@ -220,7 +233,7 @@ DIFFICULTIES = ("easy", "medium", "hard")
 class Question(UUIDPk, Audited, SoftDelete, Base):
     __tablename__ = "questions"
     __table_args__ = (
-        CheckConstraint(_in("origin", ("pyq", "ai")), name="ck_questions_origin"),
+        CheckConstraint(_in("origin", ("pyq", "bank", "ai")), name="ck_questions_origin"),
         CheckConstraint(_in("status", ("approved", "pending", "rejected")), name="ck_questions_status"),
         CheckConstraint(_in("difficulty", DIFFICULTIES), name="ck_questions_difficulty"),
         CheckConstraint(_in("scoring", ("normal", "multiple", "dropped")), name="ck_questions_scoring"),
@@ -239,6 +252,7 @@ class Question(UUIDPk, Audited, SoftDelete, Base):
     subject_id: Mapped[int] = mapped_column(ForeignKey("subjects.id"), nullable=False)
     chapter_id: Mapped[int] = mapped_column(ForeignKey("chapters.id"), nullable=False, index=True)
     topic_id: Mapped[int | None] = mapped_column(ForeignKey("topics.id", ondelete="SET NULL"), index=True)
+    reference: Mapped[dict | None] = mapped_column(JSONB)  # where the books or the syllabus teach it; see ingestion/linking.py
     difficulty: Mapped[str] = mapped_column(String(6), nullable=False)
     difficulty_source: Mapped[str] = mapped_column(String(12), default="heuristic", nullable=False)
     question_type: Mapped[str] = mapped_column(String(20), nullable=False)
@@ -305,9 +319,10 @@ class QuestionEligibility(Base):
 
 
 class EmbeddingRecord(Base):
-    """What is stored in the vector index, so it can be audited and rebuilt."""
+    """The search index: one row for each question or passage that can be found. `python -m app.cli reindex` builds it again."""
 
     __tablename__ = "question_embeddings"
+    __table_args__ = (Index("ix_question_embeddings_words", "words", postgresql_using="gin"),)
 
     point_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True)
     question_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("questions.id", ondelete="CASCADE"), index=True)
@@ -316,6 +331,10 @@ class EmbeddingRecord(Base):
     dim: Mapped[int] = mapped_column(Integer, nullable=False)
     content_hash: Mapped[str] = mapped_column(String(40), nullable=False)
     embedded_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    embedding: Mapped[list[float] | None] = mapped_column(Vector, deferred=True)  # the meaning; empty if no model was at hand
+    terms: Mapped[dict[int, float] | None] = mapped_column(SparseVector, deferred=True)  # word number -> BM25 weight
+    words: Mapped[list[int] | None] = mapped_column(ARRAY(Integer), deferred=True)  # the same word numbers, to count how rare each is
+    payload: Mapped[dict | None] = mapped_column(JSONB)  # what searches filter by
 
 
 # ------------------------------------------------------------------ tests
@@ -372,6 +391,7 @@ class TestAttempt(UUIDPk, Audited, Base):
     started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     deadline_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     submitted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    warnings: Mapped[int] = mapped_column(SmallInteger, default=0, server_default="0", nullable=False)  # times the student left the test window
     test: Mapped[MockTest] = relationship(lazy="joined")
 
 
@@ -389,6 +409,7 @@ class StudentResponse(Base):
     low_confidence: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     time_spent_seconds: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     answer_changes: Mapped[int] = mapped_column(SmallInteger, default=0, nullable=False)
+    answer_path: Mapped[str] = mapped_column(String(240), default="", server_default="", nullable=False)  # "BC-": chose B, then C, then cleared it
     is_correct: Mapped[bool | None] = mapped_column(Boolean)
     marks: Mapped[int | None] = mapped_column(SmallInteger)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
@@ -427,7 +448,76 @@ class ChapterPerformance(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
+class Mistake(Base):
+    """One question in a student's notebook. Worked out from their answers; see services/notebook.py."""
+
+    __tablename__ = "mistakes"
+    __table_args__ = (
+        CheckConstraint(_in("reason", ("wrong", "guessed")), name="ck_mistakes_reason"),
+        CheckConstraint("step BETWEEN 0 AND 3", name="ck_mistakes_step"),
+        Index("ix_mistakes_due", "user_id", "due_at"),
+    )
+
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    question_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("questions.id", ondelete="CASCADE"), primary_key=True)
+    reason: Mapped[str] = mapped_column(String(8), nullable=False)
+    step: Mapped[int] = mapped_column(SmallInteger, nullable=False)  # which gap it is waiting out: 1, 3, 7 or 21 days
+    missed: Mapped[int] = mapped_column(SmallInteger, nullable=False)  # times answered wrongly
+    due_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    learned_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    added_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    question: Mapped[Question] = relationship(lazy="joined")
+
+
+class MistakeReview(UUIDPk, Base):
+    """One answer given in the notebook. A blank answer means "I don't know"."""
+
+    __tablename__ = "mistake_reviews"
+    __table_args__ = (
+        CheckConstraint("selected IS NULL OR selected IN ('A','B','C','D')", name="ck_reviews_selected"),
+        Index("ix_mistake_reviews_user", "user_id", "question_id", "created_at"),
+    )
+
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    question_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("questions.id", ondelete="CASCADE"), nullable=False)
+    selected: Mapped[str | None] = mapped_column(String(1))
+    guessed: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    seconds: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+
+REPORT_KINDS = ("answer", "text", "figure", "place", "syllabus", "other")
+
+
+class QuestionReport(UUIDPk, Base):
+    """A mistake in a question, reported by a student. One open report per student and question."""
+
+    __tablename__ = "question_reports"
+    __table_args__ = (
+        CheckConstraint(_in("kind", REPORT_KINDS), name="ck_reports_kind"),
+        CheckConstraint(_in("status", ("open", "fixed", "dismissed")), name="ck_reports_status"),
+        Index("uq_open_report", "question_id", "user_id", unique=True, postgresql_where="status = 'open'"),
+    )
+
+    question_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("questions.id", ondelete="CASCADE"), nullable=False, index=True)
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    kind: Mapped[str] = mapped_column(String(12), nullable=False)
+    note: Mapped[str] = mapped_column(String(1000), default="", server_default="", nullable=False)
+    status: Mapped[str] = mapped_column(String(10), default="open", server_default="open", nullable=False)
+    reply: Mapped[str] = mapped_column(String(500), default="", server_default="", nullable=False)  # shown to the students who reported it
+    closed_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    closed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+
 # ------------------------------------------------------------------ AI
+
+
+@event.listens_for(Question.correct_answers, "set", active_history=True)
+def _answer_changed(q: Question, new: list[str], old, _) -> None:
+    """An AI explanation argues for the old answer, so it goes when the answer changes. One that an administrator wrote stays."""
+    if isinstance(old, list) and old and sorted(old) != sorted(new) and q.solution_source != "admin":
+        q.solution = q.solution_source = None
 
 
 class AIGenerationLog(UUIDPk, Base):

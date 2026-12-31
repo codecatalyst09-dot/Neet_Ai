@@ -1,6 +1,6 @@
-"""Copies this computer's question bank to the hosted database and search index: python -m app.cli publish
+"""Copies this computer's question bank, with its search index, to the hosted database: python -m app.cli publish
 
-The hosted copy cannot read PDFs or run an embedding model, so pictures and vectors are made here.
+The hosted copy cannot read PDFs or run an embedding model, so pictures and search vectors are made here.
 """
 
 import io
@@ -15,8 +15,9 @@ from sqlalchemy import Engine, create_engine, func, select, text
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
-from app.core.db import Base, _normalise, engine
+from app.core.db import Base, _normalise, engine, session_scope
 from app.models import Question, StoredPicture, User
+from app.rag.index import fill_gaps
 
 from .media import draw, picture_key
 
@@ -29,28 +30,20 @@ class PublishError(Exception):
 
 def run() -> None:
     s = get_settings()
-    if not (s.cloud_database_url and s.cloud_qdrant_url):
-        raise PublishError("Set CLOUD_DATABASE_URL and CLOUD_QDRANT_URL in .env first. See docs/DEPLOYMENT.md.")
-    hosted = {
-        "DATABASE_URL": s.cloud_database_url, "QDRANT_URL": s.cloud_qdrant_url, "QDRANT_API_KEY": s.cloud_qdrant_api_key,
-        "EMBEDDING_PROVIDER": s.embedding_provider,
-    }  # fmt: skip
-    _cli("migrate", hosted)
+    if not s.cloud_database_url:
+        raise PublishError("Set CLOUD_DATABASE_URL in .env first. See docs/DEPLOYMENT.md.")
+    with session_scope() as db:
+        fill_gaps(db)
+    subprocess.run([sys.executable, "-m", "app.cli", "migrate"], cwd=API, env=os.environ | {"DATABASE_URL": s.cloud_database_url}, check=True)
     target = create_engine(_normalise(s.cloud_database_url), pool_pre_ping=True, connect_args={"prepare_threshold": None})
     try:
         if copy_tables(engine(), target):
-            print("Copied the question bank, accounts and results.", flush=True)
+            print("Copied the question bank, search index, accounts and results.", flush=True)
         else:
             print("The hosted database already has content, so its accounts and results were left alone.", flush=True)
         print("New pictures stored:", store_pictures(target), flush=True)
     finally:
         target.dispose()
-    print("Building the hosted search index...", flush=True)
-    _cli("reindex", hosted)
-
-
-def _cli(command: str, env: dict[str, str]) -> None:
-    subprocess.run([sys.executable, "-m", "app.cli", command], cwd=API, env=os.environ | env, check=True)
 
 
 def copy_tables(source: Engine, target: Engine) -> bool:
@@ -79,7 +72,7 @@ def store_pictures(target: Engine) -> int:
         have = set(db.scalars(select(StoredPicture.key)))
         for q in db.scalars(select(Question).where(Question.deleted_at.is_(None))).unique():
             src = next((s for s in q.sources if s.relation == "extracted_from" and s.document), None)
-            if src is None:
+            if src is None or q.origin == "bank" and q.duplicate_of:  # thousands of copies are never shown
                 continue
             for boxes in [q.crops, *([f] for f in q.figures)]:
                 if boxes and (key := picture_key(src.document.sha256, boxes)) not in have:

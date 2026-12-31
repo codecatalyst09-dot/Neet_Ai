@@ -14,6 +14,7 @@ export default function AdminOverview() {
   if (!o) return <Loading rows={5} />;
   const q = o.questions;
   const todo = [
+    { n: o.reported ?? 0, text: "questions reported by students", href: "/admin/reports" },
     { n: q.pending, text: "questions waiting for review", href: "/admin/questions?status=pending" },
     { n: q.unverified, text: "approved questions without a confirmed answer", href: "/admin/questions?issue=unverified" },
     { n: o.jobs.failed ?? 0, text: "imports that failed", href: "/admin/documents?tab=jobs" },
@@ -45,7 +46,7 @@ export default function AdminOverview() {
           <Panel>
             <PanelTitle>Documents</PanelTitle>
             <dl className="space-y-2">
-              {[["Question papers", o.documents.question_paper], ["Answer keys", o.documents.answer_key], ["Syllabus notices", o.documents.syllabus], ["NCERT books", o.documents.ncert]].map(([k, v]) => <div key={k} className="flex justify-between"><dt className="text-muted">{k}</dt><dd className="font-medium tabular-nums">{num(Number(v ?? 0))}</dd></div>)}
+              {[["Question papers", o.documents.question_paper], ["Answer keys", o.documents.answer_key], ["Syllabus notices", o.documents.syllabus], ["NCERT books", o.documents.ncert], ["Question bank books", o.documents.question_bank], ["Formula sheets", o.documents.formula_sheet]].map(([k, v]) => <div key={k} className="flex justify-between"><dt className="text-muted">{k}</dt><dd className="font-medium tabular-nums">{num(Number(v ?? 0))}</dd></div>)}
             </dl>
             {!o.ncert_passages && <p className="mt-4 text-sm text-muted">Without NCERT books, explanations draw on past questions and the syllabus only.</p>}
           </Panel>

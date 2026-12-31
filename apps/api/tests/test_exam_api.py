@@ -10,7 +10,14 @@ from datetime import timedelta
 from sqlalchemy import select, update
 
 from app.core.db import session_scope
-from app.models import MockTestQuestion, Question, QuestionEligibility, StudentResponse, SyllabusVersion, TestAttempt
+from app.models import (
+    MockTestQuestion,
+    Question,
+    QuestionEligibility,
+    StudentResponse,
+    SyllabusVersion,
+    TestAttempt,
+)
 from app.models.base import utcnow
 
 from .conftest import full_mock
@@ -59,10 +66,10 @@ def test_full_mock_meets_the_2026_pattern(student, db):
 
 def test_exam_payload_never_reveals_answers(student):
     a = begin(student, full_mock(student)["id"])
-    allowed = {"id", "stem", "options", "figures", "type", "origin", "show_original", "original_url", "position", "section"}
+    allowed = {"id", "stem", "options", "figures", "type", "origin", "position", "section", "chapter", "topic", "reference"}
     assert all(set(q) == allowed for q in a["questions"])
     text = json.dumps(a).lower()
-    assert not re.search(r'"(correct_answers?|solution\w*|answer_source)"', text) and "pyqbox.com" not in text
+    assert not re.search(r'"(correct_answers?|solution\w*|answer_source)"\s*:', text) and "pyqbox.com" not in text
 
 
 def test_answers_are_saved_and_survive_a_reload(student):
@@ -148,6 +155,30 @@ def test_an_abandoned_test_is_submitted_when_time_runs_out(student):
     expire(a["id"])
     listed = student.get("/api/mock-tests").json()["items"][0]["attempts"][0]
     assert listed["status"] == "auto_submitted" and listed["score"] == 0
+
+
+def test_the_third_warning_submits_the_test(new_student):
+    student, other = new_student(), new_student()
+    t = full_mock(student)
+    a = begin(student, t["id"])
+    q = a["questions"][0]["id"]
+    say(student, a["id"], q, keys(t["id"])[q][0])
+    url = f"/api/attempts/{a['id']}/warnings"
+    assert (a["warnings"], a["max_warnings"]) == (0, 3)
+    assert other.post(url, json={"count": 3}).status_code == 404  # nobody can end another student's test
+    assert student.post(url, json={"count": 0}).status_code == 422
+    assert student.post(url, json={"count": 2}).json() == {"warnings": 2, "status": "in_progress"}
+    assert student.post(url, json={"count": 1}).json()["warnings"] == 2  # sent again, or late: never counts down or twice
+    assert student.get(f"/api/attempts/{a['id']}").json()["warnings"] == 2  # a reload does not clear them
+    assert student.post(url, json={"count": 3}).json() == {"warnings": 3, "status": "auto_submitted"}
+    r = student.get(f"/api/attempts/{a['id']}/result").json()
+    assert (r["status"], r["stopped_by_warnings"], r["score"]) == ("auto_submitted", True, 4)  # the saved answer counts
+    assert student.post(f"/api/attempts/{a['id']}/answer", json={"question_id": q, "selected": "A"}).status_code == 409
+    assert student.post(url, json={"count": 3}).status_code == 200  # harmless afterwards
+    again = begin(student, t["id"])
+    assert again["id"] != a["id"] and again["warnings"] == 0  # a new attempt starts clean
+    done = student.post(f"/api/mock-tests/{t['id']}/submit").json()
+    assert (done["status"], done["stopped_by_warnings"]) == ("submitted", False)
 
 
 def test_reported_time_cannot_exceed_real_time(student):
@@ -251,7 +282,7 @@ def test_a_mock_follows_the_pattern_of_recent_papers(student, db):
             assert abs(sum(want.values()) - 1) < 1e-6
             assert all(abs(got[k] - share * s["count"]) <= 1 for k, share in want.items()), (s["subject"], want, got)
     made = full_mock(student)["composition"]
-    assert sum(made["by_type"].values()) == 180 == made["pyq"] and made["ai"] == 0 and made["by_type"]["match"] > 10
+    assert sum(made["by_type"].values()) == 180 == made["pyq"] + made["bank"] and made["ai"] == 0 and made["by_type"]["match"] > 10
 
 
 def test_ai_tests_are_refused_without_a_model(student, ai_writes):
@@ -266,14 +297,15 @@ def test_second_mock_prefers_unseen_questions(student):
     assert len(repeated) < 45
 
 
-def test_pictures_are_served(student, anon):
+def test_pictures_are_served(student, admin, anon):
     with session_scope() as db:
         q = db.scalars(select(Question).where(Question.figures != []).limit(1)).unique().first()
-    for path in ("figures/0", "original"):
-        r = student.get(f"/api/media/questions/{q.id}/{path}")
+    for who, path in ((student, "figures/0"), (admin, "original")):
+        r = who.get(f"/api/media/questions/{q.id}/{path}")
         assert r.status_code == 200 and r.content.startswith(b"\x89PNG")
     assert student.get(f"/api/media/questions/{q.id}/figures/99").status_code == 404
-    assert anon.get(f"/api/media/questions/{q.id}/original").status_code == 401
+    assert anon.get(f"/api/media/questions/{q.id}/figures/0").status_code == 401
+    assert student.get(f"/api/media/questions/{q.id}/original").status_code == 403  # students get the typed text
 
 
 def test_deleting_a_test_keeps_its_result(student):

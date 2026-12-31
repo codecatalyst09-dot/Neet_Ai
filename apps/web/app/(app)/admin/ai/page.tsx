@@ -14,7 +14,7 @@ export default function AiPage() {
   const { data, error, mutate } = useApi<ModelSettings>("/admin/settings/model", { refreshInterval: (d) => (d?.check.status === "running" ? 2000 : 0) });
   return (
     <>
-      <PageHeader title="AI model" note="It only explains solutions. Questions always come from past papers. Any service with an OpenAI-compatible API works." />
+      <PageHeader title="AI model" note="It only explains solutions. Questions always come from past papers and the question bank. Any service with an OpenAI-compatible API works." />
       {error ? <Failed error={error} retry={() => void mutate()} /> : !data ? <Loading rows={2} /> : <ModelForm key={`${data.base_url}${data.model}`} s={data} onSaved={() => void mutate()} />}
       {data?.available && <AccuracyCheck s={data} onStart={() => void mutate()} />}
       <Logs />

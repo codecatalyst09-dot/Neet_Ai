@@ -7,6 +7,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
+from app.ingestion import allen, rankup
 from app.ingestion.textnorm import paper_name
 from app.models import KnowledgeChunk, Question
 
@@ -29,10 +30,15 @@ class Retrieved:
 
 def question_citation(q: Question) -> dict:
     src = next((s for s in q.sources if s.relation == "extracted_from"), None)
-    paper = paper_name(q.exam, q.year, q.paper_code)
+    if q.origin == "ai":
+        label = f"AI practice question {q.public_id}"
+    elif q.origin == "bank":
+        label = rankup.label(q.paper_code or "", q.number) or f"{allen.source_name(q.paper_code)}, Q{q.number}"
+    else:
+        label = f"{paper_name(q.exam, q.year, q.paper_code)}, Q{q.number}"
     return {
         "kind": "question", "id": str(q.id), "ref": q.public_id,
-        "label": f"{paper}, Q{q.number}" if q.origin == "pyq" else f"AI practice question {q.public_id}",
+        "label": label,
         "document": src.document.filename if src and src.document else None,
         "publisher": src.document.publisher if src and src.document else None,
         "page": src.page if src else None, "url": src.url if src else None,
@@ -61,7 +67,7 @@ def retrieve(
     about: uuid.UUID | None = None,
 ) -> list[Retrieved]:
     """`about` is the question the query comes from. A server without an embedding model searches by that question's stored vector."""
-    store, dense = get_store(), []
+    store, dense = get_store(db), []
     if mode in ("hybrid", "dense"):
         if get_settings().embedding_provider != "stored":
             vector = get_embedder().query(query)

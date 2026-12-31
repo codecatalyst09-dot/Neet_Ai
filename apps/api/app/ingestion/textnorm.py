@@ -63,6 +63,19 @@ def inner_bullets(line: str) -> str:
 _MATH = re.compile(r"(\$\$.+?\$\$|\$(?:\\.|[^$\\\n])+\$)", re.S)
 
 
+_BARE = re.compile(r"[^\s$]*[_^]\{[^\s$]*")
+
+
+def _in_dollars(m: re.Match) -> str:
+    """A formula that the model left outside the dollar signs, such as Mg^{2+}, without the punctuation around it."""
+    head, body, tail = "", m[0], ""
+    while body and (body[-1] in ".,;:!?*" or body[-1] in ")]" and body.count(body[-1]) > body.count("(["[body[-1] == "]"])):
+        body, tail = body[:-1], body[-1] + tail
+    while body and (body[0] in "*," or body[0] in "([" and body.count(body[0]) > body.count(")]"[body[0] == "["])):
+        head, body = head + body[0], body[1:]
+    return f"{head}${body}${tail}" if body else m[0]
+
+
 def model_markup(text: str) -> str:
     """Models mark up maths, sources and line breaks in their own ways. Bring them to the one form the web app shows."""
     text = re.sub(r"\\\[(.+?)\\\]", lambda m: f"$${m[1]}$$", text, flags=re.S)
@@ -75,5 +88,6 @@ def model_markup(text: str) -> str:
             continue
         part = re.sub(r"\\n(?!(?:u|e|eq|ot|i|abla|earrow|warrow)\b)", "\n", part)  # a line break that was escaped twice
         part = re.sub(r"(?<![\w*])\*(?=[^\s*])([^*\n]+?)(?<=\S)\*(?![\w*])", r"\1", part)  # *italics*
+        part = _BARE.sub(_in_dollars, part)
         out.append(re.sub(r"^\s*(?:-{3,}|\*{3,})\s*$", "", part, flags=re.M))
     return re.sub(r"\n{3,}", "\n\n", re.sub(r"[ \t]+\n", "\n", "".join(out))).strip()

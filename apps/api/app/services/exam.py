@@ -6,12 +6,13 @@ from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
 
-from sqlalchemy import Integer, cast, func, select, update
+from sqlalchemy import func, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload, lazyload
 
 from app.agents.graph import GenerationFailed, run_workflow
+from app.core.config import get_settings
 from app.core.db import session_scope
 from app.models import (
     AIGenerationLog, AppSetting, MockTest, MockTestQuestion, Question, QuestionEligibility, Result, StudentResponse, SyllabusVersion, TestAttempt,
@@ -20,6 +21,7 @@ from app.models.base import utcnow
 
 log = logging.getLogger("exam")
 GRACE = timedelta(seconds=8)  # network slack for the last save
+MAX_WARNINGS = 3  # leaving the test window this often submits the test
 _pool = ThreadPoolExecutor(2, thread_name_prefix="test-builder")
 
 
@@ -76,6 +78,8 @@ def build_test(test_id: uuid.UUID, llm=None, seed: int | None = None) -> None:
         config, version_id, user_id = t.config, t.version_id, t.user_id
 
     def progress(stage: str, pct: int) -> None:
+        if config["source"] == "pyq":
+            return  # ready before the student's request is answered, so nobody could see it
         with session_scope() as db:
             row = db.get(MockTest, test_id)
             row.stage, row.progress = stage, pct
@@ -105,12 +109,14 @@ def build_test(test_id: uuid.UUID, llm=None, seed: int | None = None) -> None:
 
 
 def recover_interrupted() -> None:
+    """At start-up. When several processes share the work, the others may be building tests right now, so only old ones count as dead."""
+    dead = utcnow() - timedelta(minutes=15 if get_settings().web_concurrency > 1 else 0)
     with session_scope() as db:
-        for t in db.scalars(select(MockTest).where(MockTest.status == "generating")):
+        for t in db.scalars(select(MockTest).where(MockTest.status == "generating", MockTest.updated_at <= dead)):
             t.status, t.stage, t.error = "failed", "Failed", "The server restarted while this test was being built. Create it again."
-        db.execute(update(AIGenerationLog).where(AIGenerationLog.status == "running").values(status="failed", error="Interrupted by a restart"))
+        db.execute(update(AIGenerationLog).where(AIGenerationLog.status == "running", AIGenerationLog.created_at <= dead).values(status="failed", error="Interrupted by a restart"))
         check = db.get(AppSetting, "llm_check")
-        if check and check.value.get("status") == "running":
+        if check and check.value.get("status") == "running" and check.updated_at <= dead:
             check.value = check.value | {"status": "failed", "error": "The server restarted during the check."}
 
 
@@ -161,7 +167,7 @@ def close_if_expired(db: Session, a: TestAttempt) -> bool:
 
 def save_answer(
     db: Session, attempt_id: uuid.UUID, user_id: uuid.UUID, question_id: uuid.UUID, selected: str | None, marked: bool,
-    low_confidence: bool, seconds: int,
+    low_confidence: bool, seconds: int, path: list[str | None] | None = None,
 ) -> TestAttempt:
     a = owned_attempt(db, attempt_id, user_id, lock=True)
     if a.status != "in_progress":
@@ -176,21 +182,47 @@ def save_answer(
     spent = db.scalar(select(func.coalesce(func.sum(StudentResponse.time_spent_seconds), 0)).where(StudentResponse.attempt_id == a.id))
     elapsed = int((utcnow() - a.started_at).total_seconds())
     seconds = max(0, min(seconds, elapsed - spent))
+    # nothing else writes this attempt while it is locked, so the choices so far can be read and extended
+    old = db.execute(select(StudentResponse.selected, StudentResponse.answer_changes, StudentResponse.answer_path)
+                     .where(StudentResponse.attempt_id == a.id, StudentResponse.question_id == question_id)).first()  # fmt: skip
+    changes, trail = choices(old.selected if old else None, path if path and path[-1] == selected else [selected])
     row = dict(attempt_id=a.id, question_id=question_id, selected=selected, marked_for_review=marked, low_confidence=low_confidence,
-               time_spent_seconds=seconds, answer_changes=0, updated_at=utcnow())  # fmt: skip
+               time_spent_seconds=seconds, answer_changes=changes + (old.answer_changes if old else 0),
+               answer_path=((old.answer_path if old else "") + trail)[:240], updated_at=utcnow())  # fmt: skip
     stmt = insert(StudentResponse).values(**row)
-    changed = StudentResponse.selected.is_distinct_from(stmt.excluded.selected) & StudentResponse.selected.is_not(None)
     db.execute(stmt.on_conflict_do_update(
         index_elements=["attempt_id", "question_id"],
         set_={
             "selected": stmt.excluded.selected, "marked_for_review": stmt.excluded.marked_for_review,
             "low_confidence": stmt.excluded.low_confidence, "updated_at": stmt.excluded.updated_at,
             "time_spent_seconds": StudentResponse.time_spent_seconds + stmt.excluded.time_spent_seconds,
-            "answer_changes": StudentResponse.answer_changes + cast(changed, Integer),
+            "answer_changes": stmt.excluded.answer_changes, "answer_path": stmt.excluded.answer_path,
         },
     ))  # fmt: skip
     db.commit()
     return a
+
+
+def warn(db: Session, attempt_id: uuid.UUID, user_id: uuid.UUID, count: int) -> TestAttempt:
+    """The student left the test window. The last allowed warning submits the test with the answers saved so far."""
+    a = owned_attempt(db, attempt_id, user_id, lock=True)
+    if a.status == "in_progress":
+        a.warnings = max(a.warnings, min(count, MAX_WARNINGS))
+        if a.warnings >= MAX_WARNINGS or utcnow() > a.deadline_at + GRACE:
+            submit(db, a.id, user_id, auto=True)
+    db.commit()
+    return a
+
+
+def choices(before: str | None, steps: list[str | None]) -> tuple[int, str]:
+    """How often the answer changed since `before`, and the letters in order ("-" is a cleared answer)."""
+    n, trail = 0, ""
+    for s in steps:
+        if s != before:
+            n += before is not None
+            trail += s or "-"
+            before = s
+    return n, trail
 
 
 # ------------------------------------------------------------------ scoring
@@ -236,7 +268,9 @@ def submit(db: Session, attempt_id: uuid.UUID, user_id: uuid.UUID, auto: bool = 
 def grade(db: Session, a: TestAttempt) -> tuple[Result, list[uuid.UUID]]:
     """Mark every response of a closed attempt and store its result."""
     t = a.test
-    rows = db.scalars(select(MockTestQuestion).where(MockTestQuestion.mock_test_id == t.id).order_by(MockTestQuestion.position)).unique().all()
+    marking_only = joinedload(MockTestQuestion.question).options(lazyload(Question.options), lazyload(Question.sources))
+    rows = db.scalars(select(MockTestQuestion).where(MockTestQuestion.mock_test_id == t.id).order_by(MockTestQuestion.position)
+                      .options(marking_only)).unique().all()  # fmt: skip
     responses = {r.question_id: r for r in db.scalars(select(StudentResponse).where(StudentResponse.attempt_id == a.id))}
     groups: dict[str, dict] = {k: defaultdict(_bucket) for k in ("subject", "section", "chapter", "topic", "difficulty", "type")}
     totals: Counter = Counter()

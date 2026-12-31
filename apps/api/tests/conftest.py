@@ -30,7 +30,7 @@ def _server():
 
 def _fingerprint() -> str:
     h = hashlib.sha1(str(PAPERS).encode())
-    files = [*(API / "app/ingestion").glob("*.py"), *(API / "app/models").glob("*.py"), *(API / "alembic/versions").glob("*.py"),
+    files = [*(API / "app/ingestion").glob("*.py"), *(API / "app/models").glob("*.py"), *(API / "app/rag").glob("*.py"), *(API / "alembic/versions").glob("*.py"),
              *(REPO / "data/syllabus").glob("*")]  # fmt: skip
     for f in sorted(files):
         h.update(f.read_bytes())
@@ -78,8 +78,8 @@ def database(worker_id):
     _admin(base, f'drop database if exists "{name}" with (force)', f'create database "{name}" template "neet_tpl_{_fingerprint()}"')
     os.environ |= {
         "DATABASE_URL": _db_uri(base, name), "APP_ENV": "test", "DATA_DIR": tempfile.mkdtemp(prefix="neet-test-"),
-        "MODEL_CACHE_DIR": str(STATE / "models"), "LLM_MODEL": "", "LLM_API_KEY": "", "REDIS_URL": "", "QDRANT_URL": "",
-        "LLM_BASE_URL": "https://api.openai.com/v1",
+        "MODEL_CACHE_DIR": str(STATE / "models"), "LLM_MODEL": "", "LLM_API_KEY": "", "REDIS_URL": "",
+        "LLM_BASE_URL": "https://api.openai.com/v1", "BANK_CACHE_SECONDS": "0",  # tests change questions and expect to see it at once
     }  # fmt: skip
     from app.core.config import get_settings
 
@@ -92,15 +92,7 @@ def database(worker_id):
 
 
 @pytest.fixture(scope="session")
-def index(database):
-    """The in-memory vector index, filled from the cloned database."""
-    from app.cli import reindex
-
-    reindex()
-
-
-@pytest.fixture(scope="session")
-def app(index):
+def app(database):
     from fastapi.testclient import TestClient
 
     from app.main import app as application
@@ -203,5 +195,5 @@ def full_mock(client, **extra) -> dict:
 
 
 def pytest_collection_modifyitems(items):
-    """The bank tests describe freshly imported data, so they run before anything that edits it, however files are shared out."""
-    items.sort(key=lambda i: "test_bank" not in i.nodeid)
+    """These tests describe freshly imported data, so they run before anything that edits it, however files are shared out."""
+    items.sort(key=lambda i: not any(f in i.nodeid for f in ("test_bank", "test_linking")))

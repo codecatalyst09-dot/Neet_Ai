@@ -9,7 +9,10 @@ import { toast } from "@/components/ui/toast";
 import { api, messageOf, query, useApi } from "@/lib/api";
 import { num, when } from "@/lib/utils";
 
+/** Read from their own folders by the seed command, so they are listed but not offered for upload. */
+const FROM_FOLDER: string[] = ["question_bank", "formula_sheet"];
 export const DOC_KINDS: Record<DocumentKind, string> = {
+  question_bank: "Question bank", formula_sheet: "Formula sheet",
   question_paper: "Question paper", answer_key: "Answer key", syllabus: "Syllabus", ncert: "NCERT book", official_notice: "Official notice",
 };
 const JOB: Record<JobStatus, [string, Tone]> = { queued: ["Waiting", "neutral"], running: ["Running", "accent"], succeeded: ["Done", "good"], failed: ["Failed", "bad"] };
@@ -95,7 +98,7 @@ function UploadPanel({ onDone }: { onDone: () => void }) {
           </label>
         ) : <Field label="PDF address" hint="Only NTA, NMC and NCERT sites are allowed, and only where their robots.txt permits it."><Input name="url" type="url" required pattern="https://.*" placeholder="https://" /></Field>}
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <Field label="Type"><Select value={kind} onChange={(e) => setKind(e.target.value as DocumentKind)}>{Object.entries(DOC_KINDS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</Select></Field>
+          <Field label="Type"><Select value={kind} onChange={(e) => setKind(e.target.value as DocumentKind)}>{Object.entries(DOC_KINDS).filter(([k]) => !FROM_FOLDER.includes(k)).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</Select></Field>
           {single && paper && (
             <>
               <Field label="Exam"><Select name="exam" defaultValue=""><option value="">Read from the file name</option><option>NEET</option><option>AIPMT</option></Select></Field>

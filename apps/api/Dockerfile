@@ -23,5 +23,6 @@ VOLUME /data
 EXPOSE 8000
 HEALTHCHECK --interval=15s --timeout=10s --start-period=120s --retries=5 \
   CMD ["python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/api/health', timeout=8)"]
-# One process: the import worker and test building run inside it. See docs/DEPLOYMENT.md before adding more.
-CMD ["sh", "-c", "python -m app.cli migrate && exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --no-server-header"]
+# uvicorn starts WEB_CONCURRENCY processes (1 if it is not set); see "Many students at once" in docs/DEPLOYMENT.md.
+# Idle connections stay open longer than the web server keeps them, so it never sends a request down one that is closing.
+CMD ["sh", "-c", "python -m app.cli migrate && exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --no-server-header --timeout-keep-alive 75"]

@@ -4,7 +4,7 @@ import { motion } from "motion/react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
-import type { Chapter, Dashboard, Difficulty, SubjectCode, Syllabus, TestConfig, TestKind, Topic } from "@neet/shared-types";
+import type { Chapter, Collection, Dashboard, Difficulty, SubjectCode, Syllabus, TestConfig, TestKind, Topic } from "@neet/shared-types";
 import { useCreateTest } from "@/components/create-test";
 import { Badge, Button, Failed, Field, Input, Loading, PageHeader, Panel, Segmented, Select } from "@/components/ui";
 import { useApi } from "@/lib/api";
@@ -21,6 +21,11 @@ const CHOICES: { value: Kind; label: string; note: string }[] = [
   { value: "adaptive", label: "Adaptive", note: "Leans on your weak chapters" },
 ];
 const DEFAULT_COUNT: Record<Kind, number> = { full: 180, subject: 45, chapter: 20, topic: 10, custom: 60, adaptive: 45 };
+const SOURCES: { value: Collection; label: string; note: string; what: string }[] = [
+  { value: "all", label: "Both", note: "Past papers and the question bank together.", what: "questions" },
+  { value: "past", label: "Past papers", note: "Every question was asked in a real NEET or AIPMT paper.", what: "past questions" },
+  { value: "bank", label: "Question bank", note: "Only questions from the Allen and RankUp question banks.", what: "question-bank questions" },
+];
 const MIX: Record<Difficulty, number> = { easy: 30, medium: 30, hard: 40 }; // where a mix of your own starts
 
 export function Builder() {
@@ -32,6 +37,7 @@ export function Builder() {
   const [topicIds, setTopicIds] = useState<number[]>([]);
   const [count, setCount] = useState(String(DEFAULT_COUNT[kind]));
   const [minutes, setMinutes] = useState("");
+  const [from, setFrom] = useState<Collection>(() => SOURCES.find((s) => s.value === params.get("from"))?.value ?? "all");
   const [mix, setMix] = useState(MIX);
   const [ownMix, setOwnMix] = useState(false);
   const { data: syllabus, error, mutate } = useApi<Syllabus>("/syllabus");
@@ -48,9 +54,12 @@ export function Builder() {
   const time = kind === "full" ? p.duration_minutes : Number(minutes) || Math.max(5, Math.round((n * p.duration_minutes) / p.total_questions));
   const sum = mix.easy + mix.medium + mix.hard;
 
-  // how many past questions the current choice has to draw on
+  // how many stored questions the current choice has to draw on
+  const stock = (c: Chapter) => (from === "past" ? 0 : c.bank_count) + (from === "bank" ? 0 : c.pyq_count);
+  const topicStock = (t: Topic) => (from === "all" ? t.question_count : from === "bank" ? t.bank_count : t.question_count - t.bank_count);
+  const source = SOURCES.find((s) => s.value === from)!;
   const inScope = chapters.filter((c) => (kind === "chapter" || kind === "topic" ? chapterIds.includes(c.id) : kind === "subject" || kind === "custom" ? subjects.includes(c.subject) : true));
-  const available = kind === "topic" && topicIds.length ? (topics ?? []).filter((t) => topicIds.includes(t.id)).reduce((a, t) => a + t.question_count, 0) : inScope.reduce((a, c) => a + c.pyq_count, 0);
+  const available = kind === "topic" && topicIds.length ? (topics ?? []).filter((t) => topicIds.includes(t.id)).reduce((a, t) => a + topicStock(t), 0) : inScope.reduce((a, c) => a + stock(c), 0);
 
   const problem =
     (kind === "subject" || kind === "custom") && !subjects.length ? "Choose at least one subject."
@@ -60,11 +69,11 @@ export function Builder() {
             : !Number.isInteger(n) || n < 1 || n > 180 ? "The number of questions must be between 1 and 180."
               : time > 400 ? "The time limit can be at most 400 minutes."
                 : ownMix && sum !== 100 ? `Difficulty adds up to ${sum}%. It must be 100%.`
-                  : available < n ? `Only ${num(available)} past questions match. Ask for fewer, or widen the choice.`
+                  : available < n ? `Only ${num(available)} ${source.what} match. Ask for fewer, or widen the choice.`
                     : null;
 
   function submit() {
-    const c: TestConfig = { kind };
+    const c: TestConfig = { kind, ...(from !== "all" && { collection: from }) };
     if (kind !== "full") c.count = n;
     if (kind !== "full" && minutes) c.duration_minutes = Number(minutes);
     if (kind === "subject" || kind === "custom") c.subjects = subjects;
@@ -112,7 +121,7 @@ export function Builder() {
               </fieldset>
             </Panel>
           )}
-          {kind === "chapter" && <Panel><ChapterPicker chapters={chapters} value={chapterIds} onChange={setChapterIds} /></Panel>}
+          {kind === "chapter" && <Panel><ChapterPicker chapters={chapters} stock={stock} value={chapterIds} onChange={setChapterIds} /></Panel>}
           {kind === "topic" && (
             <Panel className="space-y-5">
               <Field label="Chapter">
@@ -125,7 +134,7 @@ export function Builder() {
                 <fieldset>
                   <legend className="mb-2 text-sm font-medium">Topics</legend>
                   <div className="flex flex-wrap gap-2">
-                    {topics.filter((t) => t.included).map((t) => <Chip key={t.id} on={topicIds.includes(t.id)} onChange={() => setTopicIds(toggle(topicIds, t.id))}>{t.name}<span className="text-muted tabular-nums">{t.question_count}</span></Chip>)}
+                    {topics.filter((t) => t.included).map((t) => <Chip key={t.id} on={topicIds.includes(t.id)} onChange={() => setTopicIds(toggle(topicIds, t.id))}>{t.name}<span className="text-muted tabular-nums">{topicStock(t)}</span></Chip>)}
                   </div>
                 </fieldset>
               )}
@@ -140,6 +149,11 @@ export function Builder() {
               </div>
             )}
             <div>
+              <h2 className="mb-2 text-sm font-medium">Questions from</h2>
+              <Segmented label="Questions from" value={from} onChange={setFrom} options={SOURCES.map(({ value, label }) => ({ value, label }))} />
+              <p className="mt-2 text-sm text-muted">{source.note}</p>
+            </div>
+            <div>
               <h2 className="mb-2 text-sm font-medium">Difficulty</h2>
               <Segmented label="Difficulty" value={ownMix ? "own" : "recent"} onChange={(v) => setOwnMix(v === "own")} options={[{ value: "recent", label: "Like recent papers" }, { value: "own", label: "My own mix" }]} />
               {ownMix && (
@@ -149,7 +163,7 @@ export function Builder() {
                   ))}
                 </div>
               )}
-              <p className="mt-2 text-sm text-muted">Every question is from a past paper. The kinds of question follow the last three years: <Link className="font-medium text-accent" href="/pattern">see the pattern</Link>.</p>
+              <p className="mt-2 text-sm text-muted">The kinds of question follow the last three years: <Link className="font-medium text-accent" href="/pattern">see the pattern</Link>.</p>
             </div>
           </Panel>
         </div>
@@ -178,7 +192,7 @@ function Chip({ on, radio, onChange, children }: { on: boolean; radio?: boolean;
   );
 }
 
-function ChapterPicker({ chapters, value, onChange }: { chapters: Chapter[]; value: number[]; onChange: (v: number[]) => void }) {
+function ChapterPicker({ chapters, stock, value, onChange }: { chapters: Chapter[]; stock: (c: Chapter) => number; value: number[]; onChange: (v: number[]) => void }) {
   const first = chapters.find((c) => c.id === value[0])?.subject ?? "physics";
   const [subject, setSubject] = useState<SubjectCode>(first);
   const [text, setText] = useState("");
@@ -196,7 +210,7 @@ function ChapterPicker({ chapters, value, onChange }: { chapters: Chapter[]; val
           <li key={c.id}>
             <label className="flex min-h-10 items-center gap-2.5 rounded-md px-2 hover:bg-sunken">
               <input type="checkbox" className="size-4 shrink-0 accent-(--accent)" checked={value.includes(c.id)} onChange={() => onChange(value.includes(c.id) ? value.filter((x) => x !== c.id) : [...value, c.id])} />
-              <span className="min-w-0 flex-1 truncate" title={c.name}>{c.name}</span><span className="text-sm text-muted tabular-nums">{c.pyq_count}</span>
+              <span className="min-w-0 flex-1 truncate" title={c.name}>{c.name}</span><span className="text-sm text-muted tabular-nums">{stock(c)}</span>
             </label>
           </li>
         ))}

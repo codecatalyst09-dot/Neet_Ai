@@ -13,7 +13,7 @@ const greek = localFont({ variable: "--font-question-greek", weight: "400 700", 
 
 export const metadata: Metadata = {
   title: { default: "NEET AI: mock tests from real papers", template: "%s · NEET AI" },
-  description: "Full NEET mock tests built from two decades of previous-year questions, mapped to the current syllabus, with chapter-level analysis.",
+  description: "Full NEET mock tests built from two decades of previous-year questions and a coaching question bank, mapped to the current syllabus, with chapter-level analysis.",
 };
 export const viewport: Viewport = { width: "device-width", initialScale: 1 };
 

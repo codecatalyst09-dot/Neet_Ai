@@ -13,7 +13,7 @@ from app.models import AIGenerationLog, Chapter, Question, QuestionEligibility
 from app.services.generation import generate_batch
 from app.services.tutor import active_version
 
-pytestmark = pytest.mark.usefixtures("index", "ai_writes")
+pytestmark = pytest.mark.usefixtures("database", "ai_writes")
 
 
 def setup(slug="laws-of-motion"):
@@ -82,8 +82,8 @@ def test_each_gate_rejects_and_the_question_is_rewritten(llm, gate):
             llm.n, llm.calls = itertools.count(), []
         with session_scope() as db:
             real = db.scalars(select(Question).where(
-                Question.chapter_id == ch, Question.origin == origin, Question.figures == [], ~Question.show_original,
-                Question.question_type == "numerical").order_by(Question.created_at.desc(), Question.public_id).limit(1)).unique().first()  # fmt: skip
+                Question.chapter_id == ch, Question.origin == origin, Question.correct_answers != [], Question.figures == [], ~Question.show_original,
+                Question.question_type == "numerical", Question.deleted_at.is_(None), Question.duplicate_of.is_(None)).order_by(Question.created_at.desc(), Question.public_id).limit(1)).unique().first()  # fmt: skip
             opts = {o.label: o.text for o in real.options}
             stem, key = real.stem, real.correct_answers[0]
         llm.answers[stem] = opts[key]
@@ -118,7 +118,7 @@ def test_retries_are_bounded_and_nothing_unchecked_is_used(llm):
     with pytest.raises(GenerationFailed, match="did not pass the checks after 4 rounds"):
         run_workflow(config(ch, 2, fill_with_pyq=False), v, None, llm=llm, seed=1)
     assert _count_ai() == before and last_log().status == "failed"
-    out, comp = run_workflow(config(ch, 2), v, None, llm=llm, seed=1)  # default: labelled previous-year questions instead
+    out, comp = run_workflow(config(ch, 2, collection="past"), v, None, llm=llm, seed=1)  # labelled previous-year questions instead
     assert comp == comp | {"ai": 0, "pyq": 2, "ai_shortfall_filled_with_pyq": 2}
     assert {q.origin for q in load([i for i, _ in out])} == {"pyq"}
 
@@ -145,7 +145,7 @@ def test_mixed_test_through_the_api(student, llm, trusted):
             break
         time.sleep(0.25)
     assert t["status"] == "ready", t
-    assert t["composition"]["ai"] == 4 and t["composition"]["pyq"] == 6
+    assert t["composition"]["ai"] == 4 and t["composition"]["pyq"] + t["composition"]["bank"] == 6  # both collections, picked at random
     a = student.post(f"/api/mock-tests/{t['id']}/start").json()
     qs = student.get(f"/api/attempts/{a['attempt_id']}").json()["questions"]
     assert sum(q["origin"] == "ai" for q in qs) == 4
@@ -169,7 +169,7 @@ def test_ai_questions_reach_the_bank_only_after_approval(admin, student, llm):
         from app.rag.embeddings import get_embedder
         from app.rag.index import question_text
 
-        assert get_store().dense(get_embedder().query(question_text(q)), Filters(origin="ai"), 3)[0].id == qid
+        assert get_store(db).dense(get_embedder().query(question_text(q)), Filters(origin="ai"), 3)[0].id == qid
 
 
 def test_a_model_outage_is_reported_not_hidden(student, llm, trusted):

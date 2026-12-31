@@ -17,3 +17,8 @@ playwright-report/
 /Question Paper/
 # Textbooks: copyrighted, and this repository is public.
 /Books/
+# Coaching material: copyrighted, and this repository is public.
+/Question Bank/
+/Formula sheet/
+/data/syllabus/allen_private.json
+.neon

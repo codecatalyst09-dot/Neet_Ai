@@ -10,8 +10,10 @@ from sqlalchemy.orm import Session
 from app.models import Chapter, ChapterPerformance, Question, QuestionEligibility, SyllabusTopic, SyllabusVersion
 
 from . import pattern
+from .bank import kept
 
 RECENCY = 0.88  # each year back counts 12% less
+ORIGINS = {"all": ["pyq", "bank"], "past": ["pyq"], "bank": ["bank"]}  # what a test may draw on
 
 
 class BlueprintError(Exception):
@@ -59,8 +61,8 @@ def historical_weights(db: Session, version: SyllabusVersion) -> dict[int, float
         select(Question.chapter_id, Question.year, func.count())
         .join(QuestionEligibility, QuestionEligibility.question_id == Question.id)
         .where(
-            Question.origin == "pyq", Question.deleted_at.is_(None), QuestionEligibility.version_id == version.id,
-            QuestionEligibility.eligible,
+            Question.origin == "pyq", Question.status == "approved", Question.deleted_at.is_(None), pattern.whole_papers(),
+            QuestionEligibility.version_id == version.id, QuestionEligibility.eligible,
         )
         .group_by(Question.chapter_id, Question.year)
     ).all()  # fmt: skip
@@ -76,7 +78,7 @@ def historical_weights(db: Session, version: SyllabusVersion) -> dict[int, float
 
 def chapter_weights(db: Session, version: SyllabusVersion, chapters: dict[int, Chapter]) -> dict[int, float]:
     """Historical share, with a small floor so that no chapter of the syllabus is ever ignored."""
-    base = historical_weights(db, version)
+    base = kept(("weights", version.id), lambda: historical_weights(db, version))
     floor = 0.15 * (sum(base.values()) / max(len(base), 1))
     return {cid: base.get(cid, 0.0) + floor for cid in chapters}
 
@@ -86,26 +88,28 @@ def _assign_types(slots: list[Slot], share: dict[str, float], bank: dict[tuple[i
     left = dict(bank)
     supply = {t: sum(left.get((c, t), 0) for c in {s.chapter_id for s in slots}) for t in pattern.TYPES}
     open_ = list(slots)
+    total = {s.chapter_id: sum(left.get((s.chapter_id, x), 0) for x in pattern.TYPES) for s in slots}
     for t, n in sorted(apportion(len(slots), share, rng).items(), key=lambda x: supply.get(x[0], 0)):
         for _ in range(n):
             can = [s for s in open_ if left.get((s.chapter_id, t), 0) > 0]
             if not can:
                 break
-            odds = [left[s.chapter_id, t] / sum(left.get((s.chapter_id, x), 0) for x in pattern.TYPES) for s in can]
+            odds = [left[s.chapter_id, t] / total[s.chapter_id] for s in can]
             s = rng.choices(can, odds)[0]
             s.qtype = t
             left[s.chapter_id, t] -= 1
+            total[s.chapter_id] -= 1
             open_.remove(s)
     for s in open_:  # nothing of the wanted kind is left in these chapters
         s.qtype = max(pattern.TYPES, key=lambda x: left.get((s.chapter_id, x), 0))
 
 
-def _bank(db: Session, version: SyllabusVersion, topic_ids: list[int]) -> dict[tuple[int, str], int]:
+def _bank(db: Session, version: SyllabusVersion, topic_ids: list[int], collection: str) -> dict[tuple[int, str], int]:
     q = (
         select(Question.chapter_id, Question.question_type, func.count())
         .join(QuestionEligibility, QuestionEligibility.question_id == Question.id)
         .where(
-            Question.origin == "pyq", Question.status == "approved", Question.verified, Question.scoring == "normal", Question.deleted_at.is_(None),
+            Question.origin.in_(ORIGINS[collection]), Question.status == "approved", Question.verified, Question.scoring == "normal", Question.deleted_at.is_(None),
             Question.duplicate_of.is_(None), QuestionEligibility.version_id == version.id, QuestionEligibility.eligible,
         )
         .group_by(Question.chapter_id, Question.question_type)
@@ -149,8 +153,9 @@ def build(db: Session, version: SyllabusVersion, config: dict, user_id=None, see
         weights = {cid: w * (0.2 + 4 * perf[cid].weakness if cid in perf else 0.5) for cid, w in weights.items()}
 
     asked = {k: v for k, v in (config.get("difficulty_mix") or {}).items() if v > 0}
-    recent = pattern.recent(db, version)["subjects"]
-    bank = _bank(db, version, topic_ids)
+    recent = kept(("recent", version.id), lambda: pattern.recent(db, version))["subjects"]
+    collection = config.get("collection", "all")
+    bank = _bank(db, version, topic_ids, collection) if topic_ids else kept(("supply", version.id, collection), lambda: _bank(db, version, [], collection))
     slots: list[Slot] = []
     for subject, count in sections:
         pool = {cid: w for cid, w in weights.items() if subject is None or chapters[cid].subject.code == subject}

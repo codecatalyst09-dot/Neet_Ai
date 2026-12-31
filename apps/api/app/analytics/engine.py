@@ -6,7 +6,7 @@ from datetime import UTC, datetime
 
 from sqlalchemy import case, func, select
 from sqlalchemy.dialects.postgresql import insert
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, lazyload
 
 from app.models import (
     Chapter, ChapterPerformance, MockTest, Question, Result, StudentResponse, SyllabusTopic, SyllabusVersion, TestAttempt,
@@ -29,14 +29,15 @@ def weakness(seen: int, attempted: int, correct: int, low_conf: int, repeated: i
 
 def refresh(db: Session, user_id: uuid.UUID) -> None:
     rows = db.execute(
-        select(StudentResponse, Question.chapter_id, Question.topic_id, StudentResponse.attempt_id)
+        select(Question.chapter_id, Question.topic_id, StudentResponse.attempt_id, StudentResponse.selected, StudentResponse.is_correct,
+               StudentResponse.time_spent_seconds, StudentResponse.low_confidence)
         .join(TestAttempt, TestAttempt.id == StudentResponse.attempt_id).join(Question, Question.id == StudentResponse.question_id)
         .where(TestAttempt.user_id == user_id, TestAttempt.status != "in_progress")
     ).all()  # fmt: skip
     agg: dict[int, Counter] = defaultdict(Counter)
     wrong_in: dict[int, dict[int, set]] = defaultdict(lambda: defaultdict(set))
-    for r, cid, tid, attempt in rows:
-        c = agg[cid]
+    for r in rows:
+        cid, c = r.chapter_id, agg[r.chapter_id]
         c["seen"] += 1
         if r.selected:
             c["attempted"] += 1
@@ -44,29 +45,39 @@ def refresh(db: Session, user_id: uuid.UUID) -> None:
             c["correct"] += bool(r.is_correct)
             c["low"] += r.low_confidence
             if r.is_correct is False:
-                wrong_in[cid][tid or 0].add(attempt)
+                wrong_in[cid][r.topic_id or 0].add(r.attempt_id)
+    new = []
     for cid, c in agg.items():
         avg = c["seconds"] / c["attempted"] if c["attempted"] else None
         repeated = sum(len(a) >= 2 for a in wrong_in[cid].values())  # topics missed in two or more tests
-        vals = dict(seen=c["seen"], attempted=c["attempted"], correct=c["correct"], low_confidence=c["low"], repeated_mistakes=repeated,
-                    avg_seconds=avg, weakness=weakness(c["seen"], c["attempted"], c["correct"], c["low"], repeated, avg), updated_at=utcnow())  # fmt: skip
-        db.execute(insert(ChapterPerformance).values(user_id=user_id, chapter_id=cid, **vals)
-                   .on_conflict_do_update(index_elements=["user_id", "chapter_id"], set_=vals))  # fmt: skip
+        new.append(dict(user_id=user_id, chapter_id=cid, seen=c["seen"], attempted=c["attempted"], correct=c["correct"], low_confidence=c["low"], repeated_mistakes=repeated,
+                    avg_seconds=avg, weakness=weakness(c["seen"], c["attempted"], c["correct"], c["low"], repeated, avg), updated_at=utcnow()))  # fmt: skip
+    if new:
+        stmt = insert(ChapterPerformance)
+        db.execute(stmt.on_conflict_do_update(
+            index_elements=["user_id", "chapter_id"], set_={k: stmt.excluded[k] for k in new[0] if k not in ("user_id", "chapter_id")}), new)
     db.flush()
+    from app.services import notebook
+
+    notebook.refresh(db, user_id)
 
 
 def recalibrate(db: Session, question_ids: list[uuid.UUID]) -> int:
     """Replace heuristic difficulty with the observed success rate once enough students have answered."""
-    n = 0
+    level: dict[uuid.UUID, str] = {}
     for qid, total, right in db.execute(
         select(StudentResponse.question_id, func.count(), func.sum(case((StudentResponse.is_correct, 1), else_=0)))
         .where(StudentResponse.question_id.in_(question_ids), StudentResponse.selected.is_not(None), StudentResponse.is_correct.is_not(None))
         .group_by(StudentResponse.question_id).having(func.count() >= MIN_RESPONSES)
     ):  # fmt: skip
-        q, p = db.get(Question, qid), right / total
-        q.difficulty, q.difficulty_source = "easy" if p > 0.7 else "hard" if p < 0.35 else "medium", "observed"
-        n += 1
-    return n
+        p = right / total
+        level[qid] = "easy" if p > 0.7 else "hard" if p < 0.35 else "medium"
+    if level:  # only the few that change are loaded and written, so students submitting together do not wait for each other
+        now = db.execute(select(Question.id, Question.difficulty, Question.difficulty_source).where(Question.id.in_(level))).all()
+        moved = [q.id for q in now if (q.difficulty, q.difficulty_source) != (level[q.id], "observed")]
+        for q in db.scalars(select(Question).where(Question.id.in_(moved)).options(lazyload(Question.options), lazyload(Question.sources))) if moved else ():
+            q.difficulty, q.difficulty_source = level[q.id], "observed"
+    return len(level)
 
 
 def _pct(a: int, b: int) -> float | None:
@@ -91,18 +102,12 @@ def chapter_rows(db: Session, user_id: uuid.UUID) -> list[dict]:
 
 
 def recommend(rows: list[dict], tests_taken: int) -> list[dict]:
-    """Next tests, each with the evidence behind it and a ready-to-send configuration."""
+    """Other useful tests, each with the evidence behind it. The chapters that cost the most marks come from study.py."""
     if not tests_taken:
         return [{"title": "Take a full mock test", "reason": "One full test shows where you stand in every subject.",
                  "config": {"kind": "full", "source": "pyq"}}]  # fmt: skip
     out = []
     solid = [r for r in rows if r["enough_data"] and r["accuracy"] is not None]
-    for r in [r for r in solid if r["accuracy"] < 60][:2]:
-        why = f"{r['correct']} of {r['attempted']} correct ({r['accuracy']:.0f}%)"
-        if n := r["repeated_mistakes"]:
-            why += f", and {n} topic{'s' if n > 1 else ''} missed in more than one test"
-        out.append({"title": f"{r['chapter']}: 15 questions", "reason": why,
-                    "config": {"kind": "chapter", "source": "pyq", "count": 15, "chapter_ids": [r["chapter_id"]]}})  # fmt: skip
     slow = max((r for r in solid if r["accuracy"] >= 60 and (r["avg_seconds"] or 0) > 90), key=lambda r: r["avg_seconds"], default=None)
     if slow:
         out.append({"title": f"{slow['chapter']}: speed drill", "reason": f"Accurate ({slow['accuracy']:.0f}%) but slow: {slow['avg_seconds']:.0f} s per question",

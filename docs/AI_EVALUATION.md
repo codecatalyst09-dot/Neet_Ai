@@ -79,3 +79,18 @@ This is used for uploaded papers that do not name their chapters. On 150 past qu
 | Right chapter when the system is confident (73% of questions) | 93% |
 
 Uncertain ones wait for an administrator. Most mistakes are between neighbouring chapters, such as Thermodynamics in physics and in chemistry.
+
+## Topics and book references
+
+Each row is a random sample of questions used in tests. The right topic was written down before looking at the app's choice.
+
+| Stage | Topics right |
+|---|---|
+| Before the books were added | 57% |
+| Rules in `topic_cues.txt`, three separate samples | 94%, 91% and 87% |
+| After reading the 2,273 questions the rules were unsure about, new sample of 200 | 194 of 195 (99%) |
+
+- Five of the 200 could not be judged, for example because the question is only a picture.
+- The book section taught the point of the question in about 95% of that sample. The usual mistake is a neighbouring section of the right chapter.
+- None of the 200 was outside the syllabus. The sample before it had one in 160, which is now excluded.
+- **The same AI assistant chose the topics, wrote the rules and judged the samples.** A teacher may disagree with some of them, so treat 99% as the upper end.

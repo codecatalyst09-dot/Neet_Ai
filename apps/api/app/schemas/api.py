@@ -1,7 +1,8 @@
+import re
 import uuid
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, model_validator
 
 Difficulty = Literal["easy", "medium", "hard"]
 Letter = Literal["A", "B", "C", "D"]
@@ -10,6 +11,46 @@ SubjectCode = Literal["physics", "chemistry", "biology"]
 
 class Strict(BaseModel):
     model_config = ConfigDict(extra="forbid")
+
+
+def _email(v: str) -> str:
+    v = v.strip().lower()
+    if not re.fullmatch(r"[a-z0-9.!#$%&'*+/=?^_`{|}~-]{1,64}@[a-z0-9-]+(\.[a-z0-9-]+)+", v):
+        raise ValueError("Enter a valid email address")
+    return v
+
+
+def _password(v: str) -> str:
+    if len(v) < 8:
+        raise ValueError("Use at least 8 characters")
+    if len(v.encode()) > 72:  # the hash reads no further, so a longer one would only look stronger
+        raise ValueError("Use at most 72 characters")
+    if v.lower() in EASY_PASSWORDS or len(set(v)) < 3:
+        raise ValueError("This password is too easy to guess")
+    return v
+
+
+EASY_PASSWORDS = {"password", "password1", "password123", "12345678", "123456789", "1234567890", "qwertyuiop", "qwerty123", "11111111", "iloveyou",
+                  "student123", "admin123", "abcd1234", "abc12345", "neet2026", "neet2027", "neet2028"}  # fmt: skip
+Email = Annotated[str, Field(max_length=254), AfterValidator(_email)]
+NewPassword = Annotated[str, AfterValidator(_password)]
+
+
+class SignupIn(Strict):
+    full_name: str = Field(min_length=1, max_length=120)
+    email: Email
+    password: NewPassword
+
+
+class NeonIn(Strict):
+    token: str = Field(min_length=20, max_length=4096)
+    new_password: bool = False  # it was just changed, so every other device is signed out
+    method: Literal["email", "google"] = "email"  # Neon's note does not say; kept for information only
+
+
+class PasswordIn(Strict):
+    current: str = Field("", max_length=200)  # empty is refused like a wrong one
+    password: NewPassword
 
 
 class LoginIn(Strict):
@@ -33,6 +74,7 @@ class GenerateTestIn(Strict):
     kind: Literal["full", "subject", "chapter", "topic", "pyq", "custom", "adaptive"]
     paper: PaperRef | None = None  # required for kind "pyq"
     source: Literal["pyq", "ai", "mixed"] = "pyq"
+    collection: Literal["all", "past", "bank"] = "all"  # stored questions: past papers, the coaching question bank, or both
     subjects: list[SubjectCode] = Field(default_factory=list, max_length=3)
     chapter_ids: list[int] = Field(default_factory=list, max_length=120)
     topic_ids: list[int] = Field(default_factory=list, max_length=200)
@@ -70,6 +112,40 @@ class AnswerIn(Strict):
     marked_for_review: bool = False
     low_confidence: bool = False
     time_spent_seconds: int = Field(0, ge=0, le=36000)
+    path: list[Letter | None] | None = Field(None, max_length=60)  # every choice since the last save, when there was more than one
+
+
+class WarningIn(Strict):
+    count: int = Field(ge=1, le=99)  # how many warnings the browser has shown so far, so sending one twice is harmless
+
+
+class NotebookAnswerIn(Strict):
+    selected: Letter | None = None  # blank: "I don't know"
+    guessed: bool = False
+    time_spent_seconds: int = Field(0, ge=0, le=36000)
+
+
+class ReportIn(Strict):
+    kind: Literal["answer", "text", "figure", "place", "syllabus", "other"]
+    note: str = Field("", max_length=1000)
+
+    @model_validator(mode="after")
+    def _explained(self):
+        self.note = self.note.strip()
+        if self.kind == "other" and not self.note:
+            raise ValueError("say what is wrong")
+        return self
+
+
+class ReportCloseIn(Strict):
+    status: Literal["fixed", "dismissed"]
+    reply: str = Field("", max_length=500)
+
+
+class ReviewPatch(Strict):
+    checked: bool | None = None
+    allow: str | None = Field(None, max_length=200)  # a group of questions that the old syllabus left out by name
+    allowed: bool = True
 
 
 class ChatIn(Strict):
@@ -96,10 +172,10 @@ class QuestionPatch(Strict):
     scoring: Literal["normal", "multiple", "dropped"] | None = None
     chapter_id: int | None = None
     topic_id: int | None = None
+    section_id: uuid.UUID | None = None  # a book section from /admin/chapters/{id}/sections
     difficulty: Difficulty | None = None
     status: Literal["approved", "pending", "rejected"] | None = None
     solution: str | None = Field(None, max_length=8000)
-    show_original: bool | None = None
     verified: bool | None = None
 
 

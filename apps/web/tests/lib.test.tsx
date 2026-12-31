@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { safeNext } from "@/app/login/form";
+import { safeNext } from "@/components/auth/use-auth";
 import { SourceLine } from "@/components/citations";
 import { MathText } from "@/components/math-text";
 import { AnswerQueue, type Change } from "@/lib/answer-queue";
@@ -25,6 +25,22 @@ describe("AnswerQueue", () => {
     expect(sent).toEqual(["1A", "2B"]);
     expect(localStorage.getItem("k")).toBeNull();
     expect(cb.onState).toHaveBeenLastCalledWith("saved", 0);
+  });
+
+  it("lets the newest answer win over a request that an earlier visit left on its way", async () => {
+    const server: (string | null)[] = [];
+    let arrive = () => {};
+    const first = queue((_, c) => new Promise<void>((done) => { arrive = () => { server.push(c.selected); done(); }; })).make();
+    first.takeOver();
+    first.put("1", change("A"));
+    const second = queue(async (_, c) => server.push(c.selected)).make();
+    second.takeOver();
+    second.put("1", change("C")); // not held up by the slow request
+    await vi.waitFor(() => expect(server).toEqual(["C"]));
+    arrive();
+    await vi.waitFor(() => expect(server).toEqual(["C", "A", "C"]));
+    expect(localStorage.getItem("k")).toBeNull();
+    second.dispose();
   });
 
   it("keeps answers on the device while offline and resends them after a reload", async () => {
@@ -142,8 +158,19 @@ describe("MathText", () => {
 
 it("links a source only when its address is a web page", () => {
   const c = { kind: "question", id: "1", ref: "r", label: "NEET 2020", document: null, publisher: "P", page: 3, chapter: "Optics", origin: "pyq" as const };
-  render(<><SourceLine c={{ ...c, url: "javascript:alert(1)" }} /><SourceLine c={{ ...c, label: "Good", url: "https://example.org/a" }} /></>);
+  render(<><SourceLine full c={{ ...c, url: "javascript:alert(1)" }} /><SourceLine full c={{ ...c, label: "Good", url: "https://example.org/a" }} /></>);
   expect(screen.getAllByRole("link").map((a) => a.textContent)).toEqual(["Good"]);
+});
+
+it("names a past paper by its exam alone, and tells administrators whose copy it is", () => {
+  const c = { kind: "question", id: "1", ref: "r", label: "NEET 2013, Q133", document: null, publisher: "P", page: 26, url: "https://example.org/a", chapter: "Optics", origin: "pyq" as const };
+  const { container, rerender } = render(<SourceLine c={c} />);
+  expect(container).toHaveTextContent(/^NEET 2013, Q133$/);
+  expect(screen.queryByRole("link")).toBeNull();
+  rerender(<SourceLine full c={c} />);
+  expect(container).toHaveTextContent("NEET 2013, Q133 (copy by P, page 26)");
+  rerender(<SourceLine c={{ ...c, label: "A bank, Q1", origin: "bank" }} />);
+  expect(container).toHaveTextContent("A bank, Q1 (P, page 26)");
 });
 
 describe("marks", () => {

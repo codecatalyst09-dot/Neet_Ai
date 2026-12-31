@@ -492,6 +492,11 @@ def _parse_block(fr: _Frame, pages: list[tuple[int, _Page, float, float]]) -> tu
     return text.strip(), options, figures, [k for k, n in issues.items.items() if n]
 
 
+# notes the publisher's typesetter left in some 2026 options and questions: "6... wait", "Passage for Questions 137 to 171"
+_LEFTOVER = re.compile(r"\s*\.\.\. ?wait\b.*$", re.S)
+_LEFTOVER_HEAD = re.compile(r"^Passage for Questions \d+ to \d+\s*")
+
+
 def _frame(doc: "pymupdf.Document") -> _Frame:
     """Measure body size and option columns from the document itself."""
     sizes: Counter = Counter()
@@ -568,6 +573,8 @@ def parse_paper(path: str | Path, filename: str | None = None) -> ParsedPaper:
         if link and (m := re.search(r"/neet/([a-z-]+)/([^/]+)/", link)):
             subject, chapter = m.group(1), m.group(2)
         stem, options, figures, issues = _parse_block(fr, spans)
+        stem = _LEFTOVER_HEAD.sub("", stem)
+        options = {k: _LEFTOVER.sub("", v) for k, v in options.items()}
         crops = []
         for p, pg, a, b in spans:
             ys = [g.bottom + 2 for g in pg.glyphs if a <= g.base <= b] + [im[3] + 2 for im in pg.images if a - 2 <= im[1] <= b]

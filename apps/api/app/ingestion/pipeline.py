@@ -8,22 +8,23 @@ from collections import Counter, defaultdict
 from difflib import SequenceMatcher
 from pathlib import Path
 
-import numpy as np
 from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
 from app.core.pdf import pymupdf
 from app.models import (
-    Chapter, Document, IngestionJob, KnowledgeChunk, Question, QuestionOption, QuestionSource, SyllabusVersion, Topic,
+    Chapter, Document, IngestionJob, KnowledgeChunk, Question, QuestionOption, QuestionSource, SyllabusVersion,
 )
 from app.rag import index
 from app.rag.embeddings import get_embedder
 from app.rag.store import Filters, get_store
 
-from . import classify, generic
+from . import allen, classify, formulas, generic, ncert, rankup
+from .linking import link_questions, reviewed
 from .pyqbox import ParsedPaper, paper_identity, parse_paper
-from .syllabus import remap_eligibility
+from .repair import corrections, link_repeats, other_words, repair
+from .syllabus import EligibilityChecker, remap_eligibility
 from .textnorm import content_hash, jaccard, paper_name, plain, shingles
 
 log = logging.getLogger("ingestion")
@@ -32,6 +33,7 @@ PYQBOX_RIGHTS = (
     "Third-party typeset copy by PYQBox, not the exam body's original paper; answers come from PYQBox's key. "
     "Obtain permission before redistributing page images commercially."
 )
+COACHING_RIGHTS = "Copyright {}. Kept on this computer for private study. Obtain permission before publishing or selling it."
 
 
 class IngestionError(Exception):
@@ -91,25 +93,6 @@ def _chapter_map(db: Session) -> dict[tuple[str, str], Chapter]:
     return out
 
 
-class TopicAssigner:
-    """Nearest syllabus topic inside the known chapter, by embedding similarity."""
-
-    def __init__(self, db: Session):
-        self.by_chapter: dict[int, list[Topic]] = defaultdict(list)
-        for t in db.scalars(select(Topic).order_by(Topic.chapter_id, Topic.position)):
-            self.by_chapter[t.chapter_id].append(t)
-        flat = [t for ts in self.by_chapter.values() for t in ts]
-        vecs = get_embedder().documents([t.name for t in flat])
-        self.vec = {t.id: np.asarray(v) for t, v in zip(flat, vecs, strict=True)}
-
-    def assign(self, chapter_id: int, vector: list[float]) -> int | None:
-        ts = self.by_chapter.get(chapter_id, [])
-        if not ts:
-            return None
-        v = np.asarray(vector)
-        return max(ts, key=lambda t: float(v @ self.vec[t.id])).id
-
-
 def answers_agree(a: Question, b: Question) -> bool:
     """Do two copies of a question have the same answer? Options may be reordered or punctuated differently."""
 
@@ -126,12 +109,14 @@ def answers_agree(a: Question, b: Question) -> bool:
 
 
 def _find_duplicates(db: Session, new: list[Question], warnings: list[str]) -> int:
-    """Link repeats to the earliest copy. A repeat whose key gives a different answer loses its verified flag."""
+    """Link repeats to the earliest copy. A repeat whose key gives a different answer loses its verified flag. A question-bank copy is
+    always the repeat of a past paper, never the other way round, and its key never puts the past paper's in doubt."""
     chapters = {q.chapter_id for q in new}
     ids = {q.id for q in new}
     pool: dict[int, list[Question]] = defaultdict(list)
+    origins = {"pyq"} | {q.origin for q in new}
     for q in db.scalars(
-        select(Question).where(Question.chapter_id.in_(chapters), Question.origin == "pyq", Question.duplicate_of.is_(None))
+        select(Question).where(Question.chapter_id.in_(chapters), Question.origin.in_(origins), Question.duplicate_of.is_(None))
     ).unique():
         if q.id not in ids:
             pool[q.chapter_id].append(q)
@@ -156,7 +141,7 @@ def _find_duplicates(db: Session, new: list[Question], warnings: list[str]) -> i
             for other in pool[q.chapter_id]:
                 if visual(other):
                     continue
-                if other.content_hash == q.content_hash or jaccard(grams(q), grams(other)) >= 0.88:
+                if other.content_hash == q.content_hash or jaccard(grams(q), grams(other)) >= 0.88 and not other_words(q, other):
                     match = other
                     break
         if match is None:
@@ -165,8 +150,8 @@ def _find_duplicates(db: Session, new: list[Question], warnings: list[str]) -> i
         q.duplicate_of = match.id
         n += 1
         if not answers_agree(q, match):
-            q.verified = match.verified = False
-            q.answer_source = match.answer_source = "conflicting_keys"
+            for copy in (q,) if match.origin != q.origin else (q, match):
+                copy.verified, copy.answer_source = False, "conflicting_keys"
             warnings.append(f"{q.public_id} repeats {match.public_id} but the keys give different answers")
     return n
 
@@ -184,6 +169,8 @@ def _store_paper(db: Session, doc: Document, paper: ParsedPaper, progress: _Prog
             )
         ).unique()
     }
+    by_key = {f"{c.subject.code}/{c.slug}": c for c in chapters.values()}
+    refiled = corrections()["chapters"]
     fresh: list[Question] = []
     for pq in paper.questions:
         ch = chapters.get((pq.subject, pq.chapter_slug))
@@ -194,6 +181,7 @@ def _store_paper(db: Session, doc: Document, paper: ParsedPaper, progress: _Prog
         counters[pq.subject] += 1
         code = "" if paper.paper_code == "main" else f"_{paper.paper_code.upper()}"
         pid = f"{paper.exam}_{paper.year}{code}_{CODE[pq.subject]}_{counters[pq.subject]:03d}"
+        ch = by_key[refiled[pid]] if pid in refiled else ch
         if not pq.answer:
             warnings.append(f"Q{pq.number}: no answer in the key")
             stats["skipped"] += 1
@@ -235,30 +223,150 @@ def _store_paper(db: Session, doc: Document, paper: ParsedPaper, progress: _Prog
         stats["flagged_layout"] += pq.needs_original
         stats["with_figures"] += bool(pq.figures)
     db.flush()
+    stats.update(repair(db, fresh))
     progress("Finding duplicates", 45)
-    stats["duplicates"] = _find_duplicates(db, fresh, warnings)
+    stats["duplicates"] = _find_duplicates(db, [q for q in fresh if q.verified], warnings) + link_repeats(db)
     progress("Assigning topics", 55)
-    vecs = get_embedder().documents([index.question_text(q) for q in fresh])
-    assigner = TopicAssigner(db)
-    for q, v in zip(fresh, vecs, strict=True):
-        q.topic_id = assigner.assign(q.chapter_id, v)
-    db.flush()
+    stats.update(link_questions(db, fresh))
     progress("Mapping to syllabus", 70)
     for version in db.scalars(select(SyllabusVersion)):
         r = remap_eligibility(db, version, fresh)
         stats[f"eligible_{version.code}"] = r["eligible"]
     progress("Indexing", 80)
-    stats["indexed"] = index.index_questions(db, fresh, vecs)
+    stats["indexed"] = index.index_questions(db, fresh)
     stats["extracted"] = len(paper.questions)
     doc.title = paper_name(paper.exam, paper.year, paper.paper_code)
     doc.meta = doc.meta | {"numbering": paper.numbering, "marking_note": paper.marking_note}
     return dict(stats), warnings
 
 
-def predict_chapter(text: str, subject: str | None, k: int = 9, exclude: list[uuid.UUID] | None = None) -> tuple[int | None, float]:
+def _store_bank(db: Session, doc: Document, book: str, parsed: tuple | None, progress: _Progress) -> tuple[dict, list[str]]:
+    """One book of the question bank. Its key is typed in `allen_private.json`; chapter and topic come from `topics_reviewed.json`."""
+    info = allen.catalogue()[book]
+    if not all(key for _, _, key, _ in info["units"]):
+        raise ValueError("The answer keys of this book are missing: data/syllabus/allen_private.json is not on this computer")
+    questions, warnings = parsed or allen.parse_book(doc.storage_path, doc.filename)
+    warnings = list(warnings)
+    prefix = allen.CODES[book]
+    chapters = {f"{c.subject.code}/{c.slug}": c for c in db.scalars(select(Chapter)).unique()}
+    existing = {q.public_id: q for q in db.scalars(select(Question).where(Question.public_id.startswith(f"ALLEN_{prefix}_"))).unique()}
+    stats: Counter = Counter(extracted=len(questions))
+    fresh: list[Question] = []
+    for bq in questions:
+        _, _, key, possible = info["units"][bq.unit]
+        pid = f"ALLEN_{prefix}_{bq.unit + 1:02d}_{bq.number:02d}"
+        fixed = corrections()["text"].get(pid, {})
+        options = {label: fixed.get("options", {}).get(label, bq.options.get(label, "")) for label in "ABCD"}
+        stem = fixed.get("stem", bq.stem)
+        issues = [] if {"stem", "options"} <= fixed.keys() else bq.issues
+        q = existing.get(pid)
+        if q is not None and q.updated_by is not None:
+            stats["kept_admin_edits"] += 1
+            continue
+        stats["updated" if q else "created"] += 1
+        if q is None:
+            q = Question(id=uuid.uuid5(uuid.NAMESPACE_URL, f"neet-ai/{pid}"), public_id=pid)
+            db.add(q)
+        ch = chapters[reviewed().get(pid, (possible[0],))[0]]
+        qtype = classify.question_type(stem, options, bool(bq.figures))
+        q.origin, q.status, q.exam, q.year, q.paper_code, q.number = "bank", "approved", "ALLEN", None, f"{prefix}-{bq.unit + 1:02d}", bq.number
+        q.subject_id, q.chapter_id, q.chapter = ch.subject_id, ch.id, ch
+        if q.difficulty_source != "observed":
+            q.difficulty, q.difficulty_source = classify.difficulty(stem, options, qtype, ch.subject.code), "heuristic"
+        q.question_type, q.stem = qtype, stem
+        q.correct_answers, q.scoring = ["ABCD"[int(key[bq.number - 1]) - 1]], "normal"
+        q.answer_source, q.verified, q.duplicate_of = "publisher_key", True, None
+        q.show_original = bool(issues)
+        q.crops = [{"page": p, "rect": [round(v, 1) for v in r]} for p, r in bq.crops]
+        q.figures = [{"page": f.page, "rect": [round(v, 1) for v in f.rect], "slot": f.slot} for f in bq.figures]
+        q.parse_issues, q.content_hash = issues, content_hash(stem, options)
+        q.options = [QuestionOption(question_id=q.id, label=k, text=v) for k, v in options.items()]
+        q.sources = [QuestionSource(relation="extracted_from", document_id=doc.id, page=bq.page)]
+        fresh.append(q)
+        stats["flagged_layout"] += q.show_original
+        stats["with_figures"] += bool(bq.figures)
+    db.flush()
+    stats.update(repair(db, fresh))
+    progress("Finding duplicates", 45)
+    stats["duplicates"] = _find_duplicates(db, [q for q in fresh if q.verified], warnings) + link_repeats(db)
+    progress("Assigning topics", 55)
+    stats.update(link_questions(db, fresh))
+    progress("Mapping to syllabus", 70)
+    for version in db.scalars(select(SyllabusVersion)):
+        stats[f"eligible_{version.code}"] = remap_eligibility(db, version, fresh)["eligible"]
+    progress("Indexing", 80)
+    stats["indexed"] = index.index_questions(db, fresh)
+    doc.title, doc.publisher, doc.rights_note = info["title"], "Allen", COACHING_RIGHTS.format("Allen Career Institute")
+    return dict(stats), warnings
+
+
+def _store_rankup(db: Session, doc: Document, file: str, parsed: tuple | None, progress: _Progress) -> tuple[dict, list[str]]:
+    """A RankUp chapter: past questions with a key. `rankup.json` lists the copies that were stored before; only the others are new.
+
+    The command line imports many files and links them all at the end, so with `parsed` given that step is left to it."""
+    questions, warnings = parsed or rankup.parse(doc.storage_path)
+    warnings = [*warnings, *(f"Q{q.number}: {i}" for q in questions for i in q.issues)]
+    info = rankup.catalogue()[file]
+    if len(questions) > len(info["stored_as"]):
+        raise IngestionError(f"{file}.pdf has {len(questions)} questions, but the list of stored copies knows {len(info['stored_as'])}")
+    ids = {q.number: rankup.public_id(file, q.number) for q in questions}
+    copies = rankup.stored_copies()
+    existing = {q.public_id: q for q in db.scalars(select(Question).where(Question.public_id.in_([*ids.values(), *(copies[i] for i in ids.values() if i in copies)]))).unique()}
+    chapters = {f"{c.subject.code}/{c.slug}": c for c in db.scalars(select(Chapter)).unique()}
+    stats: Counter = Counter(extracted=len(questions))
+    fresh: list[Question] = []
+    for rq in questions:
+        pid = ids[rq.number]
+        q, past = existing.get(pid), existing.get(copies.get(pid, ""))
+        if rq.issues:
+            stats["skipped"] += 1
+            continue
+        if q is not None and q.updated_by is not None:
+            stats["kept_admin_edits"] += 1
+            continue
+        stats["updated" if q else "created"] += 1
+        stats["new" if past is None else "stored_before"] += 1
+        if q is None:
+            q = Question(id=uuid.uuid5(uuid.NAMESPACE_URL, f"neet-ai/{pid}"), public_id=pid)
+            db.add(q)
+        ch = chapters[reviewed()[pid][0]] if pid in reviewed() else past.chapter if past else chapters[info["chapter"]]
+        qtype = classify.question_type(rq.stem, rq.options, False)
+        q.origin, q.status, q.exam, q.year, q.number = "bank", "approved", "RANKUP", rq.year, rq.number
+        q.paper_code = f"{info['code']} {rq.exam} {rq.year} {rq.session}".strip()
+        q.subject_id, q.chapter_id, q.chapter = ch.subject_id, ch.id, ch
+        if q.difficulty_source != "observed":
+            q.difficulty, q.difficulty_source = classify.difficulty(rq.stem, rq.options, qtype, ch.subject.code), "heuristic"
+        q.question_type, q.stem = qtype, rq.stem
+        q.correct_answers, q.scoring = rq.answers, "normal"
+        q.answer_source, q.verified, q.duplicate_of = "publisher_key", True, None
+        q.show_original, q.figures, q.parse_issues = False, [], []
+        q.crops = [{"page": p - 1, "rect": [round(v, 1) for v in r]} for p, r in rq.crops]
+        q.content_hash = content_hash(rq.stem, rq.options)
+        q.options = [QuestionOption(question_id=q.id, label=k, text=v) for k, v in rq.options.items()]
+        q.sources = [QuestionSource(relation="extracted_from", document_id=doc.id, page=rq.page)]
+        fresh.append(q)
+    db.flush()
+    doc.title, doc.publisher = f"RankUp Question Bank: {rankup.SUBJECTS[info['code'][:3]]}, {info['title']}"[:200], "RankUp"
+    doc.rights_note = COACHING_RIGHTS.format("RankUp (rankupp.in)")
+    if parsed is None:
+        stats.update(repair(db, fresh))
+        progress("Finding duplicates", 45)
+        stats["duplicates"] = link_repeats(db)
+        progress("Assigning topics", 55)
+        used = [q for q in fresh if q.duplicate_of is None]
+        stats.update(link_questions(db, used))
+        progress("Mapping to syllabus", 70)
+        for version in db.scalars(select(SyllabusVersion)):
+            stats[f"eligible_{version.code}"] = remap_eligibility(db, version, fresh)["eligible"]
+        progress("Indexing", 80)
+        stats["indexed"] = index.index_questions(db, fresh)
+    return dict(stats), warnings
+
+
+def predict_chapter(db: Session, text: str, subject: str | None, k: int = 9, exclude: list[uuid.UUID] | None = None) -> tuple[int | None, float]:
     """Similarity-weighted vote of the nearest labelled previous-year questions."""
     f = Filters(kind="question", subject=subject, origin="pyq", exclude_ids=exclude or [])
-    hits = get_store().dense(get_embedder().query(text), f, k)
+    hits = get_store(db).dense(get_embedder().query(text), f, k)
     votes: Counter = Counter()
     for h in hits:
         votes[h.payload["chapter_id"]] += max(h.score, 0) ** 4
@@ -289,7 +397,7 @@ def _store_generic(db: Session, doc: Document, progress: _Progress) -> tuple[dic
             stats["kept_existing"] += 1
             continue
         subject = "biology" if r.subject in ("botany", "zoology") else r.subject
-        cid, conf = predict_chapter(f"{r.stem} {' ; '.join(r.options.values())}", subject)
+        cid, conf = predict_chapter(db, f"{r.stem} {' ; '.join(r.options.values())}", subject)
         if cid is None:
             raise IngestionError("Ingest at least one labelled paper first: chapters are predicted from labelled questions")
         ch = chapters[cid]
@@ -361,15 +469,75 @@ def _apply_answer_key(db: Session, doc: Document, progress: _Progress) -> tuple[
     return dict(stats), warnings
 
 
+def _remove_passages(db: Session, doc: Document) -> None:
+    old = list(db.scalars(select(KnowledgeChunk.id).where(KnowledgeChunk.document_id == doc.id)))
+    if old:
+        index.remove_points(db, old)
+        db.execute(delete(KnowledgeChunk).where(KnowledgeChunk.id.in_(old)))
+
+
+def known_words(db: Session) -> frozenset[str]:
+    """Correctly spelled words from the questions, needed to read the three NCERT chapters with a broken font."""
+    seen = Counter(w for t in db.scalars(select(Question.stem)) for w in set(re.findall(r"[a-z]{3,}", plain(t).lower())))
+    return frozenset(w for w, n in seen.items() if n > 1)
+
+
+def _store_book(db: Session, doc: Document, book: ncert.Book, parsed: tuple | None) -> tuple[dict, list[str]]:
+    """An NCERT chapter: passages that know their section, printed page and syllabus chapter."""
+    passages, warnings = parsed or ncert.read_chapter(Path(doc.storage_path), book, known_words(db))
+    if not passages:
+        raise IngestionError("No readable text was found in this chapter")
+    _remove_passages(db, doc)
+    ids = {f"{c.subject.code}/{c.slug}": c.id for c in db.scalars(select(Chapter)).unique()}
+    chunks = []
+    for i, p in enumerate(passages):
+        key = next((k for k, _ in p.section.topics), book.chapter)
+        chunks.append(KnowledgeChunk(id=uuid.uuid5(doc.id, str(i)), document_id=doc.id, document=doc, chapter_id=ids[key], page=p.page, ordinal=i,
+                                     section=p.section.number, heading=p.section.title[:300], text=p.text, in_syllabus=not p.section.outside))  # fmt: skip
+    db.add_all(chunks)
+    db.flush()
+    doc.title, doc.publisher = f"{book.name}, ch. {book.number} {book.title}"[:200], "NCERT"
+    doc.rights_note = doc.rights_note or "NCERT textbook, copyright NCERT. Kept on this computer to check questions and give references."
+    doc.meta = doc.meta | {"subject": book.subject, "ncert": book.code}
+    n = index.index_chunks(db, chunks)
+    return {"passages": n, "sections": len({p.section.number for p in passages}), "outside_syllabus": sum(p.section.outside for p in passages)}, warnings
+
+
+def _store_formulas(db: Session, doc: Document, name: str, parsed: tuple | None) -> tuple[dict, list[str]]:
+    """A chapter's formula sheet. A sheet that covers two syllabus chapters is found under both."""
+    sheet = formulas.catalogue()[name]
+    passages, warnings = parsed or formulas.read_sheet(doc.storage_path)
+    if not passages:
+        raise IngestionError("No readable text was found in this formula sheet")
+    _remove_passages(db, doc)
+    ids = {f"{c.subject.code}/{c.slug}": c.id for c in db.scalars(select(Chapter)).unique()}
+    version = db.scalar(select(SyllabusVersion).where(SyllabusVersion.is_active))
+    checker = EligibilityChecker(db, version) if version else None
+    chunks = []
+    for i, p in enumerate(passages):
+        for key in sheet.chapters or (None,):
+            groups: dict[bool, list[str]] = {True: [], False: []}
+            for part in p.parts:
+                groups[key is not None and (checker is None or checker.check(ids[key], None, part, [])[0])].append(part)
+            for inside, parts in groups.items():
+                if parts:
+                    heading = p.heading if parts[0] == p.parts[0] else parts[0].partition("\n")[0]
+                    chunks.append(KnowledgeChunk(id=uuid.uuid5(doc.id, f"{i}/{key}/{inside}"), document_id=doc.id, document=doc, chapter_id=ids[key] if key else None,
+                                                 page=p.page, ordinal=len(chunks), heading=heading[:300], text="\n".join(parts), in_syllabus=inside))  # fmt: skip
+    db.add_all(chunks)
+    db.flush()
+    doc.title, doc.publisher, doc.rights_note = f"Formula sheet: {sheet.name}"[:200], "Unacademy", COACHING_RIGHTS.format("Unacademy")
+    doc.meta = doc.meta | {"subject": sheet.subject}
+    n = index.index_chunks(db, chunks)
+    return {"passages": n, "chapters": len(sheet.chapters), "outside_syllabus": sum(not c.in_syllabus for c in chunks)}, warnings
+
+
 def _store_passages(db: Session, doc: Document, progress: _Progress) -> tuple[dict, list[str]]:
     pages, warnings = generic.read_pages(Path(doc.storage_path), lambda i, n: progress(f"Reading page {i}/{n}", 5 + 50 * i // n))
     pieces = generic.chunk_pages(pages)
     if not pieces:
         raise IngestionError("No readable text was found in this document")
-    old = list(db.scalars(select(KnowledgeChunk.id).where(KnowledgeChunk.document_id == doc.id)))
-    if old:
-        index.remove_points(db, old)
-        db.execute(delete(KnowledgeChunk).where(KnowledgeChunk.id.in_(old)))
+    _remove_passages(db, doc)
     progress("Mapping passages to chapters", 60)
     subject = doc.meta.get("subject")
     labelled = db.scalar(select(func.count()).select_from(Question)) or 0
@@ -377,7 +545,7 @@ def _store_passages(db: Session, doc: Document, progress: _Progress) -> tuple[di
     for i, (page, heading, text) in enumerate(pieces):
         cid = None
         if doc.kind == "ncert" and labelled:
-            cid, conf = predict_chapter(text, subject)
+            cid, conf = predict_chapter(db, text, subject)
             cid = cid if conf > 0.35 else None
         chunks.append(KnowledgeChunk(document_id=doc.id, document=doc, chapter_id=cid, page=page, ordinal=i, heading=heading, text=text))
     db.add_all(chunks)
@@ -395,10 +563,7 @@ def _store_syllabus(db: Session, doc: Document, progress: _Progress) -> tuple[di
     if version is None:
         stats, w = _store_passages(db, doc, progress)
         return stats, w + ["Stored as reference text. To use it for tests, add a version under Admin > Syllabus."]
-    old = list(db.scalars(select(KnowledgeChunk.id).where(KnowledgeChunk.document_id == doc.id)))
-    if old:
-        index.remove_points(db, old)
-        db.execute(delete(KnowledgeChunk).where(KnowledgeChunk.id.in_(old)))
+    _remove_passages(db, doc)
     unit_chapters: dict[int, list[int]] = defaultdict(list)
     for uid, cid in db.execute(
         select(SyllabusTopic.unit_id, SyllabusTopic.chapter_id).distinct()
@@ -415,7 +580,7 @@ def _store_syllabus(db: Session, doc: Document, progress: _Progress) -> tuple[di
     return {"passages": index.index_chunks(db, chunks)}, []
 
 
-def ingest(db: Session, doc: Document, job: IngestionJob | None = None, parsed: ParsedPaper | None = None) -> tuple[dict, list[str]]:
+def ingest(db: Session, doc: Document, job: IngestionJob | None = None, parsed: ParsedPaper | tuple | None = None) -> tuple[dict, list[str]]:
     progress = _Progress(db, job)
     progress("Extracting", 5)
     if not Path(doc.storage_path).exists():
@@ -432,6 +597,14 @@ def ingest(db: Session, doc: Document, job: IngestionJob | None = None, parsed: 
         return _apply_answer_key(db, doc, progress)
     if doc.kind == "syllabus":
         return _store_syllabus(db, doc, progress)
+    if doc.kind == "ncert" and (book := ncert.identify(doc.filename)):
+        return _store_book(db, doc, book, parsed)
+    if doc.kind == "question_bank" and (name := allen.identify(doc.filename)):
+        return _store_bank(db, doc, name, parsed, progress)
+    if doc.kind == "question_bank" and (name := rankup.identify(doc.filename)):
+        return _store_rankup(db, doc, name, parsed, progress)
+    if doc.kind == "formula_sheet" and (name := formulas.identify(doc.filename, doc.meta.get("subject"))):
+        return _store_formulas(db, doc, name, parsed)
     return _store_passages(db, doc, progress)
 
 

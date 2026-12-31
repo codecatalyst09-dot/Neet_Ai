@@ -1,26 +1,29 @@
 "use client";
 
 import {
-  BarChart3, BookOpen, Bot, ChartColumnStacked, ClipboardList, FileStack, FileText, Gauge, Home, ListChecks, LogOut, Menu, ScrollText, Settings, Users, X,
+  BarChart3, BookOpen, Bot, ChartColumnStacked, CircleAlert, ClipboardList, FileStack, FileText, Gauge, Home, Library, ListChecks, LogOut, Menu, NotebookPen, ScrollText, Settings, Users, X,
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { useSWRConfig } from "swr";
+import type { NotebookSummary } from "@neet/shared-types";
 import { Brand } from "@/components/brand";
 import { useSession } from "@/components/session";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui";
 import { toast } from "@/components/ui/toast";
-import { api, messageOf } from "@/lib/api";
+import { api, messageOf, useApi } from "@/lib/api";
 import { ease, seconds, springs } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 const STUDENT = [
   { href: "/dashboard", label: "Dashboard", icon: Home },
   { href: "/tests", label: "Tests", icon: ClipboardList },
+  { href: "/notebook", label: "Mistake notebook", icon: NotebookPen },
   { href: "/papers", label: "Previous papers", icon: FileStack },
+  { href: "/bank", label: "Question bank", icon: Library },
   { href: "/progress", label: "Progress", icon: BarChart3 },
   { href: "/pattern", label: "Paper pattern", icon: ChartColumnStacked },
   { href: "/syllabus", label: "Syllabus", icon: BookOpen },
@@ -29,6 +32,7 @@ const ADMIN = [
   { href: "/admin", label: "Overview", icon: Gauge },
   { href: "/admin/documents", label: "Documents", icon: FileText },
   { href: "/admin/questions", label: "Questions", icon: ListChecks },
+  { href: "/admin/reports", label: "Reported mistakes", icon: CircleAlert },
   { href: "/admin/syllabus", label: "Syllabus versions", icon: BookOpen },
   { href: "/admin/ai", label: "AI model", icon: Bot },
   { href: "/admin/users", label: "Users", icon: Users },
@@ -41,6 +45,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const router = useRouter();
   const { mutate } = useSWRConfig();
   const [open, setOpen] = useState(false);
+  const { data: notebook } = useApi<NotebookSummary>("/notebook/summary");
 
   const item = ({ href, label, icon: Icon }: (typeof STUDENT)[number], where: string) => {
     const active = path === href || (href !== "/admin" && path.startsWith(`${href}/`));
@@ -49,6 +54,7 @@ export function Shell({ children }: { children: ReactNode }) {
         className={cn("relative isolate flex h-11 items-center gap-3 rounded-full px-4 text-[15px] text-muted transition-colors duration-200 hover:text-ink", active && "font-medium text-on-accent hover:text-on-accent")}>
         {active && <motion.span layoutId={`active-${where}`} transition={springs.snappy} className="absolute inset-0 -z-10 rounded-full bg-accent shadow-gloss" />}
         <Icon className="size-[18px] shrink-0" aria-hidden /> {label}
+        {href === "/notebook" && !!notebook?.due && <span className={cn("ml-auto rounded-full px-2 py-0.5 text-xs font-medium tabular-nums", active ? "bg-white/20" : "bg-accent-soft text-accent")}>{notebook.due}<span className="sr-only"> ready</span></span>}
       </Link>
     );
   };

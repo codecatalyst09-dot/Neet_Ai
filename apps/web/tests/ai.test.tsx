@@ -7,13 +7,21 @@ import { ReviewQuestion } from "@/components/review-question";
 import { serve, show } from "./helpers";
 
 const q = {
-  id: "q1", position: 1, stem: "What is the unit of force?", figures: [], show_original: false, original_url: null, difficulty: "easy", chapter: "Laws of Motion",
+  id: "q1", position: 1, stem: "What is the unit of force?", figures: [], difficulty: "easy", chapter: "Laws of Motion",
   options: ["joule", "newton", "watt", "pascal"].map((text, i) => ({ label: "ABCD"[i], text, figures: [] })),
   correct_answers: ["B"], selected: "A", is_correct: false, marks: -1, scoring: "normal", time_spent_seconds: 9, answer_changes: 0, marked_for_review: false, low_confidence: false,
   solution: null, solution_source: null, answer_source: "third_party_key", source: { label: "NEET 2024, Q1", url: null, publisher: "PYQBox", origin: "pyq", page: 1, chapter: "Laws of Motion" },
 } as unknown as AnalysedQuestion;
 const reply = (over: object) => ({ "POST /ai/explain-question": { question_id: "q1", correct_answers: ["B"], citations: [], source: "test-model", cached: false, explanation: null, agrees_with_key: false, ...over } });
 const explain = () => userEvent.click(screen.getByRole("button", { name: "Explain" }));
+
+it("mentions where an answer comes from only when something is unusual about it", () => {
+  const { rerender } = show(<ReviewQuestion q={{ ...q, answer_source: "publisher_key" }} canExplain trusted />);
+  expect(screen.getByText("NEET 2024, Q1")).toBeInTheDocument();
+  expect(screen.queryByText(/publisher|official key/i)).toBeNull();
+  rerender(<ReviewQuestion q={{ ...q, answer_source: "conflicting_keys" }} canExplain trusted />);
+  expect(screen.getByText("Two sources disagree about this answer")).toBeInTheDocument();
+});
 
 describe("explanations", () => {
   it("says which option the model reached when it disagrees with the key", async () => {

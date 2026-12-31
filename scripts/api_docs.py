@@ -22,7 +22,7 @@ for path, methods in spec["paths"].items():
         groups.setdefault(tag, []).append(f"| `{method.upper()}` | `{path}` | {f'{kind} `{ref}`' if kind else ''} | {text} |")
 
 out = ["# API", "", "Generated from the code by `scripts/api_docs.py`. The full request and response schemas are at `/api/docs` on a running server.", "",
-       "- **Session.** `POST /api/auth/login` sets an httpOnly cookie. Scripts can send the same token as `Authorization: Bearer <token>`.",
+       "- **Session.** `POST /api/auth/login`, `POST /api/auth/signup` and `POST /api/auth/neon` set an httpOnly cookie. Scripts can send the same token as `Authorization: Bearer <token>`.",
        "- **Access.** `/api/admin/*` and `/api/ai/generate-questions` need an administrator (403 otherwise). `/api/public/*`, `/api/health` and sign-in are open. Everything else needs a signed-in account (401 otherwise), and a student only ever sees their own tests.",
        "- **Errors.** `{\"detail\": \"a sentence that can be shown to a person\"}`. Validation errors (422) add `errors: [{field, message}]`. Every response carries `X-Request-ID`, which also appears in the server log.",
        "- **Lists.** Paged lists take `page` and `size` and return `{items, total, page, size}`.",

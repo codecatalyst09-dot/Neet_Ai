@@ -8,8 +8,11 @@ const nextConfig: NextConfig = {
   cacheComponents: false,
   output: "standalone",
   poweredByHeader: false,
-  devIndicators: { position: "bottom-right" }, // the default corner covers the name in the sidebar
+  devIndicators: false, // no round "N" button while developing; errors still open their own window
   turbopack: {
+    // The project root has a package-lock.json of its own (Neon's tools), which Next.js would take for the root of
+    // this app and then build into .next/standalone/apps/web, where the Dockerfile does not look. Vercel sets its own.
+    ...(process.env.VERCEL ? {} : { root: __dirname }),
     rules: { "*.css": { loaders: ["@tailwindcss/turbopack"], as: "*.css" } },
   },
   experimental: { proxyTimeout: 180_000 }, // explanations from a language model can be slow

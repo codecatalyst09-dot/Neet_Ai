@@ -5,12 +5,15 @@ import logging
 import re
 import threading
 import time
+from collections.abc import Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass
 from typing import Protocol, TypeVar
 
 from pydantic import BaseModel, ValidationError
 
 from app.core.config import get_settings
+from app.core.places import AI_PLACES
 from app.ingestion.textnorm import model_markup
 
 log = logging.getLogger("llm")
@@ -52,6 +55,29 @@ def _slots() -> threading.BoundedSemaphore:
     if _gate is None:
         _gate = threading.BoundedSemaphore(get_settings().llm_max_concurrency)
     return _gate
+
+
+_waiting = 0
+_count = threading.Lock()
+
+
+@contextmanager
+def _turn() -> Iterator[None]:
+    """One of the LLM_MAX_CONCURRENCY places. When too many wait, the next is told so, and tests keep running for everyone else."""
+    global _waiting
+    with _count:
+        if _waiting >= max(1, AI_PLACES - 2 - get_settings().llm_max_concurrency):  # leaves places to say so, and for saved explanations
+            raise LLMUnavailable("Many students are asking the AI right now. Try again in a minute.")
+        _waiting += 1
+    try:
+        _slots().acquire()
+    finally:
+        with _count:
+            _waiting -= 1
+    try:
+        yield
+    finally:
+        _slots().release()
 
 
 def _strict(schema: dict) -> dict:
@@ -122,7 +148,7 @@ class OpenAICompatible:
 
         kw |= self._cap
         try:
-            with _slots():
+            with _turn():
                 try:
                     r = self._create(**kw)
                 except openai.BadRequestError as e:

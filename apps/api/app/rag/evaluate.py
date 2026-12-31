@@ -53,7 +53,7 @@ def run(n: int = 150, n_rerank: int = 60, seed: int = 7) -> dict:
         subject = {c.id: c.subject.code for c in db.scalars(select(Chapter)).unique()}
         names = {c.id: c.name for c in db.scalars(select(Chapter)).unique()}
         for q in sample:  # leave-one-out: the question itself is hidden from the vote
-            cid, conf = predict_chapter(question_text(q).split(".", 2)[-1], None, exclude=[q.id])
+            cid, conf = predict_chapter(db, question_text(q).split(".", 2)[-1], None, exclude=[q.id])
             right += cid == q.chapter_id
             subject_right += subject.get(cid) == q.chapter.subject.code
             if conf >= 0.6:

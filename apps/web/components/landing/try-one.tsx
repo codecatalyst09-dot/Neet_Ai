@@ -7,8 +7,8 @@ import { Options } from "@/components/question";
 import { Button } from "@/components/ui";
 
 // NEET 2020, as printed in the question bank
-const SAMPLE: QuestionView = {
-  id: "sample", type: "numerical", origin: "pyq", show_original: false, original_url: null, figures: [],
+const SAMPLE: Omit<QuestionView, "chapter" | "topic" | "reference"> = {
+  id: "sample", type: "numerical", origin: "pyq", figures: [],
   stem: "A ball is thrown vertically downward with a velocity of $20\\ \\mathrm{m\\,s^{-1}}$ from the top of a tower. It hits the ground after some time with a velocity of $80\\ \\mathrm{m\\,s^{-1}}$. The height of the tower is: $(g = 10\\ \\mathrm{m\\,s^{-2}})$",
   options: [["A", "$340\\ \\mathrm{m}$"], ["B", "$320\\ \\mathrm{m}$"], ["C", "$300\\ \\mathrm{m}$"], ["D", "$360\\ \\mathrm{m}$"]].map(([label, text]) => ({ label: label as Letter, text, figures: [] })),
 };

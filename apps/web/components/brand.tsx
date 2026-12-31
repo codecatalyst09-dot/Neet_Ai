@@ -28,3 +28,14 @@ export function Bubble({ letter, filled, tone, size = "md" }: { letter: string; 
     </span>
   );
 }
+
+/** An empty answer bubble, the steps of the working, and the filled one: the mark for a worked solution. */
+export function StepsIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden>
+      <circle cx="5" cy="19" r="3" />
+      <path d="M8 19h4v-6.5h6.5V10" />
+      <circle cx="18.5" cy="5.5" r="4.5" fill="var(--accent)" stroke="none" />
+    </svg>
+  );
+}

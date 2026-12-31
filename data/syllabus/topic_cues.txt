@@ -1,0 +1,564 @@
+# Words that point to a syllabus topic inside a chapter, for labelling questions. Used by app/ingestion/linking.py.
+# [subject/chapter], then one line per topic: topic name = alternatives separated by |  (regular expressions, any case).
+# A word counts most in the question itself, less in the correct answer, least in a wrong option. Rare words count more.
+
+[physics/units-and-dimensions]
+System of units = \bsi unit|unit of|system of units|fundamental unit|derived unit|parsec|light year|supplementary|density in|new unit
+Significant figures = significant
+Errors in measurements = error|least count|vernier|screw gauge|uncertaint|percentage|accura|precis|pitch|zero error
+Dimensional analysis = dimension
+
+[physics/mathematics-in-physics]
+Scalars and Vectors = magnitude|resultant|sum of|unit vector|displacement vector|A ?\+ ?B|A ?- ?B
+Scalar and vector products = cdot|dot product|scalar product|vector product|cross product|parallel to|perpendicular|A ?x ?B|angle between
+Resolution of a Vector = component|resolv
+
+[physics/motion-in-one-dimension]
+Position-time graph = graph|slope|area under|\bplot|curve
+Average speed and instantaneous velocity = average (speed|velocity)|instantaneous|mean (speed|velocity)|half (of )?the (distance|time|journey)|displacement .* function|x ?=
+Uniformly accelerated motion = dropped|falls|freely|thrown (vertically )?up|retardation|decelerat|uniform(ly)? accelerat|constant acceleration|stopping distance|starts from rest|tower|brakes|nth second|galileo|vertically
+Relative Velocity = relative|crosses|overtak|catch|each other|escalator|two (cars|trains|buses)
+
+[physics/motion-in-two-dimensions]
+Projectile Motion = projectile|projected|trajectory|horizontal range|maximum height|thrown at|cricket|bullet|cannon|missile|parabol|horizontally
+Uniform Circular Motion = circle|circular|centripetal|angular|revolution|radius|clock
+Relative Velocity in a plane = river|swimmer|\brain|relative|boat|current of
+
+[physics/laws-of-motion]
+Newton's laws and inertia = lift|pulley|string|tension|newton'?s (first|second|third)|inertia|connected|contact|accelerat|monkey|net force|blocks|wedge
+Impulse and momentum = impulse|momentum|recoil|explode|gun|bullets? per|rate of change|collid|bounce|rebound|rocket
+Static and Kinetic friction = friction|rough|coefficient of (static|kinetic|limiting)|slid|skid|conveyor
+Equilibrium of concurrent forces = equilibrium|concurrent|three forces|lami|at rest under
+Centripetal force and banked road = bank|centripetal|circular|curve|radius|whirled|vertical circle|turn|conical
+
+[physics/work-power-energy]
+Work done by a variable force = work done|variable force|force[- ]displacement|displac|F ?=
+Work-energy theorem = kinetic energy|work[- ]energy|speed (of|acquired)|stopping
+Power = power|pump|engine|turbine|watt|\bhp\b|rate of doing
+Conservation of mechanical energy = potential energy|spring|conserv|height|compress|stretched|falls|dropped|mechanical energy
+Motion in a vertical circle = vertical circle|loop|vertical circular|bob|minimum (speed|velocity).*(top|lowest|bottom)
+
+[physics/center-of-mass-momentum-and-collision]
+Centre of mass of a system = cent(re|er) of mass|\bc\.? ?m\b
+Conservation of linear momentum = recoil|explode|explosion|fragments|breaks|momentum is conserved|gun|splits|parts|man .*(boat|raft|platform)|disintegrat
+Elastic and inelastic collisions = collision|collid|coefficient of restitution|strikes|rebound|bounce|elastic|sticks|embedded|ballistic|perfectly inelastic
+
+[physics/rotational-motion]
+Torque and angular momentum = torque|angular momentum|moment of (a )?force|couple|vec r ?x|skater|conserv.*angular|joined coaxially|placed gently|gently|attached to .*(ring|disc)|without exerting|changes? (its|the) radius|expand|shrink|radius of (the )?earth|string.*(pull|tension)
+Moment of inertia and radius of gyration = moment of inertia|gyration|\bm\.? ?i\.?\b
+Parallel and perpendicular axes theorems = parallel ax|perpendicular ax|tangent|about an axis (passing|perpendicular|parallel)|theorem
+Equilibrium of rigid bodies = equilibrium|balanc|see-?saw|ladder|toppl|supports?|knife edge|metre (stick|scale)|\brod\b.*(string|weight)|light rod
+Equations of rotational motion = roll|angular acceleration|angular velocity|angular speed|rotational kinetic|inclined|revolutions|rpm|slipping|wheel|rad ?s|tangential|flywheel
+
+[physics/gravitation]
+Universal law of gravitation = gravitational force|law of gravitation|newton'?s law|gravitational constant|force between|inverse square|net force|universal
+Acceleration due to gravity with altitude and depth = acceleration due to gravity|weigh|value of g|\bdepth\b|variation of g|height .*surface|\bg\b.*(earth|planet|moon)
+Kepler's law of planetary motion = kepler|elliptic|perihelion|aphelion|areal|period of revolution|orbit.*sun|planet.*(sun|orbit)|farthest|nearest
+Gravitational potential energy = potential|work done|raised? .*mass|energy required|field (at|intensity)
+Escape velocity = escape|black hole
+Satellite orbital velocity and energy = satellite|geostationary|orbital|time period|orbiting|communication
+
+[physics/mechanical-properties-of-solids]
+Stress-strain relationship and Hooke's Law = stress|strain|hooke|elastic limit|breaking|poisson|stress-strain|elastic potential|energy stored|ductile
+Young's modulus = young|elongat|wire|stretched|length
+Bulk modulus and modulus of rigidity = bulk|rigidity|shear|compressib|volume strain|volume
+
+[physics/mechanical-properties-of-fluids]
+Fluid pressure and Pascal's law = pascal|hydraulic|pressure|float|buoyan|archimedes|submerged|density|immersed|manometer|u-?tube|barometer|sink|hemisphere
+Viscosity, Stokes' law and terminal velocity = viscos|terminal|stoke|rain ?drop|steel ball|streamline|turbulent|glycerine
+Bernoulli's principle = bernoulli|efflux|venturi|continuity|hole|wind|aeroplane|pipe|flow|roof|magnus|torricelli|narrow
+Surface tension and capillary rise = surface tension|capillar|soap|bubble|contact|surface energy|droplets?|meniscus|excess pressure|small(er)? drops|detergent|film
+
+[physics/thermal-properties-of-matter]
+Thermal expansion = expan|thermometer|temperature scale|fahrenheit|coefficient of (linear|cubical|volume)|celsius|bimetallic|density of water|4 ?degree|pendulum|resistance thermometer
+Specific heat capacity and calorimetry = specific heat|calorimet|mixed|heat capacity|water equivalent|heat required|temperature of the mixture|thermal capacity
+Latent heat and change of state = latent|\bice\b|steam|melt|evaporat|boil|vapou?ris|fusion|phase|sublim|triple
+Heat transfer by conduction, convection and radiation = conduct|black ?body|radiat|stefan|wien|emissi|thermal resistance|convect|rods|junction|slab|wavelength|absorb|sun
+
+[physics/thermodynamics]
+Zeroth law and temperature = zeroth|thermal equilibrium|thermometer
+First law of thermodynamics = first law|internal energy|heat (supplied|absorbed|given|added)|work done|cyclic|cycle|isochoric|isobaric|p-?v|path|c_?p|specific heat|molar heat|enthalpy|constant pressure|thermodynamic (process|variable|system)
+Isothermal and adiabatic processes = isotherm|adiabat|slope|compress|expand|gamma|suddenly|slowly|pv ?=
+Second law, reversible and irreversible processes = second law|reversib|entropy
+
+[physics/kinetic-theory-of-gases]
+Equation of state of a perfect gas = ideal gas|equation of state|pv|boyle|charles|density of|moles|pressure|volume|vessel|van der|number of molecules|avogadro|leak|cylinder
+RMS speed of gas molecules = rms|root mean square|mean square|average (speed|velocity)|most probable|average kinetic|translational kinetic|kinetic interpretation|speed of
+Degrees of freedom and equipartition of energy = degrees? of freedom|equipartition|monoatomic|monatomic|diatomic|gamma|c_?p|c_?v|specific heat|polyatomic|internal energy|mixture
+Mean free path = free path|collision
+
+[physics/oscillations]
+Simple harmonic motion equation and phase = amplitude|phase|displacement|simple harmonic|s\.?h\.?m|equation|x ?=|y ?=|period|frequency|maximum (velocity|acceleration|speed)|superpos|damped|resonan
+Oscillations of a spring = spring|force constant|cut into|k_?1|k1
+Energy in S.H.M. = energy
+Simple pendulum = pendulum|bob|\blift\b|length .*(string|thread)
+
+[physics/waves-and-sound]
+Speed of travelling wave = speed of|velocity of (sound|wave)|transverse wave|tension|speed in|medium|echo|longitudinal
+Displacement relation for a progressive wave = y ?=|equation|phase|wave ?number|amplitude|displacement|progressive|intensity|wavelength|angular frequency
+Standing waves in strings and organ pipes = standing|stationary|organ pipe|closed|open pipe|harmonic|overtone|node|resonan|string|sonometer|fundamental|tuning fork.*column|air column|segments|superpos|interfer
+Beats = beat
+
+[physics/electrostatics]
+Coulomb's law and superposition = coulomb|force between|electrostatic force|two (point )?charges|quanti[sz]|charging|induction|charge on|equilibrium|electroscope|identical .*spheres|repel|attract
+Electric field and field lines = electric field|field lines|lines of force|field intensity|uniform field|accelerat.*field|test charge
+Electric dipole = dipole
+Electric flux and Gauss's law = flux|gauss|enclos|sheet|shell|surface charge|charge density|line charge|infinite
+Electric potential and equipotential surfaces = potential|equipotential|conduct(or|ing)|v ?=|volt|hollow
+Electrical potential energy = potential energy|work (done|required)|energy of|energy stored|system of .*charges|electron ?volt
+
+[physics/capacitance]
+Parallel plate capacitor and dielectric = dielectric|parallel plate|plates|slab|separation|sphere|capacitance of|mica|K ?=
+Combination of capacitors = series|parallel combin|equivalent|effective|connected|combination|between points|network|\bin parallel|resultant
+Energy stored in a capacitor = energy|work done|stored|loss|heat
+
+[physics/current-electricity]
+Drift velocity and mobility = drift|mobility|relaxation|electrons? (per|crossing|pass)|current density|number of electrons|free electron|ampere|charge flow|q ?=
+Ohm's law, resistivity and temperature dependence = resistivity|temperature|specific resistance|ohm|stretched|cross[- ]section|non-?ohmic|conductance|i-v|conductivity|length|material|thickness|wire of resistance|bent
+Series and parallel combinations of resistors = equivalent|series|parallel|network|effective resistance|between (the )?(points|terminals)|combination|shunt|resist.* connected
+Electrical energy and power = power|bulb|heat|watt|kwh|electrical energy|fuse|heater|lamp|kettle|joule|brightness
+Internal resistance and emf of a cell = internal resistance|emf|cell|batter|terminal|e\.m\.f
+Kirchhoff's laws = kirchh?off|junction|loop|branch|potential difference between|circuit shown|node|current (in|through) .*circuit
+Wheatstone bridge and Metre Bridge = wheatstone|bridge|meter bridge|metre bridge|galvanometer|balanc|null
+
+[physics/magnetic-effects-of-current]
+Biot-Savart law and circular loop = biot|loop|coil|cent(re|er)|circular|semi-?circular|arc|current element|orbit
+Ampere's law, straight wire and solenoid = ampere'?s (circuital )?law|solenoid|toroid|straight (wire|conductor)|long wire|inside|cable|hollow|cylind
+Force on a moving charge = moving|charged particle|proton|electron|lorentz|velocity|deflect|enters|path|helical|cyclotron|velocity selector|alpha
+Force on a current-carrying conductor = current[- ]carrying (conductor|wire)|force (on|per|between)|parallel (wires|conductors)|suspended|length of wire|rod|square loop
+Torque on a current loop = torque|magnetic moment|dipole moment|gyromagnetic|bohr magneton|turns.*uniform
+Moving coil galvanometer, ammeter and voltmeter = galvanometer|ammeter|voltmeter|shunt|sensitiv|deflection|full scale|figure of merit
+
+[physics/magnetic-properties-of-matter]
+Bar magnet and magnetic field lines = pole strength|field lines|lines of force|axial|axis|equator|cut|solenoid|monopole|bar magnet|isolated|gauss|along the axis
+Magnetic dipole moment and torque = torque|moment|oscillat|work done|potential energy|needle|period|rotat|couple
+Para-, dia- and ferromagnetic substances = dia-?magnet|para-?magnet|ferro|suscept|permeab|curie|hysteresis|magneti[sz]ation|retentiv|coerciv|soft iron|superconduct|domain|moment of (a |an )?(dia|para|ferro)|diamagnetic|paramagnetic|ferromagnetic
+
+[physics/electromagnetic-induction]
+Faraday's law and induced emf = faraday|induced (emf|e\.m\.f|charge|current)|flux|rod|motional|wing|moving|rate of change|railway|spokes|disc|sliding|emf
+Lenz's Law and eddy currents = lenz|eddy|direction of|clockwise|direction|braking|energy conserv
+Self and mutual inductance = induct(ance|or)|henry|self|mutual|coils?|energy stored|solenoid|time constant
+AC generator = generator|dynamo|rotat(ed|ing) in|alternating emf|peak emf|frequency
+
+[physics/alternating-current]
+Peak and RMS value = rms|r\.m\.s|root mean|peak|average|mean value|effective|instantaneous|virtual|hot wire
+Reactance and impedance = reactance|impedance|phasor|capacitive|inductive|only (a )?(capacitor|inductor)|purely|leads|lags|phase|frequency .*increas|choke
+LCR series circuit and resonance = lcr|l-c-r|resonan|quality|q-?factor|bandwidth|series|natural|lc circuit|LC oscill|selectiv
+Power in AC circuits and wattless current = power|wattless|dissipat|heat|energy (consumed|loss)|consumed
+Transformer = transformer|primary|secondary|turns
+
+[physics/electromagnetic-waves]
+Displacement current = displacement current|maxwell|charging|conduction current|capacitor
+Transverse nature of electromagnetic waves = transverse|electric field|magnetic field|e_?0|b_?0|ratio of|velocity of|propagat|direction|intensity|energy density|speed|momentum|pressure|refractive|amplitude|electric and magnetic
+Electromagnetic spectrum and applications = spectrum|x-?ray|gamma|infra|ultra|microwave|radio|radar|wavelength|order of|frequency|ozone|used (for|in)|source
+
+[physics/ray-optics]
+Spherical mirrors and mirror formula = mirror|concave|focal length of the mirror|reflection|virtual image
+Refraction at plane and spherical surfaces = refractive index|apparent|slab|refract|bubble|real depth|denser|rarer|snell|water|glass sphere|incidence|speed of light|curved surface|coin|tank
+Lens maker formula and power of a lens = lens|power|dioptre|focal|convex|magnif|plano|combination|displacement method|parallax
+Total internal reflection = total internal|critical|fibre|sparkle|diamond|mirage|cone|grazing|optical fib
+Refraction through a prism = prism|deviat|dispers|emergent|spectrum
+Microscope and Astronomical Telescope = telescope|microscope|eye ?piece|objective|magnifying power|tube length|eye
+
+[physics/wave-optics]
+Wavefront and Huygens' principle = huygen|wave ?front|secondary wavelets|corpuscular|laws of refraction|wavelets
+Young's double-slit experiment and fringe width = double slit|young'?s|fringe|interferen|coheren|path difference|bright|dark|slits|phase difference|superpos|biprism|monochromatic
+Diffraction due to a single slit = diffract|single slit|aperture|central maximum|secondary maxim|fresnel|minim|slit of width|angular width|first minima
+Polarization and Brewster's law = polari[sz]|brewster|malus|polaroid|nicol|unpolari|analy[sz]er|plane-?polari
+
+[physics/dual-nature-of-matter]
+Photoelectric effect = photo-?electric (effect|current|emission)|intensity|threshold|stopping|photocell|photo-?current|emitted|hertz|lenard|number of (photons|photoelectrons)|cathode|emission|graph|saturation
+Einstein's photoelectric equation = einstein|work function|kinetic energy|photon|hc|wavelength.*incident|maximum|ejected|momentum of|h ?nu|energy of|photosensitive|source .*power|laser
+Matter waves and de Broglie relation = broglie|matter wave|wave nature|wavelength (of|associated).*(electron|proton|neutron|particle|ball|bullet)|electron microscope|accelerated through|accelerat|associated with
+
+[physics/atomic-physics]
+Alpha-particle scattering and Rutherford's model = rutherford|alpha|scatter|closest approach|impact|gold foil|nucleus of
+Bohr model and energy levels = bohr|radius|orbit|energy|velocity of|ground state|excited|ioni[sz]|angular momentum|kinetic|potential energy|quanti|binding|stationary|frequency of revolution|quantum number
+Hydrogen spectrum = spectr|line|series|lyman|balmer|paschen|wavelength|photon|transition|emit|wave ?number|rydberg|radiation|jump|frequency
+
+[physics/nuclear-physics]
+Composition and size of nucleus = radius|radii|density|volume|size|composition|number of (protons|neutrons)|isotope|isobar|isotone|mass number|nucleus of|nuclear force|contain
+Mass-energy relation and mass defect = mass defect|e ?= ?mc|converted|equivalent|mass-energy|1 ?(g|kg|mg)|energy equivalent|amu|annihilat|mass of|gram|energy released
+Binding energy per nucleon = binding|b\.?e\b|per nucleon|stable|stability|energy released|nuclear force
+Nuclear fission and fusion = fission|fusion|reactor|chain|moderator|control rod|u-?235|uranium|deuter|sun|star|critical|hydrogen bomb|atom bomb
+
+[physics/semiconductors]
+Semiconductors = n-?type|p-?type|intrinsic|extrinsic|dop|holes|energy (band|gap)|forbidden|conduction band|conductiv|germanium|silicon|insulator|impurit|majority|semiconductor|pentavalent|trivalent|valence|carrier
+Diode I-V characteristics = forward|reverse|depletion|barrier|p-?n junction|junction|bias|diode|characteristic|knee|diffusion
+Diode as a rectifier = rectif|ripple|filter|half[- ]wave|full[- ]wave|bridge|a\.?c.*d\.?c|output (wave|across)
+LED, photodiode and solar cell = \bled\b|light emitting|photo-?diode|solar cell|laser|optical signals
+Zener diode as a voltage regulator = zener|regulator|breakdown|voltage regulat|stabili|avalanche
+Logic gates = gate|logic|truth|boolean|nand|\bnor\b|\bnot\b.*gate|input|output y|binary
+
+[physics/experimental-physics]
+Vernier calipers and screw gauge = vernier|screw|gauge|least count|caliper|pitch|diameter
+Metre bridge and Ohm's law experiments = bridge|ohm|resistance|wire
+Resonance tube and speed of sound = resonance tube|air column|speed of sound|tuning|resonan
+Focal length by parallax method = focal|parallax|lens|mirror
+
+[chemistry/some-basic-concepts-of-chemistry]
+Laws of chemical combination = law of|laws? of (multiple|definite|constant|conservation)|dalton|multiple proportion|gay|avogadro'?s? (law|hypothesis)|equal volumes
+Mole concept and molar mass = mole|number of (atoms|molecules|electrons|protons)|avogadro|molar mass|molecular (mass|weight)|atomic (mass|weight)|gram|stp|amu|isotop|significant|equivalent weight|unit|molar volume|atoms
+Empirical and molecular formulae = empirical|molecular formula|percentage|% of|composition|percent
+Chemical equations and stoichiometry = limiting|stoich|react(s|ed|ion|ing)?\b|combustion|yield|balanced|produced|obtained|excess|molarity|neutrali|gives|required|decompos|purity|precipitat|mixed
+
+[chemistry/structure-of-atom]
+Bohr model of hydrogen atom = bohr|hydrogen (atom|spectrum)|rydberg|lyman|balmer|paschen|emission|ioni[sz]ation energy|line|transition|orbit\b|ground state|excited|spectr|radius of|velocity of
+Dual nature and de Broglie relationship = broglie|photoelectric|wavelength|frequency|photon|threshold|electromagnetic|planck|dual|radiation|quantum of
+Heisenberg uncertainty principle = heisenberg|uncertaint
+Quantum numbers and orbitals = quantum number|orbital|node|nodal|subshell|sub-shell|l ?=|m_?l|shape|maximum number of electrons|\bn ?=|d_|spin|degenerate|angular momentum|psi|probability
+Electronic configuration, Aufbau and Hund's rule = configuration|aufbau|hund|pauli|half-?filled|unpaired|isoelectronic|filling|exchange|atomic number|stab|order of (energy|filling)|\bions?\b
+
+[chemistry/chemical-bonding-and-molecular-structure]
+Ionic bonding and lattice enthalpy = lattice|ionic (bond|compound|solid|character)|electrovalent|born|nacl|melting|solub
+Fajan's rule and dipole moment = dipole|fajan|polari|covalent character|percentage ionic|net dipole|polar\b|electronegativ
+VSEPR theory and shapes = vsepr|shape|geometr|lone pair|structure|linear|planar|pyramid|bond angle|see-?saw|t-?shape|tetrahedr|trigonal|octahedr|repulsion
+Hybridization and valence bond theory = hybrid|sigma|\bpi\b|overlap|valence bond|sp3|sp2|\bsp\b|d2sp3|dsp|axial|equatorial
+Molecular Orbital Theory and bond order = molecular orbital|bond order|antibonding|bonding (and|orbital)|paramagnet|diamagnet|o_?2|n_?2|unpaired|\bmo\b|homo|b_?2|c_?2|lcao|magnetic
+Hydrogen bonding = hydrogen bond|h-?bond|boiling|intramolecular|intermolecular|dimer|vis[ck]|ice\b
+Lewis structures, resonance and bond parameters = lewis|octet|resonance|formal charge|bond (length|energy|enthalpy|strength|dissociation)|electron[- ]deficient|isostructural|isoelectronic|coordinate|dative|canonical|electron dot|bonds? (pair|pairs)|types? of bond|expanded|valence (shell|electrons)
+
+[chemistry/thermodynamics-c]
+First law, work and internal energy = first law|internal energy|work|isotherm|adiabat|expansion|intensive|extensive|state function|reversible|heat capacity|vacuum|free expansion|delta u|delta e\b|closed|isolated|system|path function|compress|q ?=
+Enthalpy and Hess's law = hess|enthalpy change|delta h|enthalpy of (reaction|transition)|heat of reaction|calorimet|reaction.*enthalpy|enthalpy|exothermic|endothermic|standard enthalpy
+Bond dissociation, combustion and formation enthalpies = bond (energy|dissociation|enthalp|energies)|combustion|formation|atomi[sz]ation|neutrali[sz]ation|sublimation|hydration|vapou?ri[sz]ation|heat of (formation|combustion|hydrogenation|solution)|fusion|enthalpies|h-h|lattice|solution
+Spontaneity, entropy and Gibbs energy = spontan|entropy|gibb|free energy|delta s|delta g|disorder|equilibrium constant|second law|third law|feasib
+
+[chemistry/solutions]
+Molality, molarity and mole fraction = molar(ity)?\b|molal(ity)?\b|mole fraction|normality|ppm|concentration of|percent|by (mass|weight|volume)|\bm hcl|dilut|w/w|density|conc\b
+Raoult's Law and vapour pressure = vapou?r pressure|raoult|partial pressure|volatile|vapou?r pressures? of|mm ?(of )?hg
+Ideal and non-ideal solutions = ideal|deviat|azeotrop|mixing|maximum boiling|minimum boiling|non-?ideal|acetone|chloroform
+Colligative properties = osmo|boiling point|freezing|elevation|depression|colligative|isotonic|relative lowering|ebullio|cryo|k_?f|k_?b|molal(ity)? .*const|antifreeze|reverse osmosis|molecular (mass|weight)|molar mass
+van't Hoff factor = van'?t|\bi ?=|dissociat|associat|abnormal|electrolyte|ioni[sz]|factor|dimer|\bions\b|degree of|complete
+
+[chemistry/chemical-equilibrium]
+Equilibrium constants Kp and Kc = equilibrium const|k_?c|k_?p|\bkp\b|\bkc\b|equilibrium concentration|dissociat|degree of|reaction quotient|at equilibrium|initial|partial pressure|moles
+Le Chatelier's principle = le ?chatelier|shift|forward|favou?r|increas.*(pressure|temperature)|addition of|inert|effect of|disturb|catalyst|direction|yield|backward
+Gibbs energy and equilibrium = gibbs|delta g|free energy|rt ln|spontan
+Henry's law = henry|solub.*gas|dissolved gas|gases? in (water|liquid)
+Equilibrium in physical processes = physical (process|equil)|melting|vapou?r|ice\b|solid[- ]liquid|boiling|dynamic
+
+[chemistry/ionic-equilibrium]
+Acids and bases = conjugate|lewis|bronsted|arrhenius|proton|acidic|basic|amphoteric|acid\b.*(base|not)|strongest|weakest|which .*(acid|base)|species
+Ionization constants and pH scale = \bph\b|ioni[sz]ation constant|dissociation constant|k_?a|k_?b|k_?w|degree of (dissociation|ioni)|ionic product|hydronium|weak acid|percent.*ioni|poh|h\+
+Common ion effect and buffer solutions = buffer|common ion|henderson|pk_?a.*(salt|conjugate)|acetate|nh_?4|mixture
+Hydrolysis of salts = hydroly|salt|aqueous solution of.*(is|acidic|basic)|sodium acetate|ph of .*(salt|solution of)|cation|anion|na_?2co|neutral
+Solubility products = solub|k_?sp|precipitat|sparingly|saturated|molar solubility
+
+[chemistry/redox-reactions]
+Oxidation number = oxidation (state|number)|oxidation states|\bo\.?n\.?\b|valence|highest oxidation|oxidation no|\+ ?[1-7]
+Balancing of redox reactions = balanc|coefficient|x, ?y|stoichiometric|medium|x ?=|electrons? (involved|required|lost|transfer|gain)|equivalent|complete(ly)? (oxid|ioni)|for (the )?complete|moles? of .*(requir|oxidi[sz]e)
+Oxidation and reduction = disproportion|oxidi[sz]ing|reducing|redox|displacement|oxidi[sz]ed|reduced|oxidant|reductant|electrode potential|e degree|titrat|combination
+
+[chemistry/electrochemistry]
+Molar conductivities and Kohlrausch's law = conduct|kohlrausch|molar cond|equivalent cond|cell constant|limiting|lambda|resistance|electrolyt.*(weak|strong)|specific cond
+Galvanic cells and electrode potential = electrode potential|galvanic|standard (electrode|reduction)|e degree|salt bridge|reducing|oxidi[sz]ing|daniel|anode|cathode|half[- ]cell|cell reaction|electrochemical series|displace|hydrogen electrode|reactiv|disproportion|emf values|oxidation state
+Nernst equation = nernst|0\.059|concentration|equilibrium constant|emf|ph\b|e_?cell|cell potential|log|oxidation potential|\bm\b.*\|
+Electrolytic cells = faraday|electroly[sz]|deposited|coulomb|liberated|amp|current|charge required|electroly(tic|sis)|passed|electricity|discharge|96500
+Cell potential and Gibbs' energy = gibbs|delta g|free energy|maximum work|electrical work|spontan
+Dry cell, lead accumulator and fuel cells = lead|storage|fuel cell|dry cell|batter|mercury|leclanche|nickel|accumulator|recharge
+
+[chemistry/chemical-kinetics]
+Rate law and rate constant = rate (law|equation|constant|expression|of (the )?reaction|of (formation|disappearance|appearance))|d\[|instantaneous|average rate|doubled|concentration of|times|\brate\b|unit|elementary
+Order and molecularity = order|molecularity|overall|unit|mechanism|slow|elementary|pseudo|rate determining
+Zero and first-order reactions and half-lives = half[- ]?life|t1/2|t_|zero[- ]order|first[- ]order|integrat|completion|% |remain|minutes|slope|plot|99|75|reduced to|time (required|taken)
+Arrhenius theory and activation energy = activation|arrhenius|temperature|e_?a|catalyst|threshold|log k|ln k|energy profile|exothermic|endothermic|hills|10 ?degree
+Collision theory = collision|steric|orientation|effective|frequency factor|proper
+
+[chemistry/classification-of-elements-and-periodicity-in]
+Modern periodic law = periodic (law|table)|atomic number|group|period|block|iupac name|unnil|moseley|mendeleev|configuration|position|belong|symbol|lanthan|eka
+Atomic and ionic radii = radi|size|isoelectronic|van der waals
+Ionization enthalpy = ioni[sz]ation (enthalp|energ|potential)|i\.?e\b|first ioni|second ioni|successive|ioni[sz]
+Electron gain enthalpy and valence = electron (gain|affin)|electronegativ|oxide|valen|metallic|oxidation state|reactiv|amphoteric|acidic|basic|neutral|chemical|non-?metal
+
+[chemistry/p-block-elements-group-13-14]
+Group 13 trends = boron|alumini|gallium|indium|thallium|\bbx|bf_?3|bcl|bbr|boric|borax|diborane|group 13|\balcl|b_?2h|orthoboric|al\b|\btl|\bga
+Group 14 trends = carbon|silic|germanium|\btin\b|lead|graphite|diamond|fulleren|\bco\b|co_?2|zeolite|group 14|sio|sncl|pb|sn|ge\b|catenation|glass|quartz
+Unique behaviour of the first element = anomal|first (element|member)|unique|diagonal|differs|inability|absence of d
+
+[chemistry/p-block-elements-group-15-16-17-18]
+Group 15 trends = nitrogen|ammonia|nitr|phosph|arsenic|antimon|bismuth|group 15|\bph_?3|nh_?3|\bp_?4|no_?2|hno|pcl|\bas\b|bi_?2|h3po
+Group 16 trends = oxygen|sulph|sulf|ozone|selen|tellur|h_?2s|so_?2|so_?3|group 16|chalcogen|o_?3|h2o|oleum
+Group 17 trends = halogen|chlor|fluor|brom|iod|hcl|\bhf\b|\bhi\b|hbr|group 17|interhalogen|bleach|hclo|clf|cl_?2|f_?2
+Group 18 elements = xenon|\bxe|noble|helium|neon|argon|krypton|radon|group 18|\bhe\b
+
+[chemistry/d-and-f-block-elements]
+General trends of transition elements = transition|atomic radii|alloy|interstitial|zinc|density|melting|enthalpy|electronic configuration|atomi[sz]ation|e degree|electrode potential|complex|radius|radii|hardness|brass|scandium|mercury|ioni[sz]ation
+Oxidation states and colour = oxidation state|colou?r|\+ ?[2-8]\b|valenc|highest|variable
+Magnetic properties and catalytic behaviour = magnetic|paramagnet|bohr magneton|\bbm\b|unpaired|catal|diamagnet|spin[- ]only|mu ?=
+K2Cr2O7 and KMnO4 = permangan|kmno|dichrom|k_?2cr|chromate|mno_?4|cr_?2o|manganate|chromyl|cro
+Lanthanoids and lanthanoid contraction = lanthan|cerium|europium|contraction|\bce\b|\beu\b|gadolin|\bgd\b|4f|\byb\b|\bsm\b|terbium|lutetium|zirconium|hafnium|\bzr\b|misch|\bla\b|\blu\b
+Actinoids = actin|5f|uranium|plutonium|thorium|curium|\bth\b|\bpu\b|\bcm\b
+
+[chemistry/coordination-compounds]
+Werner's theory and ligands = werner|ligand|coordination number|dentate|chelat|secondary valenc|primary valenc|double salt|agcl|precipitat|ambident|oxidation (state|number)|conductance|edta|\bions? (in|given|per)|homoleptic|agno|formula
+IUPAC nomenclature = iupac|named|name of|nomenclature|correct name|correct formula|formula of .*(chlor|cobalt|chrom|ferr|amm|plat)
+Isomerism in complexes = isomer|optical|geometric|cis|trans|fac|mer|linkage|chiral|enantiomer|ioni[sz]ation isomer
+Valence bond approach = hybridi[sz]|inner orbital|outer orbital|d2sp3|sp3d2|dsp2|valence bond|geometry|shape|square planar|tetrahedral|diamagnetic|paramagnetic|carbonyl|\bni\(co|back[- ]?bond|synergic|pi-?bond
+Crystal field theory, colour and magnetic properties = crystal field|cfse|splitting|t_?2g|e_?g|high spin|low spin|colou?r|spectrochemical|delta|magnetic moment|unpaired|wavelength|absor|field strength|strong field|weak field|\bbm\b|visible|magnetic
+Importance of coordination compounds = chlorophyll|h[ae]moglobin|vitamin|cisplatin|wilkinson|cancer|extraction|poison|biological|used (in|for|as)|magnesium|cyanide process|anticancer|catalyst|metal in
+
+[chemistry/general-organic-chemistry]
+IUPAC nomenclature of organic compounds = iupac|name of|nomenclature|named|correct name
+Structural and stereoisomerism = isomer|tautomer|chiral|enantiomer|diastereo|optical|meso|asymmetric|conformation|geometrical|r and s|e and z|racemic|superimpos|stereo|newman
+Inductive effect, resonance and hyperconjugation = inductive|resonance|hyperconjug|electron[- ](donat|withdraw|releas)|\+m|-m\b|-i\b|\+i\b|acid(ic|ity)|basic|electromeric|mesomeric|canonical|delocali|resonating|dipole|pka|huckel|h[üu]ckel|aromatic
+Carbocations, carbanions and free radicals = carbocation|carbanion|free radical|carbonium|homoly|heterol|intermediate|stab|carbene|cation
+Electrophiles and nucleophiles = electrophil|nucleophil|substitution|elimination|addition|reagent|rearrangement|leaving group|attack|type of reaction|reaction is
+Purification and chromatography = purif|chromatograph|distill|crystalli|sublim|separat|adsor|extraction|r_?f|tlc|steam
+Qualitative and quantitative analysis = lassaigne|kjeldahl|dumas|carius|sodium (fusion|extract|nitroprusside)|estimat|prussian|detect|nitroprusside|blood red|percentage of (nitrogen|n|sulphur|halogen|c)|nitrogen.*(compound|evolved)|test for|agbr|baso|ammonium molyb|ferric|fe4
+Hybridization, structure and classification of organic compounds = hybridi[sz]|sigma|\bpi\b|functional group|homolog|degree|bond (length|angle|line)|sp\b|sp2|sp3|tetravalen|state of hybrid|number of (sigma|pi|primary|secondary|tertiary)|secondary|shape
+
+[chemistry/hydrocarbons]
+Alkanes and conformations = alkane|ethane|methane|conform|wurtz|kolbe|chlorination|bromination of|staggered|eclipsed|newman|sawhorse|butane|propane|haloge?nation|isobutane|corey|free radical|cyclohexane|boiling point|pentane|petrol|octane|soda ?lime|decarboxyl|cracking|photo
+Alkenes and electrophilic addition = alkene|ethene|propene|butene|markovn|markown|hbr|hcl|hydrat|electrophilic addition|double bond|cis|trans|dehydro|geometrical|baeyer|br_?2|elimin|isoprene|hydrogenat|carbocation|ethylene|alkenes
+Ozonolysis and peroxide effect = ozon|peroxide|kharasch|o_?3|zn|anti-?mark|cleavage|oxidative
+Alkynes and acidic character = alkyn|acetylene|ethyne|propyne|butyne|terminal|triple|nanh|cu_?2|hgso|hg|lindlar|na ?/|birch|ammoniacal|calcium carbide|equiv
+Benzene, aromaticity and electrophilic substitution = benz|aromat|toluene|friedel|nitration|sulphonation|huckel|h[uü]ckel|directing|ortho|meta|para|aryl|electrophilic (aromatic )?subst|phenyl|c_?6h_?6|xylene|naphth|alcl|cumene|styrene|annulene
+
+[chemistry/haloalkanes-and-haloarenes]
+Preparation of organic halides = prepar|socl|pcl|hbr|swarts|finkelstein|sandmeyer|obtained|conver|nai|agf|balz|synthesi|thionyl|formed by|chlorination|alcohol|major product|toluene|br_?2|free radical halogen
+Mechanisms of substitution reactions = sn_?1|sn_?2|nucleophil|substitution|racemi[sz]|inversion|kcn|agcn|koh|elimination|saytzeff|zaitsev|reactiv|hydrolysis|leaving|e2|walden|wurtz|fittig|grignard|\bmg\b|dehydrohalo|mechanism|directing|rate|undergo|product|reaction|dow
+Nature of C-X bond = bond length|c-?x|dipole|boiling|density|c-cl|bond (strength|enthalp|energy)|polar|c-f
+Environmental effects of chloroform, iodoform, freons and DDT = ddt|freon|chloroform|iodoform|ccl_?4|carbon tetrachlor|phosgene|insecticide|ozone|refriger|cfc|chcl|dichloro.*methane
+Classification and nomenclature of organic halides = classif|allylic|vinylic|benzylic|iupac|name|vinyl|aryl halide|sp2|secondary|tertiary|vicinal|gem|dihalide
+
+[chemistry/alcohols-phenols-and-ethers]
+Identification of primary, secondary and tertiary alcohols = lucas|victor|identif|distinguish|primary,? secondary|tertiary|zncl|test|turbidity|oxidi[sz]|pcc|cu\b|573|cro|kmno|dehydrogen
+Dehydration of alcohols = dehydrat|h_?2so_?4|conc|alkene|443|413|elimin|readily|carbocation|acid catal|al2o3
+Acidic nature of phenols = phenol|acid(ic|ity)|picric|nitro|bromin|br_?2|naoh|sodium metal|pka|cresol|sulphon|ferric|ortho|litmus
+Reimer-Tiemann reaction = reimer|kolbe|salicyl|aspirin|chcl|co_?2|phthalein|zinc dust|carbene|aldehyde
+Ethers = ether|williamson|\bhi\b|anisole|epoxide|alkoxide|cleav|c_?2h_?5-?o|-o-|methoxy|och|diethyl
+Classification, structure and physical properties of alcohols and phenols = boiling|hydrogen bond|solub|iupac|name|structure|bond angle|classif|miscib|physical|allylic|vinylic|glycol
+Preparation of alcohols and phenols = prepar|hydrobor|cumene|b_?2h_?6|grignard|mg|hydration|reduc|lialh|nabh|obtained|hcho|industrial|ferment|methanol|water gas|synthesi|oxymerc|manufactur|dow|produced
+
+[chemistry/aldehydes-and-ketones]
+Nucleophilic addition reactions = nucleophilic addition|hcn|cyanohydrin|nahso|bisulph|hydrazine|hydrox[yl]*amine|semicarb|oxime|schiff|acetal|grignard|mgbr|mgx|imine|reactiv|2,4|dnp|ammonia|nh_?2|carbonyl|hydrazone|ketal|alcohol.*dry
+Aldol condensation = aldol|alpha[- ]hydrogen|enol|condensation|crotonal|dil.*naoh|unsaturat|claisen|with a base|c_?2h_?5ona|ethoxide|self[- ]condens
+Cannizzaro reaction = cannizz|no alpha|conc.*(naoh|koh)|disproportion|benzaldehyde.*(naoh|koh)|formaldehyde
+Wolff-Kishner and Clemmensen reduction = clemm|wolff|zn-?hg|zn\(hg|reduc.*(alkane|hydrocarbon|ch_?2)|kishner|glycol|hydrocarbon
+Haloform reaction and distinguishing tests = haloform|iodoform|tollen|fehling|benedict|silver mirror|naoi|i_?2|distinguish|test|methyl ketone|schiff'?s reagent|ch_?3co
+Structure, preparation and oxidation of aldehydes and ketones = rosenmund|stephen|etard|gattermann|pcc|prepar|obtained|ozonoly|iupac|name|oxidi[sz]|chromyl|dibal|cro|structure|pdcl|baso|lindane|friedel|cadmium|acylation|kmno|lialh|boiling|cu
+
+[chemistry/carboxylic-acid-derivatives]
+Acidic strength of carboxylic acids = acid(ic|ity)|strength|pka|strongest|k_?a|order of|electron|weaker|stronger
+Reactions of carboxylic acids = hell|hvz|ester|decarboxyl|lialh|socl|anhydride|amide|nh_?3|react|reduc|p_?2o|pcl|soda|product|kolbe|bromin|hydroly
+Structure and preparation of carboxylic acids = prepar|grignard|co_?2|nitrile|oxidation|dimer|boiling|iupac|name|structure|kmno|obtained|hydrogen bond|formic|found in|cn
+
+[chemistry/amines]
+Classification and basic character of amines = basic|basicity|pk_?b|k_?b|strongest base|classif|boiling|iupac|name|structure|order|weakest|hydrogen bond|solub|secondary|tertiary|pyramid
+Preparation of amines = hoffmann|hofmann|gabriel|prepar|reduc|br_?2.*(naoh|koh)|bromamide|nitrile|phthalimide|lialh|sn|fe|h_?2/|ammonolysis|curtius|schmidt|degradation|obtained|cannot be prepared|nitro|amide|cn
+Identification of primary, secondary and tertiary amines = hinsberg|carbylamine|isocyanide|distinguish|test|identif|nitrous|hno_?2|nano_?2|foul|benzenesulph|chcl|primary, secondary|tosyl
+Diazonium salts = diazo|sandmeyer|gattermann|n_?2\+|n_?2 ?cl|coupling|azo|dye|h_?3po_?2|cubr|cucl|balz|hbf|orange|0-?5|273|278|benzenediaz
+Reactions of amines = acylat|acetanil|acetyl|bromin|nitration|sulphanil|electrophilic|aniline|friedel|meta|alkylat|quaternary|zwitter|protect|directing|ac_?2o|benzoyl
+
+[chemistry/biomolecules]
+Carbohydrates: aldoses and ketoses = glucose|fructose|sucrose|sugar|carbohydr|starch|cellulose|glycosid|maltose|lactose|anomer|aldose|ketose|monosacch|disacch|polysacch|glycogen|mutarot|osazone|pyranose|furanose|invert|ribose|epimer|galactose|mannose|gluconic|amylose
+Proteins and amino acids = protein|amino acid|peptide|denatur|enzyme|zwitter|helix|glycine|alanine|globular|fibrous|quaternary|tertiary|secondary structure|insulin|keratin|albumin|isoelectric|lysine|biuret|cystein|tyrosin
+Vitamins = vitamin|scurvy|beri|rickets|deficien|ascorbic|riboflav|pyridox|b_?12|night blind|k\b.*clot|thiamin
+Nucleic acids, DNA and RNA = \bdna\b|\brna\b|nucle|purine|pyrimidine|base|adenine|thymine|uracil|guanine|cytosine|phosphodiester
+Hormones = hormone|thyrox|estro|testost|cortico|epineph|steroid|adrenalin|glucagon
+
+[chemistry/practical-chemistry]
+Detection of functional groups = functional|carboxyl|test|hydroxyl|phenol|aldehyde|ferric|litmus|lassaigne|tollen|identif
+Qualitative salt analysis = salt|cation|anion|group|precipitat|nh_?4|sulph|chloride|nitrate|brown ring|nessler|flame|h_?2s|charcoal|borax
+Titrimetric exercises = titrat|indicator|oxalic|kmno|mohr|end point|phenolph|methyl orange|normal
+Enthalpy and kinetics experiments = enthalp|kinetic|heat|neutrali|sol\b|iodide|peroxide|colloid|lyoph
+
+[biology/the-living-world]
+What is living = living|growth|metabol|consciousness|reproduc|interaction|property|response|characteristic|respon|defining
+Taxonomy and systematics = systematic|taxonom|classif|identif|characteri[sz]ation|herbarium|key|museum|flora|monograph|botanical garden|biodivers|carolus|concept
+Taxonomical hierarchy = species|genus|family|order|class|category|taxon|hierarch|phylum|kingdom|obligate|categories|division|poaceae|felidae|muscidae|primat|sapindales|housefly|mango|wheat
+Binomial nomenclature = binomial|nomenclature|scientific name|italic|latin|epithet|icbn|iczn|author|linn|name of|naming|written|specific
+
+[biology/biological-classification]
+Five kingdom classification = whittaker|five kingdom|kingdom|classification|two kingdom|criteria|three domain|aristotle|cell wall|heterotroph|woese
+Monera = bacteri|cyanobact|monera|archae|mycoplasma|methanogen|nostoc|anabaena|eubact|halophil|thermoacid|prokaryot|peptidogly|gram|blue[- ]green|heterocyst|chemosynth|conjugation|spirulina|oscillatoria
+Protista = protist|diatom|dinoflag|euglen|slime|protozo|amoeb|chrysoph|desmid|plasmod|paramoec|paramec|trypan|gonyaulax|red tide|kieselguhr|trichonympha|noctiluca|diatomaceous|giardia|sporozo
+Fungi = fung|yeast|mushroom|ascomyc|basidio|phycomyc|deutero|mycel|rhizopus|asper|penicil|neurospora|hypha|albugo|puccinia|ustilago|agaricus|conidi|mucor|chitin|dikary|trichoderma|alternaria|rust|smut|mycorrh|spores|colletotrichum|claviceps|sac fungi
+Lichens, viruses and viroids = lichen|virus|viroid|prion|bacteriophage|capsid|phycobiont|mycobiont|tmv|ivanowsky|virion|stanley|diener|pollution indicator|potato spindle|beijerinck|influenza|mosaic|cruetz|creutz
+
+[biology/plant-kingdom]
+Algae = alga|chloro?phyc|phaeophyc|rhodophyc|volvox|spirogyra|ulothrix|chlamydomonas|fucus|laminaria|ectocarpus|sargassum|polysiphonia|gelidium|gracilaria|chara|kelp|porphyra|agar|carrageen|algin|fucoxanthin|isogam|anisogam|oogam|phycoerythr|dictyota|zoospore|pyrenoid|flagell|chlorella|floridean|mannitol|gametes? .*(motile|biflagel)
+Bryophytes = bryophyt|moss|liverwort|marchantia|funaria|sphagnum|protonema|gemma|peat|polytrichum|amphibian|seta\b|riccia|foot|antheridi|archegoni|capsule|elaters
+Pteridophytes = pterid|fern|selaginella|salvinia|equisetum|lycopod|heterospor|prothall|strobil|pteris|dryopteris|adiantum|sporophyll|psilot|horsetail|azolla|sporangia|seed habit
+Gymnosperms = gymnosp|cycas|pinus|ginkgo|sequoia|cedrus|conifer|coralloid|naked|cone|resin|ephedra|gnetum|integument|megasporophyll|pine|archegonia|zamia|winged|ovules? .*not enclosed
+
+[biology/animal-kingdom]
+Nonchordate phyla = porif|coelent|cnidar|ctenoph|platyhelm|aschelm|annel|arthropod|mollus|echinod|hemichord|sponge|hydra|jelly|flame|ascaris|nereis|leech|earthworm|insect|limulus|octopus|star ?fish|balanoglossus|comb|fasciola|taenia|wuchereria|pila|adamsia|physalia|pleurobrachia|sycon|spongilla|obelia|radula|water vascular|pheretima|metamer|nematocyst|cnidoblast|prawn|scorpion|cockroach|malpigh|nephridia|collar|choanocyte|canal system|metagenesis|locust|apis|bombyx|asterias|cuttle|non-?chordate|biolumin|parapod|tapeworm|hirudin|sepia|loligo|dentalium|aplysia|antedon|ophiura|meandrina|gorgonia|pennatula|book lungs|jointed|sea (urchin|lily|cucumber|hare|fan|pen)|euspongia|ancylostoma|genital opening|proboscis
+Chordate classes = chordate|vertebr|fish|chondrich|osteich|amphib|reptil|aves|mammal|bird|cyclostom|petromyz|myxine|ascidia|salpa|doliolum|branchiostoma|amphioxus|urochord|cephaloch|shark|scoliodon|trygon|pristis|bat\b|whale|platypus|ornithorh|snake|crocod|turtle|chelone|testudo|calotes|chameleon|tortoise|frog|salamander|ichthyophis|air bladder|swim bladder|homoio|poikilo|cold[- ]blood|warm|placoid|operculum|exocoetus|hippocampus|clarias|labeo|catla|betta|pterophyllum|kangaroo|macropus|pteropus|columba|pavo|penguin|aptenodytes|struthio|neophron|psittacula|four[- ]chamb|viviparous|oviparous|pneumatic|crop|gizzard|hyla|hemidactylus|bangarus|naja|vipera|pisces|delphinus|balaenoptera|camel|elephas|lamprey|hag ?fish|lung|tympan|heart|notochord|electric organ|poison sting|mammary|hair
+Basis of animal classification = symmetry|coelom|coelomate|triplob|diplob|germ layer|segmentation|level of organi[sz]ation|body cavity|pseudocoel|acoelom|radial|bilateral|tissue (level|grade)|organ[- ]system|body plan|closed circulat|open circulat|classification|cellular level|complete digest
+
+[biology/morphology-of-flowering-plants]
+Root, stem and leaf modifications = root|stem|leaf|leaves|phyllotax|tendril|pneumatoph|tuber|rhizome|venation|thorn|stolon|runner|corm|bulb|petiole|pulvinus|sucker|offset|prop|stilt|phylloclade|phyllode|lamina|stipul|bud|opuntia|spines?|underground|meristem|cladode|leaflet|rachis|sweet potato|modified|modification|homologous to|xerophyt
+Inflorescence = inflorescence|racem|cymos|spadix|catkin|umbel|corymb|spike|peduncle|capitul|cyathium|hypanthod|acropetal|basipetal|verticillaster
+Flower = flower|aestivation|placenta|stamen|ovary|calyx|corolla|gynoec|androec|zygomorph|actinomorph|epipetal|perigyn|hypogyn|epigyn|carpel|sepal|petal|anther|diadelph|monadelph|polyadelph|syncarp|apocarp|perianth|epiphyll|stigma|style|keel|vexillum|standard|tepal|staminode|floral|bract|thalamus|syngenesious|didynam|tetradynam|filament|valvate|imbricate|twisted|aestivat|flowers? of|number of stamens
+Fruit and seed = fruit|seed|drupe|berry|coconut|mango|endosperm|cotyledon|parthenocarp|pericarp|mesocarp|scutellum|coleo|epiblast|testa|aleurone|achene|caryops|pome|hilum|legume|pod|edible|cypsela|litchi|capsule|siliqua|follicle|apple|banana|embryo|kernel|aggregate|plumule|radicle|germination
+Plant families = family|solan|legumin|fabac|liliac|brassic|crucif|malvac|composit|asterac|gramin|poac|floral formula|belong|tulip|petunia|tobacco|datura|ashwagandha|indigo|muliathi|colchic|aloe|asparagus|soya|lupin|trifolium|gloriosa|makoi|withania|allium|papilion|sesbania
+
+[biology/anatomy-of-flowering-plants]
+Plant tissues = tissue|parenchyma|collenchyma|sclerenchyma|xylem|phloem|meristem|companion|sieve|trache|vessel|fibre|epiderm|stoma|guard|trichome|subsidiary|bulliform|simple|sclereid|intercalary|lateral|root hair|cuticle|albuminous|vascular bundle|ground tissue|ligni|pits?\b|suberin
+Anatomy of root, stem and leaf = root|stem|leaf|dicot|monocot|pericycle|endodermis|casparian|bundle|mesophyll|palisade|spongy|hypodermis|pith|conjoint|open|closed|radial|starch sheath|exarch|endarch|bundle sheath|section|t\.?s\.?|grass|maize|polyarch|dorsiventral|isobilateral|cortex
+
+[biology/structural-organisation-in-animals]
+Animal tissues = epithel|connective|muscle|tissue|squamous|cuboid|column|cartilage|bone|tendon|ligament|adipose|areolar|smooth|cardiac|striated|gland|collagen|mast|junction|gap|tight|neuro|blood|goblet|ciliated|exocrine|fibroblast|intercalated|chondro|osteo|matrix|macrophage|elastin
+Morphology and anatomy of frog = frog|rana|cloaca|bidder|vocal|copulat|sinus venosus|hepatic|male and female|cutaneous|tadpole|metamorph|aestivat|hibernat|nuptial|camouflage|mesorch|ureters?|nictitating|ventricle|web
+
+[biology/cell-the-unit-of-life]
+Cell theory = cell theory|virchow|schleiden|schwann|omnis|leeuwenhoek|discover|largest|smallest|new cells|robert brown|living cell|observed
+Prokaryotic and eukaryotic cell = prokaryot|eukaryot|bacteri|mesosome|glycocal|inclusion|plasmid|nucleoid|capsule|slime|pili|fimbri|plant cell|animal cell|cytoplasm|gas vacuole|70s|chromatophore|cell envelope|gram|flagellum of|absent in|cyanobact
+Cell membrane and cell wall = membrane|fluid mosaic|singer|cell wall|middle lamella|plasmodesm|lipid|transport|osmosis|na\+|pump|phospholip|cholesterol|integral|peripheral protein|cellulose|pectin|diffusion|permeab|quasi|erythrocyte|cell plate|bilayer
+Endomembrane system = golgi|endoplasmic|lysosom|vacuole|\ber\b|\brer\b|\bser\b|endomembrane|cisterna|hydrolytic|glycosyl|glycoprotein|glycolipid|microbod|peroxisom|glyoxys|tonoplast|contractile|secret|packag|steroid|lipid synth
+Mitochondria, plastids and ribosomes = mitochond|plastid|chloroplast|ribosom|cristae|stroma|thylakoid|leucoplast|chromoplast|80s|svedberg|granum|grana|amyloplast|elaioplast|aleuroplast|polysome|polyribosome|power ?house|oxysome|semi-?autonomous|matrix|50s|60s|sedimentation|dna.*organelle|cytoplasmic inherit|endosymb
+Cytoskeleton, cilia, flagella and centrioles = cytoskelet|cilia|flagell|centrio|centrosom|microtubul|9 ?\+ ?2|axoneme|basal bod|microfilament|cartwheel|tubulin|spindle|hub|intermediate filament|dynein|radial spoke
+Nucleus = nucle(us|ol|ar)|chromatin|chromosome|centromere|kinetochore|satellite|nuclear pore|histone|metacentric|telocentric|acrocentric|submetacentric|nucleoplasm|perinuclear|euchromatin|heterochrom|polytene|lampbrush|arms|barr|secondary constriction|lamina
+
+[biology/biomolecules]
+Proteins, carbohydrates and lipids = protein|amino|lipid|polysacch|starch|cellulose|glycogen|inulin|chitin|carbohydr|peptide|fatty|metabolite|alkaloid|collagen|rubisco|elemental|macromolec|micromolec|glycosidic|sugar|glyc|phospholipid|lecithin|helix|quaternary|tertiary|primary structure|cholesterol|palmitic|arachid|oil|homopolymer|abundant|haemoglobin|insulin|element|ricin|concanavalin|morphine|gum|acid[- ]insoluble|zwitter|structure of
+Nucleic acids = nucle(ic|o)|\bdna\b|\brna\b|adenine|purine|pyrimid|phosphodiester|adenylic|uracil|guan|cytos|thym|nitrogen(ous)? base
+Enzyme types, properties and action = enzym|substrate|active site|km\b|michaelis|inhibit|co-?factor|co-?enzyme|prosthetic|apoenzyme|activation energy|catal|lyase|ligase|hydrolase|transferase|isomerase|oxidoreduct|dehydrogenase|ribozyme|v_?max|competitive|optimum|zinc|holoenzyme|malonate|haem|nad\b|allosteric|carbonic
+
+[biology/cell-cycle-and-cell-division]
+Cell cycle = interphase|g1|g2|s[- ]phase|s phase|g0|quiescent|dna (content|synthesis|replicat)|cell cycle|2c|4c|cyclin|duration|24 ?h|amount of dna|yeast|sequence of|checkpoint|m phase
+Mitosis = mitosis|metaphase|anaphase|prophase\b(?! ?i)|telophase|cytokinesis|karyokinesis|spindle|cell plate|equational|kinetochore|centromere|astral|sister chromatid|phragmoplast|syncytium|root tip|equator|mitotic
+Meiosis and significance = meio|pachytene|zygotene|diplotene|diakinesis|leptotene|crossing[- ]?over|synap|chiasma|homolog|bivalent|recombin|tetrad|reduction|prophase i|anaphase i|metaphase i|dyad|non-?disjunction|haploid|interkinesis|gamete|terminali[sz]ation
+
+[biology/photosynthesis-in-higher-plants]
+Pigments and photochemical phase = pigment|chlorophyll|absorption|action spectrum|light reaction|photosystem|ps ?i|p680|p700|carotenoid|water split|o_?2 (evol|releas|liberat)|oxygen (evol|releas|liberat)|photolysis|engelmann|priestley|ingenh|van niel|sachs|manganese|\bmn\b|chromatograph|antenna|reaction cent|hill|chlorine|xanthophyll|light[- ]harvest|grana|site|emerson|raw|light phase
+Cyclic and non cyclic photophosphorylation = cyclic|photophosphoryl|z[- ]scheme|electron (transport|flow|acceptor|carrier)|nadp|lamell|plastocyanin|plastoquinone|ferredoxin|cytochrome
+Chemiosmotic hypothesis = chemiosm|proton|atp synth|lumen|gradient|cf_?0|cf_?1|mitchell|atpase
+C3 and C4 pathways = calvin|c_?3\b|c_?4\b|rubp|rubisco|pga|pep|hatch|kranz|bundle sheath|mesophyll|oaa|oxalo|dark reaction|carboxyl|maize|malic|biosynthetic|regenerat|melvin|sorghum|sugar ?cane|3-?phospho|atp.*nadph|cam\b|co_?2 (fix|accept)|fixation|bell pepper|first (stable )?product|agranal
+Photorespiration = photo-?respir|glycolate|phosphoglycolate|oxygenase|peroxisome|serine|glycine
+Factors affecting photosynthesis = factor|limiting|blackman|temperature|light intensity|co_?2 (conc|sat|comp)|saturat|water stress|enrich|compensation|tomato|shade|full sunlight|0\.03|0\.05
+
+[biology/respiration-in-plants]
+Glycolysis = glycol|emp|pyruv|hexokinase|glucose.*(phosph|split)|phosphofructo|parnas|fructose|sucrose|pga|enolase|aldolase|substrate[- ]level
+Fermentation = ferment|anaerob|ethanol|lactic|alcohol|yeast|without oxygen|external electron acceptor
+TCA cycle = krebs|tca|citric|acetyl|succin|matrix|isocitr|malate|link reaction|oxaloacet|ketoglut|fumar|citrate|decarboxyl|gtp|mitochondrial matrix|succinate|co_?2 (molecules|released)|pyruvate dehydrogenase
+Electron transport system and ATP = electron transport|\bets\b|oxidative phosph|atp|cytochrome|complex|ubiquinone|f_?0|f_?1|oxysome|inner (mitochondrial )?membrane|oxygen.*(final|terminal|ultimate|accept)|ultimate|nadh|fadh|proton|cyanide|chemiosm|38|36
+Respiratory quotient = respiratory quotient|\brq\b|r\.q|respiratory substrate|tripalmitin|fats?\b|less than (one|1)|respiratory substrates
+Amphibolic pathway and exchange of gases = amphibol|breathe|lenticel|gaseous exchange|intermediate|catabol|anabol|stomata
+
+[biology/plant-growth-and-development]
+Phases of growth and growth rate = growth (rate|curve|phase)|sigmoid|exponential|arithmetic|geometric|lag|meristem|growth|open|indeterminate|logistic|relative|elongat.*zone|l_?t|w_?1|maize|watermelon|turgidity|measure|determinate|germinat
+Differentiation and dedifferentiation = different|dedifferent|rediffer|plasticity|heterophyll|develop|cork cambium|interfascicular|tracheary|larkspur|coriander|buttercup|senescen
+Growth regulators: auxin, gibberellin, cytokinin, ethylene, ABA = auxin|gibberel|cytokinin|ethylene|abscis|\baba\b|\biaa\b|kinetin|hormone|pgr|growth (regulator|promot|inhib|subst)|2, ?4|apical dominance|bolting|ripen|ga_?3|\bga\b|zeatin|triacontanol|stress|ethephon|parthenocarp|coleoptile|\biba\b|\bnaa\b|foolish|gibberella|malt|weed|rooting|avena|went|skoog|abscission|sprout|stomat|bioassay|internode|flower.*pineapple|tobacco|latest|brewing|thompson
+
+[biology/breathing-and-exchange-of-gases]
+Respiratory system in humans = alveol|bronch|trachea|larynx|lung|glottis|epiglott|pharynx|pleura|nostril|vocal|nasal|conducting|sound box|adam|insect|gill|thoracic chamber|respiratory (organ|system)|c-?shaped|cartilag
+Mechanism of breathing and volumes = inspirat|expirat|tidal|residual|vital capacity|\bvc\b|\birv\b|\berv\b|\btv\b|\brv\b|\bfrc\b|\btlc\b|capacity|volume|diaphragm|intercostal|breathing|respiratory (centre|center|rhythm)|spirom|pneumotax|medulla|pons|intra-?pulmon|chemosensi|apneus|regulat|forced|contraction|mechanism|rib
+Exchange and transport of gases = oxygen|o_?2|co_?2|carbon ?dioxide|h[ae]moglobin|partial pressure|p ?co|bicarbonate|dissociation|carbamino|diffus|carbonic|bohr|exchange|chloride shift|oxyh|sigmoid|transport|hb|curve|carbon monoxide
+Respiratory disorders = asthma|emphysema|occupational|silicosis|asbestos|disorder|smok|pneumon|fibrosis|wheez|bronchitis|cigar|disease|grinding|allergy
+
+[biology/body-fluids-and-circulation]
+Composition of blood and blood groups = plasma|erythro|\brbc|\bwbc|leuco|neutroph|eosin|basoph|monocyt|lymphocyt|blood group|\babo\b|\brh\b|platelet|donor|albumin|globulin|antibod|antigen|serum|formed element|agranulo|granulo|h[ae]moglobin|spleen|graveyard|bone marrow|universal|recipient|transfus|foetalis|foetus|ph of blood|histamine|composition
+Coagulation and lymph = coagul|clot|fibrin|thromb|prothromb|lymph\b|calcium|heparin|tissue fluid|thrombokinase|lymphatic|interstitial|injury|lacteal|bleed
+Structure of human heart = atri|ventric|valve|heart|sino|\bsan\b|\bavn\b|purkinje|bundle of his|pericard|tricuspid|bicuspid|mitral|septum|arter|vein|vena|aorta|pulmon|double circulation|portal|capillar|tunica|chamber|node|pacemaker|systemic|chordae|coronary|artery|circulatory pathway|incomplete|open
+Cardiac cycle, cardiac output and ECG = cardiac (cycle|output)|ecg|qrs|p[- ]wave|t[- ]wave|electrocardio|stroke|systol|diastol|heart sound|lub|dub|heart rate|beat|sympath|vagus|autonom|adrenal|medullary|72|5000|70 ?ml|regulat|neural|end[- ]diastolic|duration|0\.8|joint diastole
+Disorders of circulatory system = hypertens|\bcad\b|angina|heart failure|atheroscl|disorder|heart attack|cardiac arrest|blood pressure|120|140|congest|disease
+
+[biology/excretory-products-and-their-elimination]
+Ammonotelism, ureotelism, uricotelism = ammono|ureo|urico|uric acid|ammonia|nitrogenous|guanine|protoneph|malpigh|flame|antennal|nephrid|green gland|excretory (organ|structure|system).*(in|of)|reptil|birds|insect|snail|bony fish|earthworm|crustac
+Human excretory system and urine formation = nephron|glomer|bowman|henle|filtrat|\bpct\b|\bdct\b|tubule|podocyte|\bgfr\b|vasa recta|counter|reabsor|collecting|kidney|micturit|bladder|urine|cortex|medulla|column|pelvis|calyx|hilum|afferent|efferent|juxtamedul|peritub|secret|filtration|brush border|1200|osmolar|urea.*(liver|cycle)
+Regulation of kidney function = renin|angioten|aldoster|\badh\b|vasopres|\banf\b|juxta|\bjga\b|osmorecept|regulat|atrial|natriuret|macula|diabetes insipidus|diuresis|hypothal|blood (volume|pressure)
+Excretory disorders and dialysis = ur[ae]mia|calculi|nephritis|dialys|hemo|renal failure|kidney (stone|failure|transp)|glycosur|ketonur|disorder|lungs|sebaceous|sweat|liver|sebum|artificial kidney|heparin|diabetes mellitus|stone|dialysing|haematuria|skin
+
+[biology/locomotion-and-movement]
+Skeletal muscle and contraction = muscle|actin|myosin|sarcom|tropo|sarcoplas|contract|calcium|ca|z[- ]line|a[- ]band|i[- ]band|h[- ]zone|fibre|cross[- ]?bridge|motor|acetylch|t-?tubule|myofib|myoglob|fascia|cilia|amoeb|meromyosin|atp|flagell|pseudopod|fatigue|fascicul|unmask|filament
+Skeletal system = bone|skelet|vertebr|\brib|skull|crani|sternum|scapul|clavicle|pelvic|pectoral|femur|humerus|limb|carpal|tarsal|phalang|acetab|glenoid|coxal|ilium|pubis|ischium|hyoid|acromion|axial|appendic|digit|patella|atlas|metacarp|girdle|ossicle|malleus|occipital|cervical|fibula|tibia|radius|ulna|facial|foramen|dicondyl
+Joints = joint|synovial|hinge|pivot|ball and socket|saddle|gliding|suture|cartilaginous|fibrous joint|knee|elbow|movab
+Disorders of muscular and skeletal system = gout|osteopor|arthrit|tetany|myasth|dystroph|disorder|autoimmune|uric|estrogen|disease|spasm|degenerat|inflamm|decreased bone
+
+[biology/neural-control-and-coordination]
+Neuron and nerves = neuron|axon|dendri|myelin|schwann|nissl|unipolar|bipolar|multipolar|ranvier|autonomic|sympathetic|peripheral|somatic|afferent|efferent|cell body|nerve fib|visceral|neural system|glial|nerves?\b|parasymp|\bcns\b|\bpns\b
+Central nervous system = brain|cerebr|cerebell|hypothal|medulla|pons|thalam|limbic|hippocamp|corpus callosum|corpora|meninges|amygdala|forebrain|midbrain|hindbrain|spinal|dura|arachnoid|pia|ventricle|aqueduct|body temperature|grey matter|white matter|stem|skull|sexual behav|gray|colliculi|quadrigemina
+Generation and conduction of nerve impulse = impulse|synap|action potential|resting|neurotransmit|depolari|repolari|na\+?|sodium|potassium|k\+|polari[sz]|acetylchol|threshold|membrane|voltage|permeab|conduct|cleft|pump|ionic
+
+[biology/chemical-coordination-and-integration]
+Endocrine glands and hormones = gland|hormone|pituit|thyroid|adrenal|pancrea|insulin|glucagon|melatonin|pineal|thym|parathy|calciton|cortisol|oxytocin|\bfsh\b|\blh\b|\bacth\b|\btsh\b|\bprl\b|aldoster|testos|estrogen|progest|gastrin|erythropo|vasopres|catechol|epineph|adrenalin|secret|releas|cck|secretin|\bgip\b|\banf\b|hypothal|leydig|corpus luteum|\bgh\b|prolactin|thyrox|islet|langerhans|\bpth\b|\bmsh\b|\btct\b|somatosta|circadian|blood (calcium|sugar|glucose)
+Mechanism of hormone action = mechanism|receptor|second messenger|camp\b|cyclic amp|steroid hormone|ip_?3|intracell|membrane[- ]bound|gene express|peptide hormone|hormone[- ]receptor|amino[- ]acid deriv|chemical nature|iodothyron|lipid soluble|water soluble
+Hormonal disorders = addison|cushing|acromeg|dwarf|gigant|cretin|goit|grave|diabet|exophthal|myxoed|hypothyroid|hyperthyr|hypo|hyper|deficien|disorder|disease|insipidus|tetany|mellitus|excess|undersecret|over-?secret|symptom|stunted
+
+[biology/sexual-reproduction-in-flowering-plants]
+Male and female gametophytes = pollen grain|microspor|megaspor|anther|embryo sac|tapetum|ovule|synergid|egg|antipodal|exine|sporopollen|intine|pollen|gametophyte|nucellus|integument|microspore|filiform|7-?cell|8-?nucle|megasporogen|funicle|hilum|germ pore|vegetative cell|generative|polar nuclei|chalaz|micropyl|anatropous|pmc|mmc|viabilit|cryopres|pollen bank|parthenium|dithecous|tetrasporang|monospor|2-?celled|3-?celled|hydropyl
+Pollination and outbreeding devices = pollinat|autogam|geitono|xenogam|cleistog|chasmog|self[- ]?incompat|dichog|protandr|protogyn|herkog|insect|wind|bee\b|outbreed|inbreed|zostera|vallisner|yucca|moth|water hyac|bats?|emascul|bagging|pollen[- ]pistil|pistil|stigma|compatib|amorphophallus|unisexual|dioec|monoec|anemoph|entomoph|hydroph|nectar|hydrilla|lemur|beetle|flies|floral reward|tassel|self|cross|artificial hybrid|feathery
+Double fertilization = double fertili|triple fusion|syngam|\bpen\b|pollen tube|primary endosperm|fus(e|ion)|male gamete|triploid|fertili[sz]
+Endosperm, embryo and seed = endosperm|embryo\b|seed|cotyl|coconut|perisperm|albumin|fruit|dormancy|scutell|suspensor|proembryo|hypocot|epicot|coleopt|coleorr|zygote|globular|heart[- ]shap|false fruit|parthenocar|pericarp|viable|lupin|phoenix|apple|non-?albu|castor|black pepper|beet|thalamus|orchid|post[- ]fertil|epiblast
+Apomixis and polyembryony = apomi|polyembry|citrus|nucellar|without fertil|more than one embryo|asteracea|adventive|hybrid seed|asexual|parthenogen
+
+[biology/human-reproduction]
+Male and female reproductive systems = testi|seminif|sertoli|leydig|epididym|vas def|prostate|seminal|scrot|ovar|fallopian|ampulla|infundib|fimbr|isthmus|uterus|cervix|hymen|clitoris|mammary|myomet|endomet|perimet|ejaculat|urethra|bulbour|labia|penis|rete|vasa|accessory|vestibule|vagina|stroma|semen|oviduct|glans|mons|interstitial|sperm.*(stor|matur)|inguinal|diagram
+Gametogenesis = spermat|ooge?n|oocyt|sperm\b|acrosom|polar body|gametogen|spermi|secondary oocyte|primary follicle|graafian|follic|corona rad|zona|antrum|haploid|meio|puberty|oogon|granulosa|diploid|middle piece|granul|capacitat|head|theca|gnrh|\bova\b|gamete|mitochond|chromosom
+Menstrual cycle = menstr|ovulat|luteal|proliferat|corpus luteum|\blh\b|\bfsh\b|progest|estrogen|cycle|menopaus|menarch|28|14|surge|secretory|bleeding|day
+Fertilisation and implantation = fertili[sz]|implant|blastocyst|morula|cleavage|trophobl|zygote|blastomer|polysperm|inner cell|cortical|sex of|ampullary|depolari|blocks?|entry of sperm
+Pregnancy, parturition and lactation = pregnan|placenta|partur|colostr|lactat|relaxin|\bhcg\b|\bhpl\b|foet|fet|oxytocin|umbil|chorion|gestat|amnio|labou?r|milk|month|embryonic|organogen|gastrul|germ layer|limbs|stem cell|mesoderm|ectoderm|endoderm|trimester|iga|heart|viviparous
+
+[biology/reproductive-health]
+Birth control and contraception = contracept|iud|condom|pill|vasect|tubect|lng|cut|copper|saheli|diaphragm|steril|birth control|implant|coitus|rhythm|periodic|lactational|amenorr|lippes|multiload|progest|barrier|\boral\b|emergency|centchroman|population|marriage|growth rate|spermicid|vault|cap|surgical|intra-?uterine|hormone[- ]releas|72 hours|natural method|rapid|mortality
+Medical Termination of Pregnancy and amniocentesis = mtp|medical termination|amnioc|abort|foet|sex[- ]determin|termination|legal|act\b|rch|week|cdri|prenatal|reproductive health|ban|trimester|down
+Sexually transmitted diseases = sexually transm|\bstd|\bsti|\bvd|gonorr|syphil|chlamyd|genital|herpes|hepatitis|trichomon|warts|aids|hiv|curable|pid|venereal|infect
+Assisted reproductive technologies = ivf|zift|gift|icsi|\biui\b|\bart\b|test[- ]?tube|infertil|assisted|surrog|embryo transfer|in ?vitro|artificial insem|iut|donor|low sperm|8 ?blast|in-?vivo|fallopian
+
+[biology/principles-of-inheritance-and-variation]
+Mendelian Inheritance = mendel|dihybrid|monohybrid|test ?cross|f_?2|9 ?: ?3|3 ?: ?1|segregat|independent|dominan(t|ce)\b|punnett|pea|law of|gamete|phenotyp|genotyp|heterozyg|homozyg|recessive|true[- ]breeding|allele|contrasting|back ?cross|pisum|round|wrinkled|tall|dwarf|reciprocal|factor|progeny|diallelic|sperms? with|kinds? of gametes|types? of gametes
+Incomplete dominance, co-dominance and multiple alleles = incomplete|co-?domin|\babo\b|blood group|multiple allel|i\^?a|snapdragon|antirrh|pink|ab\b|1 ?: ?2 ?: ?1|intermediate|starch (grain|synth)|mirabilis|blood type|\bibi|\biai
+Chromosome theory and linkage = chromosom(e|al) theory|linkage|linked genes|recombin|morgan|sutton|boveri|sturtevant|crossing[- ]?over|map|drosophila|frequency|centimorgan|parental|\bcm\b|distance|link|white eye|yellow bod
+Sex determination = sex[- ]determin|\bxo\b|\bzw\b|\bzz\b|honey ?bee|drone|male hetero|haplodip|grasshopper|heterogam|birds|\bxy\b|henking|x[- ]body|sex of|y chromosome|female hetero|fowl|male child
+Mendelian disorders = h[ae]mophil|colou?r[- ]?blind|sickle|phenylk|thalass|pedigree|sex[- ]linked|x[- ]linked|autosom|carrier|mendelian disorder|glutamic|valine|hbs|affected|cystic|myotonic|queen|glut|genetic disorder|inborn|pku|tyrosine|holandric|criss
+Chromosomal disorders = down'?s|turner|klinefel|trisomy|aneuplo|21|xxy|45|47|monosom|chromosomal (disorder|abnorm)|polyploid|non-?disjunct|mongol|extra (copy|chrom)|gynaecom|barr|karyotype|cri-?du|absence of one x|sterile|furrowed|\bxo\b
+Pleiotropy and polygenic inheritance = pleiotrop|polygen|skin colou?r|multiple effects|quantitative|additive|human height|more than (one|two|three) (gene|phenotyp|character)|single gene.*(multiple|many)|several genes
+
+[biology/molecular-basis-of-inheritance]
+DNA as genetic material = griffith|transform|hershey|chase|avery|genetic material|macleod|bacteriophage|s[- ]strain|r[- ]strain|pneumoc|35s|32p|rna world|radioactive|stable.*(dna|rna)|properties of|ribozyme|2'?-?oh|first genetic|phage|infect|chemically|heat[- ]killed|virulent
+Structure and packaging of DNA = nucleosome|histone|packag|chargaff|watson|double helix|base pair|pitch|nucleotide|antiparallel|hydrogen bond|chromatin|purine|phosphodiester|deoxyrib|a ?\+ ?t|\bnh?c\b|solenoid|central dogma|length of|0\.34|bp\b|adenine|thymine|percent|b-?dna|3'|beads|nucleoside|polynucleotide|wilkins|franklin|friedrich|nuclein|meischer|h1|guanine|uracil|3\.4|euchromatin|heterochrom|octamer|grooves|reverse transcr
+DNA replication = replicat|okazaki|meselson|semi-?conserv|ligase|dna polymer|helicase|leading|lagging|origin|taylor|15n|cscl|vicia|fork|discontin|primase|topoisomer|deoxyribonucleoside|cesium|n15|n14|density|unwind|template
+Transcription = transcri|promoter|\brna polymer|intron|exon|splic|cap+ing|\btail|hnrna|template strand|coding strand|structural gene|terminat|monocistron|polycistron|sigma|rho|cistron|split|5s|rrna|snrna|post[- ]|mrna|terminator|heterogen|methyl guan|adenylat|guanosine
+Genetic code and translation = codon|translat|genetic code|trna|anti-?codon|\baug\b|\buaa\b|\buag\b|\buga\b|degener|ribosom|amino ?acy|ambig|frame-?shift|wobble|nirenberg|khorana|triplet|amino acid|initiat|peptide|protein synth|utr|adapter|charging|universal|nearly|stop|start|uuu|nonsense|gamow|ochoa|commaless|clover|insertion|deletion|bases
+Lac Operon = lac\b|operon|operator|repressor|induc|jacob|monod|permease|galactosid|lactose|i gene|regulat|allolact|transacetyl|z gene|gene '|gene i|constitutive|house ?keeping|negative|switch|gene expression|gene z|e\.? ?coli|modulat|differentiation|regulation of
+Human genome project and DNA finger printing = fingerprint|vntr|genome|hgp|satellite|jeffre|sequenc|\bbac\b|\byac\b|snp|polymorph|\best|autoradio|southern|probe|repetit|hybridi[sz]|annotation|chromosome 1|chromosome y|3164|human gen|sanger|blot|tandem|forensic|paternity|expressed|largest|dystrophin
+
+[biology/evolution]
+Origin of life = miller|origin of life|oparin|haldane|big bang|spontaneous gen|pasteur|biogen|abiogen|primitive|first (life|cell|non-?cell|organ)|reducing|coacerv|panspermia|chemical evolution|ch_?4|earth|universe|invertebrates|mya|million|800|early atm|non-?cellular|methane|swan
+Evidences for biological evolution = homolog|analog|fossil|paleont|palaeont|convergent|divergent|embryolog|vestig|haeckel|sweet potato|comparative|evidence|forelimb|eye of|bones|dinosaur|archaeopt|jurassic|biochem|wings?|thorn|baer|limbs|connecting|coelacanth|lobefin|ichthyo|seaweed|geolog|era|period|flipper|tyranno|mammals|whale|jawless|cenozoic|mesozoic|resemblance|evolved from|ancestor
+Natural Selection = natural selection|darwin|industrial mel|moth|lamarck|directional|stabili|disrupt|mutation|de ?vries|saltation|\bddt\b|antibiotic|resistan|fitness|variation|malthus|wallace|speciat|alfred|anthropogen|branching|descent|artificial selection|breeds|synthetic|selection|pesticide|peppered|adapt|giraffe
+Hardy-Weinberg's principle and genetic drift = hardy|drift|founder|gene (pool|flow|freq|mig)|allel|equilib|p\^?2|2pq|bottle|genetic drift|population|frequen|random|evolutionary force
+Adaptive Radiation = adaptive radiat|finch|marsup|galapagos|australia|placental|lemur|spotted|wolf|tasman|bobcat|mole|anteater|flying|sugar glider|numbat|radiat|single ancest|common ancest|different (habitat|species).*(geograph|area)
+Human evolution = homo|australopith|neander|ramapith|dryopith|cro|cranial|brain capac|\bcc\b|habilis|erectus|sapiens|human evol|man\b|java|hominid|cave|ape|tools|chimp|gorilla|ice age|prehistoric|agriculture|ate|body hides|buried
+
+[biology/human-health-and-diseases]
+Pathogens and human diseases = malaria|plasmod|typhoid|widal|pneumon|filari|ascar|amoeb|entamoeb|ringworm|dengue|chikung|common cold|rhino|pathogen|disease|elephant|wucher|aedes|anoph|haemozoin|hemozoin|sporozo|vector|trichophy|microspor|salmon|diphth|plague|communic|gambusia|mary|incubat|parasit|dysent|fung|kala|leishm|infect|bacteri|mosquito|streptoc|haemoph|epidermoph|gametocyt|rupture of rbc|nail|gut perfor
+Immunology and vaccines = immun|antibod|vaccin|lymph|allerg|interfer|t-?cell|b-?cell|t-?lymph|\big[aegmd]\b|histamine|spleen|thymus|antigen|autoimm|barrier|colostrum|tetanus|humoral|innate|acquired|passive|\bactive|memory|anamnes|rheumat|graft|transplant|mast|macroph|bone marrow|\bmalt\b|snake|venom|peyer|h2l2|saliva|antiserum|antitox|killer|secondary response|cell[- ]mediated|phagocyt|leukocyte|anti-?histamine|recombinant dna.*hepat|hepatitis b vacc|neutroph|payer|cytokine
+Cancer, HIV and AIDS = cancer|aids|hiv|tumou?r|metasta|oncogen|benign|malignan|carcin|elisa|biopsy|\bmri\b|\bct\b|contact inhib|cd_?4|helper|retrov|reverse transcript|interferon.*cancer|leuk[ae]m|naco|neoplas|sarcoma|radiograph|proto-?onco|virus factory|immuno[- ]?deficiency|\bhiv\b|\belisa\b
+Drug and alcohol abuse = drug|alcohol|opio|cannab|cocaine|smack|heroin|morphine|tobacco|nicotin|addict|coca|papaver|marij|hallucin|lsd|cirrhosis|adolesc|withdraw|abuse|steroid|dependen|datura|charas|ganja|hashish|smok|erythroxy|barbitur|crack|sedative|depressant|dopamine|carbon ?monoxide|sports|stimulant|poppy|belladonna|amphetam|psychot|benzodiaz
+
+[biology/microbes-in-human-welfare]
+Microbes in food and industrial production = curd|\blab\b|lactobac|yeast|sacchar|cheese|antibio|penicil|citric|ferment|statin|cyclosp|streptok|roquef|swiss|toddy|lipase|pectin|acet(ic|obac)|asperg|butyr|clostr|wine|bread|ethanol|monascus|trichoderma poly|vitamin b|dough|bever|distill|clot|cholesterol|fleming|chain|florey|lactic|propioni|enzyme|organic acid|industrial|commercial|bottled|detergent|immuno-?suppress|penicillium|blood cholest|idli|brew|whisk|clear|waksman|household|acid produc
+Sewage treatment and energy generation = sewage|biogas|methano?|\bbod\b|activated|floc|sludge|\bstp\b|gobar|secondary (treat|efflu)|primary (treat|sludge|efflu)|anaerob|waste ?water|ganga|settling|effluent|aerat|digest|\bkvic\b|\biari\b|rumen|cow ?dung|organic matter|biochemical oxygen|yamuna|cellulo.*bact|cattle|settle|fuel
+Biocontrol agents and biofertilizers = biofertil|biocontrol|biological control|thuring|\bbt\b|trichod|baculo|npv|nucleopoly|rhizob|azoto|azospir|mycorr|glomus|nostoc|anabaena|ladybird|lady ?bird|dragonfl|organic farm|pest|aphid|mosquito|nitrogen[- ]fix|phosph|narrow[- ]spectrum|integrated|cyanobact|symbio|oscillat|paddy|legum|free[- ]living|insect|soil|plant pathogen|biopest|butterfly|caterpillar|biofert|root
+
+[biology/biotechnology-principles-and-processes]
+Recombinant DNA technology = recombinant dna|genetic eng|cohen|boyer|principle|biotechnolog|sterile|first (recomb|rdna|artificial)|chemical engineering|traditional hybrid|origin of replicat|\bori\b|autonomous|efb|alien|definition|rdna|multiply|1972|core tech
+Tools: enzymes and cloning vectors = restriction|ecori|eco ?ri|hind|palindr|vector|plasmid|pbr322|amp|tet|select(able|ion)? marker|cloning|ligase|competent|\bti\b|agrobact|ori\b|heat shock|biolist|gene gun|micro-?inject|insertional|galactosid|chromogenic|x-?gal|blue|recognition|exonucl|endonucl|bamh|sticky|transform|disarmed|retrovir|cut|copy number|psti|pvu|sal ?i|hae|nuclease|cacl|ca2|divalent|calcium|rop|polylinker|bacteriophage|molecular sciss|vectorless|electropor|colon(y|ies)|host cell|t-?dna|antibiotic|tumou?r|joining|nomenclature
+Processes of genetic engineering = \bpcr\b|polymerase chain|taq|thermus|bioreactor|downstream|elution|electrophor|agarose|ethidium|stirred|amplif|isolat|chitinase|primer|spool|anneal|denatur|foaming|gel|dna fragments|sparged|separat|purif|lysozyme|cellulase|chilled ethanol|continuous cult|recombinant protein|foreign gene prod|extens|uv|thermostab|smallest|expression|culture|extract|break|precipit|visuali[sz]|stain|orange|well|rnase|thermocycl|quality control|steps|sequence of
+
+[biology/biotechnology-and-its-applications]
+Human insulin and vaccine production = insulin|humulin|vaccine|c[- ]peptide|proinsulin|eli lilly|elisa|\bpcr\b|therapeut|diagnos|a and b chain|disulph|recombinant (therap|protein)|probe|autoradio|1983|early detect|disulf|polypeptide|chain|30|hepatitis|widal
+Gene therapy = gene therapy|\bada\b|adenosine|lymphocyt|scid|gene defect|retrovir|bone marrow|permanent cure|1990|enzyme replacement|4[- ]year|four[- ]year|hereditary disease
+Bt crops and genetically modified organisms = \bbt\b|cry|thuring|golden|genetically modif|\bgm\b|\bgmo|pest|cotton|rnai|rna interf|nematode|meloid|bollworm|corn borer|flavr|tobacco|insect|transgenic (plant|crop)|vitamin a|vitamin[- ]a|silenc|dsrna|protoxin|alkaline|green revol|midgut|tissue culture|basmati.*gen|rice|toxin|sense|resistan|crop|herbicid|abiotic|post[- ]harvest|epithel
+Transgenic Animals = transgenic (animal|cow|mice|mouse|sheep|model)|rosie|alpha-?1|antitryps|lactalbumin|transgenic animals|emphysema|vaccine safety|chemical safety|95|mice|cow|polio|toxicity test
+Biopiracy and patents = biopir|patent|geac|basmati|neem|turmeric|ethic|bioethic|traditional knowledge|multinational|organi[sz]ation|approval|compensat|authori|indian (parliament|patents)|exploit|bio-?resource|\btrips\b|genetic engineering appr
+
+[biology/organisms-and-populations]
+Population interactions = mutual|compet|predat|parasit|commensal|amensal|interact|mycorr|gause|exclusion|brood|cuckoo|koel|fig|wasp|orchid|bumble|clown|anemone|barnacle|balanus|chthamalus|\+ ?,|\+/|cuscuta|lichen|sea star|pisaster|camouflage|monarch|host|abingdon|prickly|resource partition|macarthur|flamingo|warbler|egret|copepod|cactus|epiphyt|ophrys|herbivor|species a|calotropis|cattle|penicill|lice|remora|prey|association|symbio|ticks|harmed|benefit|liver fluke|hinder|tortoise|goat|nicotine
+Population attributes and growth = natal|mortal|growth|logistic|carrying|exponential|k ?=|r ?=|rn|density|birth|death|immig|emig|verhulst|dn/dt|intrinsic|population (size|growth|attrib|densit)|sigmoid|j-?shap|s-?shap|breed|reproductive fit|semelp|iterop|life history|salmon|bamboo|oyster|pelagic|sex ratio|attribute|n_?t|n_?0|lotus|pond|pug|per capita|asymptot|lag|resourc|offspring|verhulst|individual|biomass|tiger census|percent cover|darwin|birds
+Age distribution = age (pyramid|distribut|struct|group)|pyramid|expanding|stable|declin|pre-?reprod|bell|urn|triangular|age[- ]|post-?reprod|reproductive age
+
+[biology/ecosystem]
+Ecosystem components = component|stratif|structure|abiotic|biotic|aquatic|lake|pond|decomposer|producer|consumer|ecosystem (type|consist|function)|man-?made|vertical|autotroph|species composition|artificial|terrestr|functional (aspect|unit)|largest|crop ?field|forest|types
+Productivity and decomposition = productiv|\bgpp\b|\bnpp\b|decompos|detrit|humif|humus|leach|mineral|fragment|catabol|dry weight|gross|net primary|secondary product|earthworm|lignin|chitin|biomass production|g m|kcal|annual|biosphere|respirat|r ?=|warm and moist|litter|ocean|factors|gpp|rate of (biomass|production)|organic matter
+Energy flow = energy|trophic|10 ?%|ten per|lindem|food (chain|web)|\bpar\b|\bgfc\b|\bdfc\b|grazing|detritus food|unidirect|standing|herbivor|primary consumer|sun|carnivore|top|transfer|producers|secondary consumer|tertiary|photosynthetically|thermodyn|crop|standing state|level|krill|phytoplankt
+Ecological pyramids = pyramid|inverted|upright|tree ecosys|number of|biomass.*(sea|ocean|inverted)|sea|insects|spindle|limitation|never be inverted
+
+[biology/biodiversity-and-its-conservation]
+Patterns of Biodiversity = species[- ]area|humboldt|latitud|robert may|tropic|species divers|genetic divers|ecological divers|number of species|\biucn\b|regression|z ?=|s ?= ?c|ehrlich|rivet|tilman|amazon|edward wilson|popularis|rauwolf|patterns|recorded|per ?cent|million|endemic|estimat|70|insects|vertebrat|plant species|fungi|slope|india|reserpine|taxonom|log|richness|stability|greenland|bogota|quito|mangoes|western ghats.*(amphib|divers)|largest number|highest number|more species|global|ecosystem|importance|productiv|taxa|constitute|number|diversity
+Loss of Biodiversity = extinct|habitat|loss|fragment|alien|invas|co-?extinct|over-?exploit|parthenium|lantana|eichhorn|water hyacinth|nile perch|dodo|quagga|steller|thylac|clarias|evil|amphibian.*(vulner|threat)|catfish|passenger pigeon|introduc|threatened|cause|sixth|african cat|cichlid|russia|mauritius|anthropogen|lungs of|red list|pollinator|decline
+Biodiversity conservation and hotspots = in[- ]?situ|ex[- ]?situ|sanctuar|national park|sacred|hot ?spot|biosphere res|ramsar|red data|cryo|gene bank|seed bank|botanical garden|zoo|conserv|earth summit|rio|johannes|narrowly|broadly|ethical|bioprospect|convention|gamete|safari|world summit|pharma|utilitarian|wildlife|khasi|aravalli|meghalaya|ecosystem serv|jaintia|protected|tissue culture|14|34|offsite|pollinat|groves|chanda|bastar|jeev|crisis

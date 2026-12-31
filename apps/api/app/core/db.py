@@ -37,10 +37,14 @@ def database_url() -> str:
 @lru_cache
 def engine() -> Engine:
     s = get_settings()
+    size, extra = (5, 10) if s.on_vercel else (10, 20)
+    if s.web_concurrency > 1:  # PostgreSQL accepts 100 connections by default, and every process has its own share
+        share = max(5, 80 // s.web_concurrency)
+        size, extra = share // 2, share - share // 2
     # Hosted databases usually sit behind a transaction pooler. It rejects start-up options and may hand each statement
     # to another connection, so the time zone is set after connecting and nothing is prepared on the server.
     e = create_engine(
-        database_url(), pool_pre_ping=True, pool_size=5 if s.on_vercel else 10, max_overflow=10 if s.on_vercel else 20,
+        database_url(), pool_pre_ping=True, pool_size=size, max_overflow=extra,
         pool_recycle=300 if s.on_vercel else -1, connect_args={"prepare_threshold": None} if s.database_url else {},
     )
 
