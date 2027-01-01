@@ -25,7 +25,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <InlineScript html={`try{if(localStorage.getItem("theme")==="dark")document.documentElement.dataset.theme="dark"}catch(e){}`} />
         <MotionRoot>{children}</MotionRoot>
         <Toaster />
-        {process.env.VERCEL && <Analytics />}{/* counts page visits; its script exists only on Vercel */}
+        <Analytics />{/* counts page visits; the component handles environment detection internally */}
       </body>
     </html>
   );
