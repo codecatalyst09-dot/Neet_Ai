@@ -17,6 +17,7 @@ Last updated 31 December 2026.
 | 8. Administration | Done |
 | Redesign of every page: 3D graphics from Blender, animation, new type and colours | Done |
 | Mistake reports, mistake notebook, what to study next, time analysis, loading a new syllabus | Done. The 2027 syllabus itself is not released yet, so the loader was tested with an edited copy of the 2026 PDF |
+| Feedback after every test, and a page where administrators read it | Done |
 | Accounts: sign-up with a code by email, Google, forgotten password, separate data | Done with Neon Auth. A real mail and a complete Google sign-in still have to be tried by a person |
 | Allen question bank: 700 questions with the printed keys, by chapter, topic and NCERT section. Own page, and a choice of source for every test | Done. 652 usable, 29 outside the syllabus, 19 repeats of past papers |
 | RankUp chapters: 4,170 past questions with answers, matched to the stored ones, the books and the syllabus | Done. 199 in use (186 new, 13 replacing damaged copies), 54 new ones outside the syllabus, 3,917 repeats. 35 wrong past-paper answers corrected |
@@ -44,15 +45,15 @@ Last updated 31 December 2026.
 
 ## Test results
 
-Final run on 31 December 2026:
+Final run on 1 January 2027:
 
 | Suite | Result |
 |---|---|
-| Backend: real PostgreSQL, ten real papers, scripted model | 366 passed |
-| Web components | 78 passed |
-| Browser: production build, a copy of the real data, Chrome | 12 passed |
+| Backend: real PostgreSQL, ten real papers, scripted model | 372 passed |
+| Web components | 81 passed |
+| Browser: production build, a copy of the real data, Chrome | 13 passed, over several runs; the sign-up form without Neon Auth was not rerun |
 | Types, web lint, and database structure against the code | Clean |
-| Python lint (ruff 0.17.8, default rules) | 122 suggestions, not applied. Nearly all are style; the 31 that can point to a bug (B023) were read and are false alarms |
+| Python lint (ruff 0.17.8, default rules) | 125 suggestions, not applied. Nearly all are style; the 31 that can point to a bug (B023) were read and are false alarms |
 
 Tried with a real model: explanations, including four question-bank questions with the chapter's formula sheet, and follow-up questions. All four agreed with the printed key.
 

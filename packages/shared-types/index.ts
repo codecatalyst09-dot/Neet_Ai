@@ -423,6 +423,22 @@ export interface Analysis {
   questions: AnalysedQuestion[];
   timing?: AttemptTiming;
   recommendations: Recommendation[];
+  /** what the student thought of the test; null until they say */
+  feedback?: TestFeedback | null;
+}
+
+export type Hardness = "easy" | "right" | "hard";
+
+export interface TestFeedback {
+  /** 1 (poor) to 5 (great) */
+  rating: number;
+  difficulty: Hardness | null;
+  note: string;
+  created_at: string;
+}
+
+export interface FeedbackList extends Page<TestFeedback & { id: string; test: string; kind: string; score: number; max_score: number }> {
+  summary: { count: number; finished: number; average: number | null; ratings: Record<string, number>; difficulty: Record<Hardness, number> };
 }
 
 export interface ChapterStat {

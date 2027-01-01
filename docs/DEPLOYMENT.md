@@ -122,6 +122,10 @@ PORT=3000 node .next/standalone/server.js
 | New syllabus year | Admin, **Syllabus versions**: copy the current one, edit what changed, then make it active |
 | Logs | `docker compose logs api`. One line per request with status, time and request ID |
 
+## Visitor numbers
+
+On Vercel, the site counts page visits with Vercel Web Analytics. Switch it on once in the Vercel project, under **Analytics**. Elsewhere the code leaves it out. Name it in your privacy policy.
+
 ## Many students at once
 
 Set these in `.env`, then run `docker compose up -d`:

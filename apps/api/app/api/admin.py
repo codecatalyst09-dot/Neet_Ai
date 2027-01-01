@@ -25,7 +25,7 @@ from app.rag import index
 from app.schemas.api import (
     ExclusionPatch, ModelConfigIn, QuestionPatch, ReportCloseIn, ReviewPatch, SyllabusCloneIn, SyllabusTopicPatch, SyllabusVersionPatch, UrlIngestIn, UserPatch,
 )
-from app.services import exam, reports, uploads
+from app.services import exam, feedback, reports, uploads
 from app.services.views import admin_view, reference_label
 
 router = APIRouter(prefix="/api/admin", tags=["admin"], dependencies=[Depends(current_admin)])
@@ -395,6 +395,13 @@ def close_reports(question_id: uuid.UUID, body: ReportCloseIn, admin: AdminUser,
     audit(db, admin, "close reports", "question", x.public_id, status=body.status, reports=n, reply=body.reply.strip())
     db.commit()
     return {"closed": n}
+
+
+@router.get("/feedback")
+def test_feedback(db: DB, show: Literal["all", "note", "low"] = "all", page: Page = 1, size: Size = 20) -> dict:
+    """What students thought of their tests, newest first, with totals. Who wrote it is not shown."""
+    rows, total = feedback.listed(db, show, page, size)
+    return {"summary": feedback.summary(db), "items": rows, "total": total, "page": page, "size": size}
 
 
 # ------------------------------------------------------------------ syllabus

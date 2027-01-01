@@ -135,6 +135,7 @@ The server's clock decides when time is up; the browser only displays it. An exp
 - **What to study next.** For each chapter: marks lost per question over the last 30 questions seen, multiplied by the number of questions a NEET paper has from it. Few answers are pulled towards the student's average, so bad luck does not outrank a real weakness.
 - **Time.** Slow means over twice the pace of the test. Rushed means wrong in under a third of it. The browser sends every choice in order, so a right answer that was changed can be found.
 - **Reports.** A student can report only questions from their own tests, once at a time per question. Saving a correction closes the reports. Administrators do not see who reported.
+- **Feedback.** The result page asks for a rating from 1 to 5, and optionally how hard the test was and what to improve. `test_feedback` keeps one row per finished test, and sending again replaces it. Administrators see the test and its marks with it, but not who wrote it.
 
 ## A new syllabus
 
@@ -163,6 +164,7 @@ erDiagram
   SYLLABUS_VERSIONS ||--o{ QUESTION_ELIGIBILITY : decides
   QUESTIONS ||--o{ QUESTION_ELIGIBILITY : has
   USERS ||--o{ QUESTION_REPORTS : sends
+  TEST_ATTEMPTS ||--o| TEST_FEEDBACK : "is rated in"
   USERS ||--o{ MISTAKES : "is learning"
   USERS ||--o{ MISTAKE_REVIEWS : "tries again"
   QUESTIONS ||--o{ QUESTION_REPORTS : "is reported in"

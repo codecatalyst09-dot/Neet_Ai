@@ -76,7 +76,7 @@ For each kind, the student chooses where questions come from: past papers, the q
 
 **Marks** follow NEET: +4 for a right answer, −1 for a wrong one, 0 for a blank. A full mock is out of 720.
 
-**The result page** shows the marks, every question with the correct answer and its source paper, the chapters that cost marks, where time was lost, and what to study next with the NCERT section and page. Students can also report a mistake in a question and later see the outcome.
+**The result page** shows the marks, every question with the correct answer and its source paper, the chapters that cost marks, where time was lost, and what to study next with the NCERT section and page. Students can also report a mistake in a question and later see the outcome. After every test they are asked for a rating, how hard it was, and what to improve.
 
 **Accounts.** Students sign up with a name, an email address and a password, or with Google. Each account sees only its own tests, marks and notebook. Neon Auth sends a code to the address, and the account opens only with that code. The same kind of code sets a new password when the old one is forgotten.
 
@@ -100,6 +100,7 @@ These rules discourage cheating. They cannot stop a screenshot, a photo or a sec
 | **Documents** | Upload papers and books as PDF, and watch them being read |
 | **Questions** | Search, correct, approve or remove questions |
 | **Reported mistakes** | Reports from students. Correcting the question closes them and marks finished tests again |
+| **Student feedback** | Ratings and comments on finished tests, without names |
 | **Syllabus versions** | Load a new official syllabus, compare it with the old one, and make it active |
 | **AI model** | See which model is connected, test it, and run its accuracy check |
 | **Users** | See accounts and block one. Administrators see how many tests someone finished, not their answers |

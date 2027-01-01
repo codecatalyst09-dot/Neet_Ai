@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  BarChart3, BookOpen, Bot, ChartColumnStacked, CircleAlert, ClipboardList, FileStack, FileText, Gauge, Home, Library, ListChecks, LogOut, Menu, NotebookPen, ScrollText, Settings, Users, X,
+  BarChart3, BookOpen, Bot, ChartColumnStacked, CircleAlert, ClipboardList, FileStack, FileText, Gauge, Home, Library, ListChecks, LogOut, Menu, MessageSquareText, NotebookPen, ScrollText, Settings, Users, X,
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
@@ -33,6 +33,7 @@ const ADMIN = [
   { href: "/admin/documents", label: "Documents", icon: FileText },
   { href: "/admin/questions", label: "Questions", icon: ListChecks },
   { href: "/admin/reports", label: "Reported mistakes", icon: CircleAlert },
+  { href: "/admin/feedback", label: "Student feedback", icon: MessageSquareText },
   { href: "/admin/syllabus", label: "Syllabus versions", icon: BookOpen },
   { href: "/admin/ai", label: "AI model", icon: Bot },
   { href: "/admin/users", label: "Users", icon: Users },

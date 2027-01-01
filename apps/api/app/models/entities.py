@@ -510,6 +510,24 @@ class QuestionReport(UUIDPk, Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
 
+class TestFeedback(Base):
+    """What a student thought of one finished test."""
+
+    __tablename__ = "test_feedback"
+    __test__ = False  # the name starts like a test, and pytest would try to collect it
+    __table_args__ = (
+        CheckConstraint("rating between 1 and 5", name="ck_feedback_rating"),
+        CheckConstraint("difficulty in ('easy', 'right', 'hard')", name="ck_feedback_difficulty"),
+    )
+
+    attempt_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("test_attempts.id", ondelete="CASCADE"), primary_key=True)
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    rating: Mapped[int] = mapped_column(SmallInteger, nullable=False)
+    difficulty: Mapped[str | None] = mapped_column(String(8))
+    note: Mapped[str] = mapped_column(String(1000), default="", server_default="", nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False, index=True)
+
+
 # ------------------------------------------------------------------ AI
 
 

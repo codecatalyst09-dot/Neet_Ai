@@ -13,10 +13,10 @@ from app.core.config import get_settings
 from app.core.limits import rate_limit
 from app.core.security import DB, AdminUser, CurrentUser
 from app.ingestion.textnorm import paper_name
-from app.models import MockTest, MockTestQuestion, Question, Result, StudentResponse, SyllabusVersion, TestAttempt
+from app.models import MockTest, MockTestQuestion, Question, Result, StudentResponse, SyllabusVersion, TestAttempt, TestFeedback
 from app.models.base import utcnow
-from app.schemas.api import AnswerIn, GenerateTestIn, WarningIn
-from app.services import exam, media, reports
+from app.schemas.api import AnswerIn, FeedbackIn, GenerateTestIn, WarningIn
+from app.services import exam, feedback, media, reports
 from app.services.tutor import active_version
 from app.services.views import exam_view, review_view
 
@@ -209,7 +209,14 @@ def analysis(attempt_id: uuid.UUID, user: CurrentUser, db: DB) -> dict:
         "result": result_out(r, a), "questions": questions,
         "timing": timing.of_attempt(questions, a.test.duration_minutes, a.test.marks_correct, a.test.marks_wrong),
         "recommendations": analytics.recommend(analytics.chapter_rows(db, user.id), tests),
+        "feedback": feedback.view(db.get(TestFeedback, a.id)),
     }  # fmt: skip
+
+
+@router.post("/attempts/{attempt_id}/feedback", status_code=201, dependencies=[Depends(rate_limit("feedback", 30, 600))])
+def give_feedback(attempt_id: uuid.UUID, body: FeedbackIn, user: CurrentUser, db: DB) -> dict:
+    """What the student thought of a finished test. Sending it again replaces it."""
+    return feedback.view(feedback.give(db, user.id, attempt_id, body.rating, body.difficulty, body.note.strip()))
 
 
 # ------------------------------------------------------------------ analytics and pictures

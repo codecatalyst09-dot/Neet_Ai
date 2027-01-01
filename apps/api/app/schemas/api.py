@@ -137,6 +137,12 @@ class ReportIn(Strict):
         return self
 
 
+class FeedbackIn(Strict):
+    rating: int = Field(ge=1, le=5)
+    difficulty: Literal["easy", "right", "hard"] | None = None
+    note: str = Field("", max_length=1000)
+
+
 class ReportCloseIn(Strict):
     status: Literal["fixed", "dismissed"]
     reply: str = Field("", max_length=500)

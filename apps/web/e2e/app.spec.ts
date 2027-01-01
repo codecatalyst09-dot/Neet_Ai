@@ -187,6 +187,12 @@ test("full mock: build, answer, lose the connection, reload, submit, review", as
   await expect(page.getByText("/ 720")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Where your time went" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "What to study next" })).toBeVisible();
+  await page.getByText("Good", { exact: true }).click();
+  await page.getByText("Too hard", { exact: true }).click();
+  await page.getByLabel("What should we improve? (optional)").fill("Browser test 3");
+  await shot(page, "result-feedback");
+  await page.getByRole("button", { name: "Send feedback" }).click();
+  await expect(page.getByText("You rated this test Good, too hard")).toBeVisible();
   await shot(page, "result");
   await page.getByRole("radio", { name: /^Questions/ }).click();
   await expect(page.getByRole("article").first()).toBeVisible();
@@ -258,6 +264,14 @@ test("administrator: closes the report from the exam with a reply", async ({ pag
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await page.getByRole("radio", { name: "No mistake found" }).click();
   await expect(page.getByText("Your reply: Checked, nothing is wrong").first()).toBeVisible();
+});
+
+test("administrator: reads what the student thought of the test", async ({ page }) => {
+  await signIn(page, ADMIN, /admin/);
+  await page.getByRole("link", { name: "Student feedback" }).first().click();
+  await page.getByRole("radio", { name: "With a comment" }).click();
+  await expect(page.getByText("Browser test 3").first()).toBeVisible();
+  await shot(page, "admin-feedback");
 });
 
 test("chapter test, papers, progress, syllabus and settings", async ({ page }) => {

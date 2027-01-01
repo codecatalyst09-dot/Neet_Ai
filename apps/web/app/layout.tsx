@@ -1,3 +1,4 @@
+import { Analytics } from "@vercel/analytics/next";
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { InlineScript } from "@/components/inline-script";
@@ -24,6 +25,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <InlineScript html={`try{if(localStorage.getItem("theme")==="dark")document.documentElement.dataset.theme="dark"}catch(e){}`} />
         <MotionRoot>{children}</MotionRoot>
         <Toaster />
+        {process.env.VERCEL && <Analytics />}{/* counts page visits; its script exists only on Vercel */}
       </body>
     </html>
   );

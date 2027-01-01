@@ -2,8 +2,10 @@ import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import type { AttemptTiming, Mistake, NotebookCard, SyllabusRules, SyllabusVersion } from "@neet/shared-types";
+import { FeedbackPage } from "@/components/admin/feedback";
 import { Checklist } from "@/components/admin/new-syllabus";
 import { Reports } from "@/components/admin/reports";
+import { Feedback } from "@/components/feedback";
 import { Notebook, verdict } from "@/components/notebook";
 import { Report } from "@/components/report";
 import { StudyNext } from "@/components/study-next";
@@ -84,6 +86,48 @@ describe("reporting a mistake", () => {
     await user.type(screen.getByLabelText("Reply to the students (optional)"), "The key is right");
     await user.click(screen.getByRole("button", { name: "Close reports" }));
     await waitFor(() => expect(calls.find((c) => c.method === "POST")!.body).toEqual({ status: "dismissed", reply: "The key is right" }));
+  });
+});
+
+describe("feedback after a test", () => {
+  const given = { rating: 2, difficulty: "hard" as const, note: "Too long", created_at: "2027-01-01T00:00:00Z" };
+  it("asks for a rating first, sends it, and lets the student change it", async () => {
+    const calls = serve({ "POST /attempts/a1/feedback": (c: { body?: Record<string, unknown> }) => ({ ...c.body, created_at: given.created_at }) });
+    const user = userEvent.setup();
+    show(<Feedback attemptId="a1" given={null} />);
+    expect(screen.queryByRole("button", { name: "Send feedback" })).toBeNull();
+    await user.click(screen.getByRole("radio", { name: "Good" }));
+    await user.click(screen.getByRole("radio", { name: "Too hard" }));
+    await user.type(screen.getByLabelText("What should we improve? (optional)"), " More time ");
+    await user.click(screen.getByRole("button", { name: "Send feedback" }));
+    expect(await screen.findByText("Good")).toBeVisible();
+    expect(calls[0].body).toEqual({ rating: 4, difficulty: "hard", note: "More time" });
+    await user.click(screen.getByRole("button", { name: "Change" }));
+    await user.click(screen.getByRole("radio", { name: "Poor" }));
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(screen.getByText("Good")).toBeVisible();
+  });
+  it("keeps what was written when sending fails", async () => {
+    serve({ "POST /attempts/a1/feedback": new Status(429, "Too many requests") });
+    const user = userEvent.setup();
+    show(<Feedback attemptId="a1" given={null} />);
+    await user.click(screen.getByRole("radio", { name: "Okay" }));
+    await user.type(screen.getByLabelText("What should we improve? (optional)"), "Bigger pictures");
+    await user.click(screen.getByRole("button", { name: "Send feedback" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Too many requests");
+    expect(screen.getByDisplayValue("Bigger pictures")).toBeVisible();
+  });
+  it("shows administrators the totals and the comments", async () => {
+    const summary = { count: 1, finished: 3, average: 2, ratings: { "1": 0, "2": 1, "3": 0, "4": 0, "5": 0 }, difficulty: { easy: 0, right: 0, hard: 1 } };
+    const list = { summary, items: [{ ...given, id: "a1", test: "Full NEET mock", kind: "full", score: -4, max_score: 720 }], total: 1, page: 1, size: 20 };
+    serve({ "GET /admin/feedback?show=all&page=1": list, "GET /admin/feedback?show=low&page=1": list, "GET /admin/feedback?show=note&page=1": { ...list, items: [], total: 0 } });
+    const user = userEvent.setup();
+    show(<FeedbackPage />);
+    expect(await screen.findByText("Too long")).toBeVisible();
+    expect(screen.getByText("of 3 finished")).toBeVisible();
+    expect(screen.getByText(/−4 of 720 marks/)).toBeVisible();
+    await user.click(screen.getByRole("radio", { name: "With a comment" }));
+    expect(await screen.findByText("No comments yet")).toBeVisible();
   });
 });
 

@@ -54,6 +54,7 @@ Generated from the code by `scripts/api_docs.py`. The full request and response 
 | `POST` | `/api/attempts/{attempt_id}/warnings` | JSON `WarningIn` | The student left the test window. The third warning submits the test. |
 | `GET` | `/api/attempts/{attempt_id}/result` |  | Result |
 | `GET` | `/api/attempts/{attempt_id}/analysis` |  | The result plus every question with the student's answer, the key, its source, and what to practise next. |
+| `POST` | `/api/attempts/{attempt_id}/feedback` | JSON `FeedbackIn` | What the student thought of a finished test. Sending it again replaces it. |
 | `GET` | `/api/analytics/dashboard` |  | Dashboard |
 | `GET` | `/api/analytics/study-next` |  | The chapters that cost this student the most marks, where the books teach what was missed, and a short test for each. |
 | `GET` | `/api/analytics/time` |  | Time Analysis |
@@ -102,6 +103,7 @@ Generated from the code by `scripts/api_docs.py`. The full request and response 
 | `GET` | `/api/admin/chapters/{chapter_id}/sections` |  | Book sections that teach a chapter, for correcting a question's reference. |
 | `GET` | `/api/admin/reports` |  | Questions with reports, the most reported first. Who reported it is not shown. |
 | `POST` | `/api/admin/questions/{question_id}/reports/close` | JSON `ReportCloseIn` | Close every open report on a question. The reply is shown to the students who reported it. |
+| `GET` | `/api/admin/feedback` |  | What students thought of their tests, newest first, with totals. Who wrote it is not shown. |
 | `GET` | `/api/admin/syllabus/{version_id}/rules` |  | Rules |
 | `PATCH` | `/api/admin/syllabus/entries/{entry_id}` | JSON `SyllabusTopicPatch` | Include or leave out one chapter or topic, then recompute which questions are eligible. |
 | `PATCH` | `/api/admin/syllabus/exclusions/{exclusion_id}` | JSON `ExclusionPatch` | Edit Exclusion |

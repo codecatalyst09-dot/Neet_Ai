@@ -7,6 +7,7 @@ import { AnswerMap } from "@/components/answer-map";
 import { Bars, PaceChart, Split, Stat, Stats } from "@/components/charts";
 import { Count } from "@/components/count";
 import { CreateTestButton } from "@/components/create-test";
+import { Feedback } from "@/components/feedback";
 import { ReviewQuestion } from "@/components/review-question";
 import { StudyNext } from "@/components/study-next";
 import { TimeUse } from "@/components/time-use";
@@ -57,6 +58,7 @@ export default function ResultPage() {
         </div>
         <AnswerMap questions={questions} onOpen={openQuestion} />
       </Panel>
+      {data.feedback !== undefined && <Feedback key={attemptId} attemptId={attemptId} given={data.feedback} className="mb-6" />}
       <Segmented label="View" value={tab} onChange={setTab} className="mb-6" options={[{ value: "overview", label: "Overview" }, { value: "questions", label: `Questions (${questions.length})` }]} />
 
       {tab === "overview" ? (
