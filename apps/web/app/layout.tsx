@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
+import { Analytics } from "@vercel/analytics/next";
 import { InlineScript } from "@/components/inline-script";
 import { MotionRoot } from "@/components/motion-root";
 import { Toaster } from "@/components/ui/toast";
@@ -24,6 +25,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <InlineScript html={`try{if(localStorage.getItem("theme")==="dark")document.documentElement.dataset.theme="dark"}catch(e){}`} />
         <MotionRoot>{children}</MotionRoot>
         <Toaster />
+        <Analytics />
       </body>
     </html>
   );
